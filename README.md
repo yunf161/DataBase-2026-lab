@@ -1,7 +1,7 @@
 # 校园小卖部进销存系统
 
-数据库课程项目：用 **SQL Server（T-SQL）** 建立校园小卖部进销存数据库，在第二阶段（第 5—9 周）完成规范化迁移，并在其上实现 **Flask + pyodbc** Web 应用；第三阶段（第 10—12 周）把补货、订单完成、库存调整、折扣和统计写成存储过程、函数和触发器，网页改为调用它们（见[第 11 节](#11-第三阶段第-1012-周数据库编程与事务)）。
-最初的[要求文档](要求.md)以 MySQL 为例，本项目按已选定的 SQL Server 实现，不能在 MySQL 客户端中运行。
+本项目使用 **SQL Server（T-SQL）** 和 **Flask + pyodbc** 实现校园小卖部进销存。第 5—9 周完成规范化迁移和 Web 应用，第 10—13 周将订单、补货、折扣和统计接入数据库程序，并用独立会话验证事务回滚、隔离级别、死锁和防超卖。[第三阶段实验报告](report/第三阶段实验报告.md)
+最初的[要求文档](要求.md)以 MySQL 为例，本项目使用 SQL Server。当前本机的应用配置指向 `.\SQLEXPRESS` 的 `CampusStoreDB_W7_Development`，已升级至第三阶段。在仓库根目录运行 `.\.venv\Scripts\python.exe -m app --port 5070` 后，访问 `http://127.0.0.1:5070`。[本机开发库升级核对](results/week13/development-upgrade.json)
 
 > 本文所有命令都在**仓库根目录**运行（交付包 `v1.0-final` 中，仓库根目录对应 `code/` 目录，请先 `cd code`）。命令使用 Windows PowerShell 写法。
 
@@ -17,7 +17,7 @@
 8. [迁移与回归](#8-迁移与回归)
 9. [测试与结果](#9-测试与结果)
 10. [已知限制](#10-已知限制)
-11. [第三阶段（第 10—12 周）：数据库编程与事务](#11-第三阶段第-1012-周数据库编程与事务)
+11. [第三阶段数据库编程与事务](#11-第三阶段数据库编程与事务)
 
 ## 1. 项目简介与最终功能
 
@@ -417,6 +417,11 @@ sqlcmd -S . -E -No -b -f 65001 -d CampusStoreDB_W6_Group1 -i sql\week6\regressio
 
 ## 9. 测试与结果
 
+2026-11-07 补充修正了加购与明细修改并发时的数量覆盖、订单 PATCH 缺少字段白名单两个问题，新增 23 项回归用例，
+当时完整集成测试为 **347 项通过**。加购由 `app.AddCartItem` 在订单锁内读取并累加数量。当前版本的订单 PATCH 接受
+`payment_method` 和 `remark`，结算折扣由数据库函数计算。第二阶段修正和验证经过见
+[订单修改修正记录](results/order-mutation-fix/README.md)。下方 2026-11-04 的结果及原截图保留为历史证据。
+
 所有测试都在真实 SQL Server 上运行，不用 SQLite 替代，每次使用随机命名的测试库并在结束时清理。
 
 | 命令 | 内容 | 本次结果（时间见原始记录） |
@@ -452,10 +457,10 @@ $env:CAMPUS_TEST_SERVER = "."
 - **范围**：没有真实支付（支付方式只是订单上的一个字段）、没有供应商和分类的维护界面（供应商只能查询，分类只能选择和筛选）、没有退货（`SALE_RETURN`、`PURCHASE_RETURN` 流水类型只是预留）、没有登录限流（可以无限次尝试密码）。
 - **价格**：顾客提交订单后，价格按提交时确定，之后商品调价不再影响这张订单；提交前价格变化时需要顾客重新确认一次。库存在提交时只提示不预留，库存可能在提交与结算之间被别的订单用掉，结算时会被拒绝。
 - **演示账号**：`admin`、`staff`、`customer`、`customer2` 和统一密码 `Campus2026!` 只用于本地课程演示，不能用于正式环境。服务只监听 `127.0.0.1`，没有 HTTPS，`SESSION_COOKIE_SECURE` 默认关闭。
-- **脚本与环境**：`tools.doctor` 要在安装依赖之后才能运行。最终验证只在 SQL Server 2025 Developer 默认实例 + Python 3.13.12 上完成，Express 与 Python 3.14 是第 7 周的验证结果，没有在最终版重跑。
+- **脚本与环境**：`tools.doctor` 依赖项目的 Python 环境。11 月 25 日的验证使用 SQL Server 2025 Developer 默认实例。12 月 2 日在本机 Express 实例、Python 3.14.2 和 Edge 上重跑，通过 366 项集成测试和 29 项浏览器验收。[本轮应用验证](results/week13/application-summary.json)
 - **最终回归的数据范围**：`final_regression.sql` 在开发库上运行，该库只有 v0.1 的演示数据（3 张已完成订单、11 条流水）；应用测试产生的订单在已清理的随机测试库里，没有在开发库上积累。
 
-## 11. 第三阶段（第 10—12 周）：数据库编程与事务
+## 11. 第三阶段数据库编程与事务
 
 设计说明、对象清单、递归逻辑、事务边界和调用关系见 [docs/week10-12/README.md](docs/week10-12/README.md)。
 
@@ -464,6 +469,15 @@ $env:CAMPUS_TEST_SERVER = "."
 | 10 | 销售统计过程、库存调整过程、补货选择过程；补货量函数、销售汇总表值函数、折扣函数 | `sql/week10/procedure.sql`、`function.sql`、`test_week10.sql` |
 | 11 | 库存审计触发器、订单完成规则触发器；排名、累计值、移动平均窗口查询 | `sql/week11/trigger.sql`、`window_query.sql`、`test_week11.sql` |
 | 12 | 分类层级递归查询；订单完成事务、补货入库事务；网页整合 | `sql/week12/recursive_query.sql`、`order_transaction.sql`、`restock_transaction.sql`、`integration.sql`、`test_week12.sql` |
+| 13 | 锁等待、两组隔离级别对照、反序死锁和同序重跑、两单争购库存 | [SSMS 分步脚本与操作顺序](sql/week13/README.md) |
+
+在仓库根目录执行以下命令可从基线重放第十三周实验。工具新建独立的随机测试库，用两个业务连接执行与 SSMS 相同的脚本，另一个连接采集锁信息，结束时清理测试库。已有环境须安装本项目依赖，并使用能建测试库、读取会话和锁信息的 SQL Server 身份。此处使用本机 Express 实例，其他实例可替换 `--server`。
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.verify_week13 --server ".\SQLEXPRESS"
+```
+
+逐步结果和 DMV 快照见 [双会话运行记录](results/week13/summary.json)。订单与补货调整为按商品编号升序逐项修改库存，调整后的正常提交、写入后失败回滚及重复调用结果见 [业务回归](results/week13/week12-regression.txt)。
 
 - **只有一处扣库存**：网页结算和第一阶段的 `dbo.CompleteSale` 都调用 `dbo.usp_CompleteOrder`；网页入库和 `dbo.ConfirmPurchase` 都调用 `dbo.usp_ReceiveRestock`。触发器只记录和检查。
 - **事务边界**：过程负责整个业务的检查、修改和回滚；在网页请求中调用时只建保存点，最终提交由网页层做一次。
@@ -473,6 +487,6 @@ $env:CAMPUS_TEST_SERVER = "."
 ## 文档索引
 
 - 各周文档：[第五周 ER](docs/week5-er/README.md)、[第六周规范化与迁移](docs/week6-normalization/README.md)、[第八周当时的记录](docs/week8-application/README.md)、[第七至九周应用](docs/week7-application/README.md)（[操作手册](docs/week7-application/user-manual.md)、[架构](docs/week7-application/architecture.md)、[API](docs/week7-application/api.md)、[数据字典](docs/week7-application/data-dictionary.md)、[验证记录](docs/week7-application/verification.md)）
-- 阶段报告：[report/阶段报告.md](report/阶段报告.md)；小组分工：[report/小组分工.md](report/小组分工.md)
+- [第二阶段报告](report/阶段报告.md)、[第二阶段分工表](report/小组分工.md)、[第三阶段实验报告与分工](report/第三阶段实验报告.md)
 - AI 使用记录：[ai_log/](ai_log)
 - 实际结果：[results/README.md](results/README.md)

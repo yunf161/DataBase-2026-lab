@@ -20,7 +20,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT OFF;
     DECLARE @entryTranCount int=@@TRANCOUNT, @savePointCreated bit=0;
-    DECLARE @status varchar(20), @receiver bigint, @supplierID bigint, @lines int, @moved int;
+    DECLARE @status varchar(20), @receiver bigint, @supplierID bigint, @lines int;
     DECLARE @total decimal(12,2);
     DECLARE @demand TABLE(ProductID bigint PRIMARY KEY, Quantity int NOT NULL, Amount decimal(12,2) NOT NULL);
     DECLARE @changed TABLE(ProductID bigint PRIMARY KEY, BeforeQuantity int NOT NULL, AfterQuantity int NOT NULL);
@@ -58,15 +58,20 @@ BEGIN
             THROW 51744,N'补货单含不存在或已停用的商品',1;
         SELECT @total=SUM(Amount) FROM @demand;
 
-        -- 3. 增加库存；改到的行数必须等于商品数，少了说明有商品缺库存记录。
+        -- 3. 与订单事务使用同一 ProductID 升序。中途遇到缺失的库存行时，撤销本单之前的入库。
         EXEC sys.sp_set_session_context @key=N'CampusStoreOperator', @value=@receiver;
         EXEC sys.sp_set_session_context @key=N'CampusStoreInventoryWrite', @value=1;
-        UPDATE i SET Quantity=i.Quantity+d.Quantity, UpdatedAt=SYSDATETIME()
-        OUTPUT inserted.ProductID, deleted.Quantity, inserted.Quantity
-            INTO @changed(ProductID,BeforeQuantity,AfterQuantity)
-        FROM dbo.Inventory AS i JOIN @demand AS d ON d.ProductID=i.ProductID;
-        SELECT @moved=COUNT(*) FROM @changed;
-        IF @moved<>@lines THROW 51202,N'商品缺少库存记录',1;
+        DECLARE @productID bigint=(SELECT MIN(ProductID) FROM @demand), @quantity int;
+        WHILE @productID IS NOT NULL
+        BEGIN
+            SELECT @quantity=Quantity FROM @demand WHERE ProductID=@productID;
+            UPDATE dbo.Inventory SET Quantity=Quantity+@quantity, UpdatedAt=SYSDATETIME()
+            OUTPUT inserted.ProductID, deleted.Quantity, inserted.Quantity
+                INTO @changed(ProductID,BeforeQuantity,AfterQuantity)
+            WHERE ProductID=@productID;
+            IF @@ROWCOUNT<>1 THROW 51202,N'商品缺少库存记录',1;
+            SELECT @productID=MIN(ProductID) FROM @demand WHERE ProductID>@productID;
+        END;
 
         -- 4. 每个商品写一条采购入库流水，记录来源补货单。
         INSERT dbo.InventoryLog(ProductID,ChangeType,ChangeQuantity,BeforeQuantity,AfterQuantity,

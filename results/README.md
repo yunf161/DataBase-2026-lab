@@ -1,6 +1,8 @@
 # 结果目录说明
 
-本目录收录第二阶段（第 5—9 周）与第三阶段（第 10—12 周）的实际运行结果。第 10—12 周数据库验证和应用全量回归于 2026-11-25 在 Windows、SQL Server 2025 Developer 默认实例上重新执行；早期迁移和交付包烟测的环境与日期保留在各自结果文件中。没有手工编写的测试结果。
+本目录收录第二阶段（第 5—9 周）与第三阶段（第 10—13 周）的实际运行结果。第 10—12 周的 11 月 25 日记录来自 SQL Server 2025 Developer 默认实例。第 13 周在独立的 Express 测试库运行，各轮证据包含 SQL Server 会话编号、锁快照、业务终值和受害事务的错误号。[第十三周运行记录](week13/summary.json)
+
+2026-11-07 的补充修正和验证单独收录于 [order-mutation-fix/](order-mutation-fix/README.md)，不覆盖下列 2026-11-04 的历史结果和截图。
 
 ## 目录内容
 
@@ -15,6 +17,10 @@
 | [final-regression.txt](final-regression.txt) | 开发库上的 30 项只读回归：库存与流水、订单金额、销量统计、外键与流水来源、受限角色权限 | `sql/week9/final_regression.sql` |
 | [week10-12/](week10-12) | 第 10—12 周数据库验证：过程与函数（test_week10.txt）、触发器与窗口核对（test_week11.txt）、窗口查询结果（window_query.txt）、递归查询（recursive_query.txt）、事务验证（test_week12.txt），汇总 summary.json | `python -m tools.verify_week12 --server "."` |
 | [package-smoke.json](package-smoke.json) | 把交付包解压到临时目录后的空环境复现结果 | `tools/smoke_package.py` |
+| [第十三周并发实验](week13/summary.json) | 两个业务会话、观察会话、9 个场景的结果与锁信息，以及业务事务的 18 项回归 | `python -m tools.verify_week13 --server ".\SQLEXPRESS"` |
+| [SSMS 观察脚本核对](week13/observer-check.json) | 等待会话、正在执行的请求和防超卖场景中的实际订单编号 | `sql/week13/observe.sql` |
+| [第 10—12 周复测](week13/week10-12-summary.json) · [应用复测](week13/application-summary.json) | 本轮 90 项 SQL 检查、366 项应用集成测试、29 项浏览器检查 | `tools.verify_week12`、`tools.verify_week7` |
+| [开发库数据核对](week13/development-upgrade.json) · [30 项只读回归](week13/development-regression.txt) · [应用访问](week13/development-app.json) | 升级前后逐表比对、现有订单与权限检查、从网页入口读取业务数据的结果 | 本机 SQL Server Express 开发库与 Flask 应用 |
 
 `app-test/` 中的 `integration-results.json`、`integration-junit.xml`、`integration-output.txt` 是 pytest 的逐项记录，`browser-results.json` 是浏览器验收的逐项预期与实际，`summary.json` 汇总为：集成 343 项通过、浏览器 29 项通过、0 个未捕获 JavaScript 异常、测试库已清理。390px 验收额外断言了折扣标签/规则、报表日期控件和补货按钮不越界。
 

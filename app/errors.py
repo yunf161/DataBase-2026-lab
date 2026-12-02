@@ -33,6 +33,7 @@ ERROR_MAP = {
     51813: AppError("BUSINESS_RULE", "库存数量没有变化。", 409),
 }
 ERROR_MAP.update({n: ERROR_MAP[1205] for n in (1222, 3960, 3930)})
+ERROR_MAP[51815] = AppError("INVALID_INPUT", "数量必须是1至1000000范围内的整数。", 400)
 ERROR_MAP.update({n: ERROR_MAP[2601] for n in (2627,)})
 ERROR_MAP[51808] = AppError("BUSINESS_RULE", "商品已停用或不存在，请刷新后重试。", 409)
 ERROR_MAP.update({n: AppError("BUSINESS_RULE", STATE_CHANGED, 409)

@@ -336,17 +336,10 @@ class StoreService:
             current = self.repository.current_draft(connection, user["user_id"])
             if current:
                 sale_id = current["sale_id"]
-                existing = next((item for item in self.repository.order(connection, sale_id)["items"]
-                                 if item["product_id"] == product_id), None)
             else:
                 sale_id = self.repository.create_order(
                     connection, self.responsible_employee(connection, user), "CASH", None)
-                existing = None
-            if existing:
-                total = integer(existing["quantity"] + quantity, "数量", 1, 1000000)
-                self.repository.write_item(connection, sale_id, product_id, total, None, existing["item_id"])
-            else:
-                self.repository.write_item(connection, sale_id, product_id, quantity)
+            self.repository.add_cart_item(connection, sale_id, product_id, quantity)
             return self.repository.order(connection, sale_id)
 
     def write_item(self, user, sale_id, data, item_id=None):

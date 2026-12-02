@@ -1,0 +1,189 @@
+{
+  "run_at": "2026-12-02T10:56:45+08:00",
+  "server": ".\\SQLEXPRESS",
+  "database": "CampusStoreDB_W7_Development",
+  "backup_verified": true,
+  "transaction_committed": true,
+  "compared_all_preexisting_columns": true,
+  "all_existing_data_identical": true,
+  "before": {
+    "dbo.Category": {
+      "rows": 5,
+      "sha256": "5477b3497b1c33ff571f92e16b1c9d4365a579709ccf058d266450072ba3c2db"
+    },
+    "dbo.Employee": {
+      "rows": 3,
+      "sha256": "4868e26c415da6512a950960eb358b38aaded18f64824916d81a1630ee9f248d"
+    },
+    "dbo.Inventory": {
+      "rows": 6,
+      "sha256": "b901684d2eb54adaac5403471c6e1c77d8d4c7587e27a469207addf1d1b7d0bb"
+    },
+    "dbo.InventoryLog": {
+      "rows": 11,
+      "sha256": "6b74d6faaf2c3453ef451f9cdc3241e427d61613d0cf5ad4fdc5495554ad9950"
+    },
+    "dbo.Product": {
+      "rows": 6,
+      "sha256": "131bbec70eba01d563901df163b9ab2c1aec083e9e79a53757733003f5077697"
+    },
+    "dbo.PurchaseItem": {
+      "rows": 6,
+      "sha256": "3c24f4e26041c518860dd2eaadbd9d3d8617e9db87196f737090883dbe591687"
+    },
+    "dbo.PurchaseOrder": {
+      "rows": 3,
+      "sha256": "9eaf4bf58336f57eb5ba0b25fa71ad38b60dfeed46b8dea2c12ccfeb8e8bbb7d"
+    },
+    "dbo.SaleItem": {
+      "rows": 6,
+      "sha256": "a30d4968c548982da681ac6eb84a4478f14584393e83f467c16248e451d43f08"
+    },
+    "dbo.SaleOrder": {
+      "rows": 5,
+      "sha256": "99f96460262cd0e1e062ff4c282a1fc26e03fb0ac57e58148398bc1ae593e5b8"
+    },
+    "dbo.Supplier": {
+      "rows": 2,
+      "sha256": "aa4cad8dfc8a40d44f0331d7d13d0ce985c991139ada027632a005e231adb26b"
+    },
+    "week6.BaselineInventory": {
+      "rows": 6,
+      "sha256": "725e3ad5ba358be2a08a160dfcb48c23f394ebcfbd2e712b387617702a7080a5"
+    },
+    "week6.BaselineInventoryLog": {
+      "rows": 11,
+      "sha256": "b7f453dacecd7cc6e954dd1f74a38a942cbc2f04617fc02da4d501402d08d354"
+    },
+    "week6.BaselineMetric": {
+      "rows": 12,
+      "sha256": "4ea21611441fa56a471e14ddcfd36bee21ab2ee47cbc477f9fa1de17b86affe1"
+    },
+    "week6.BaselineProductSales": {
+      "rows": 6,
+      "sha256": "9dfac0597d3c18a502584ae1be5fa71f399c1191d6d4e8ee98ed1c83af4611d7"
+    },
+    "week6.BaselinePurchaseItem": {
+      "rows": 6,
+      "sha256": "6de05d322ac314fa9737e6e25fb1a346060bdf360f490677a8e3251299dcf3a5"
+    },
+    "week6.BaselinePurchaseOrder": {
+      "rows": 3,
+      "sha256": "0844b2b9a768c38521a1d04777f86f4af8215c0167f14550bbf45195f5e7657f"
+    },
+    "week6.BaselineSaleItem": {
+      "rows": 5,
+      "sha256": "2d84f63ba39620d154c27ffc5ce8fbbc179257317d9bdaf866b542e2606fbaa9"
+    },
+    "week6.BaselineSaleOrder": {
+      "rows": 3,
+      "sha256": "4cc6ac2223a38e44acdf160a4c17b37636c0bcc0e1d75f11a14179956d4c3464"
+    },
+    "week6.MigrationHistory": {
+      "rows": 1,
+      "sha256": "20f22bb96f61ebd8fa47a1198f77ea0977b744a70543f1f4f19e66d4841bdf7d"
+    },
+    "app.AppUser": {
+      "rows": 4,
+      "sha256": "273eb1d8721760dccdb46a8ed988380e47b4217170f05c2aa6b7dc635ae3c6a3"
+    },
+    "app.SaleOwner": {
+      "rows": 2,
+      "sha256": "24320241fee5b1fb340384f82d3d085bb38ae3ddb9a474055d22a0b5c995081d"
+    }
+  },
+  "after": {
+    "dbo.Category": {
+      "rows": 5,
+      "sha256": "5477b3497b1c33ff571f92e16b1c9d4365a579709ccf058d266450072ba3c2db"
+    },
+    "dbo.Employee": {
+      "rows": 3,
+      "sha256": "4868e26c415da6512a950960eb358b38aaded18f64824916d81a1630ee9f248d"
+    },
+    "dbo.Inventory": {
+      "rows": 6,
+      "sha256": "b901684d2eb54adaac5403471c6e1c77d8d4c7587e27a469207addf1d1b7d0bb"
+    },
+    "dbo.InventoryLog": {
+      "rows": 11,
+      "sha256": "6b74d6faaf2c3453ef451f9cdc3241e427d61613d0cf5ad4fdc5495554ad9950"
+    },
+    "dbo.Product": {
+      "rows": 6,
+      "sha256": "131bbec70eba01d563901df163b9ab2c1aec083e9e79a53757733003f5077697"
+    },
+    "dbo.PurchaseItem": {
+      "rows": 6,
+      "sha256": "3c24f4e26041c518860dd2eaadbd9d3d8617e9db87196f737090883dbe591687"
+    },
+    "dbo.PurchaseOrder": {
+      "rows": 3,
+      "sha256": "9eaf4bf58336f57eb5ba0b25fa71ad38b60dfeed46b8dea2c12ccfeb8e8bbb7d"
+    },
+    "dbo.SaleItem": {
+      "rows": 6,
+      "sha256": "a30d4968c548982da681ac6eb84a4478f14584393e83f467c16248e451d43f08"
+    },
+    "dbo.SaleOrder": {
+      "rows": 5,
+      "sha256": "99f96460262cd0e1e062ff4c282a1fc26e03fb0ac57e58148398bc1ae593e5b8"
+    },
+    "dbo.Supplier": {
+      "rows": 2,
+      "sha256": "aa4cad8dfc8a40d44f0331d7d13d0ce985c991139ada027632a005e231adb26b"
+    },
+    "week6.BaselineInventory": {
+      "rows": 6,
+      "sha256": "725e3ad5ba358be2a08a160dfcb48c23f394ebcfbd2e712b387617702a7080a5"
+    },
+    "week6.BaselineInventoryLog": {
+      "rows": 11,
+      "sha256": "b7f453dacecd7cc6e954dd1f74a38a942cbc2f04617fc02da4d501402d08d354"
+    },
+    "week6.BaselineMetric": {
+      "rows": 12,
+      "sha256": "4ea21611441fa56a471e14ddcfd36bee21ab2ee47cbc477f9fa1de17b86affe1"
+    },
+    "week6.BaselineProductSales": {
+      "rows": 6,
+      "sha256": "9dfac0597d3c18a502584ae1be5fa71f399c1191d6d4e8ee98ed1c83af4611d7"
+    },
+    "week6.BaselinePurchaseItem": {
+      "rows": 6,
+      "sha256": "6de05d322ac314fa9737e6e25fb1a346060bdf360f490677a8e3251299dcf3a5"
+    },
+    "week6.BaselinePurchaseOrder": {
+      "rows": 3,
+      "sha256": "0844b2b9a768c38521a1d04777f86f4af8215c0167f14550bbf45195f5e7657f"
+    },
+    "week6.BaselineSaleItem": {
+      "rows": 5,
+      "sha256": "2d84f63ba39620d154c27ffc5ce8fbbc179257317d9bdaf866b542e2606fbaa9"
+    },
+    "week6.BaselineSaleOrder": {
+      "rows": 3,
+      "sha256": "4cc6ac2223a38e44acdf160a4c17b37636c0bcc0e1d75f11a14179956d4c3464"
+    },
+    "week6.MigrationHistory": {
+      "rows": 1,
+      "sha256": "20f22bb96f61ebd8fa47a1198f77ea0977b744a70543f1f4f19e66d4841bdf7d"
+    },
+    "app.AppUser": {
+      "rows": 4,
+      "sha256": "273eb1d8721760dccdb46a8ed988380e47b4217170f05c2aa6b7dc635ae3c6a3"
+    },
+    "app.SaleOwner": {
+      "rows": 2,
+      "sha256": "24320241fee5b1fb340384f82d3d085bb38ae3ddb9a474055d22a0b5c995081d"
+    }
+  },
+  "existing_sales": 5,
+  "new_audit_rows": 0,
+  "historical_sales_with_nonnull_new_discount_rate": 0,
+  "regression": {
+    "total": 30,
+    "passed": 30,
+    "failed": 0
+  }
+}

@@ -1,0 +1,1061 @@
+FFFFFFFFFFFFFFFFFFFFFFF                                                  [100%]
+================================== FAILURES ===================================
+______ test_cart_add_uses_quantity_saved_by_a_concurrent_edit[customer] _______
+
+app = <Flask 'app'>
+login = <function login.<locals>.<lambda> at 0x000001EE889FA980>
+new_customer = <function new_customer.<locals>.make at 0x000001EE889FAF00>
+stocked = <function stocked.<locals>.make at 0x000001EE889B96F0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EE889F7A80>
+editor_role = 'customer'
+
+    @pytest.mark.parametrize("editor_role", ["customer", "staff"])
+    def test_cart_add_uses_quantity_saved_by_a_concurrent_edit(
+            app, login, new_customer, stocked, monkeypatch, editor_role):
+        customer, product_id = new_customer(), stocked(10)
+        order = add(customer, product_id)
+        sale_id, item_id = order["sale_id"], order["items"][0]["item_id"]
+        cart_session = login(customer.user["username"])
+        editor = login(customer.user["username"] if editor_role == "customer" else "staff")
+        repository = app.extensions["store_service"].repository
+        paused, resume = threading.Event(), threading.Event()
+    
+        def pause_before_write(function):
+            def wrapped(*args, **kwargs):
+                if threading.current_thread().name.startswith("cart-add"):
+                    paused.set()
+                    assert resume.wait(15), "Concurrent edit did not finish"
+                return function(*args, **kwargs)
+            return wrapped
+    
+        # Let another real HTTP request save quantity 5 before the cart write.
+        # The old Python calculation has already produced 2; atomic addition must yield 6.
+        for name in ("write_item", "add_cart_item"):
+            if hasattr(repository, name):
+                monkeypatch.setattr(repository, name, pause_before_write(getattr(repository, name)))
+        with ThreadPoolExecutor(1, thread_name_prefix="cart-add") as pool:
+            adding = pool.submit(cart_session.send, "POST", "/cart/items",
+                                 {"product_id": product_id, "quantity": 1})
+            try:
+                assert paused.wait(15), "Cart request did not reach the write"
+                result(editor.send("PATCH", f"/orders/{sale_id}/items/{item_id}", {"quantity": 5}))
+            finally:
+                resume.set()
+            result(adding.result(timeout=20))
+        after = result(customer.get(f"/orders/{sale_id}"))
+>       assert [(i["item_id"], i["quantity"]) for i in after["items"]] == [(item_id, 6)]
+E       assert [(6, 2)] == [(6, 6)]
+E         
+E         At index 0 diff: (6, 2) != (6, 6)
+E         Use -v to get more diff
+
+tests\week7\test_api_v2.py:396: AssertionError
+---------------------------- Captured stdout setup ----------------------------
+已创建迁移后的独立应用数据库：CampusStoreDB_W7_Test_72b5a12ef9af
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:49.960427+00:00", "event": "request", "request_id": "f6ebc7c965f649b6a40f0e1adeffa25b", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.047098+00:00", "event": "request", "request_id": "e1803e36afb54ca7be861ff1d4553f06", "operation": "api.login", "method": "POST", "user_id": 5, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.163321+00:00", "event": "request", "request_id": "07231e849c4442e8a8a644e10cb06b17", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.272714+00:00", "event": "request", "request_id": "d3d6177a2164401cb3a86aa505c8f3af", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.348203+00:00", "event": "request", "request_id": "421f9ca11b484efa83d1ec47acfb9467", "operation": "api.add_to_cart", "method": "POST", "user_id": 5, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.348799+00:00", "event": "request", "request_id": "c16b15cff54e4518b6db4c122ccf7452", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.508758+00:00", "event": "request", "request_id": "aa3f601956e24b3da79217e521987cd3", "operation": "api.login", "method": "POST", "user_id": 5, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.509805+00:00", "event": "request", "request_id": "87f8e952452643a5ae70d08e906b5787", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.672790+00:00", "event": "request", "request_id": "86328dbc5a6e4e16ab9c14f699fe625a", "operation": "api.login", "method": "POST", "user_id": 5, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.748706+00:00", "event": "request", "request_id": "88426cddede24a879769707878887a7c", "operation": "api.update_item", "method": "PATCH", "user_id": 5, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.752040+00:00", "event": "request", "request_id": "8432eadb9e184dc68d5f6421e89fc0b0", "operation": "api.add_to_cart", "method": "POST", "user_id": 5, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.775628+00:00", "event": "request", "request_id": "f64e69bfea264d4c812dd9664469e3c3", "operation": "api.order", "method": "GET", "user_id": 5, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+________ test_cart_add_uses_quantity_saved_by_a_concurrent_edit[staff] ________
+
+app = <Flask 'app'>
+login = <function login.<locals>.<lambda> at 0x000001EE889B94E0>
+new_customer = <function new_customer.<locals>.make at 0x000001EE889B2CF0>
+stocked = <function stocked.<locals>.make at 0x000001EE888A8880>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EE88940640>
+editor_role = 'staff'
+
+    @pytest.mark.parametrize("editor_role", ["customer", "staff"])
+    def test_cart_add_uses_quantity_saved_by_a_concurrent_edit(
+            app, login, new_customer, stocked, monkeypatch, editor_role):
+        customer, product_id = new_customer(), stocked(10)
+        order = add(customer, product_id)
+        sale_id, item_id = order["sale_id"], order["items"][0]["item_id"]
+        cart_session = login(customer.user["username"])
+        editor = login(customer.user["username"] if editor_role == "customer" else "staff")
+        repository = app.extensions["store_service"].repository
+        paused, resume = threading.Event(), threading.Event()
+    
+        def pause_before_write(function):
+            def wrapped(*args, **kwargs):
+                if threading.current_thread().name.startswith("cart-add"):
+                    paused.set()
+                    assert resume.wait(15), "Concurrent edit did not finish"
+                return function(*args, **kwargs)
+            return wrapped
+    
+        # Let another real HTTP request save quantity 5 before the cart write.
+        # The old Python calculation has already produced 2; atomic addition must yield 6.
+        for name in ("write_item", "add_cart_item"):
+            if hasattr(repository, name):
+                monkeypatch.setattr(repository, name, pause_before_write(getattr(repository, name)))
+        with ThreadPoolExecutor(1, thread_name_prefix="cart-add") as pool:
+            adding = pool.submit(cart_session.send, "POST", "/cart/items",
+                                 {"product_id": product_id, "quantity": 1})
+            try:
+                assert paused.wait(15), "Cart request did not reach the write"
+                result(editor.send("PATCH", f"/orders/{sale_id}/items/{item_id}", {"quantity": 5}))
+            finally:
+                resume.set()
+            result(adding.result(timeout=20))
+        after = result(customer.get(f"/orders/{sale_id}"))
+>       assert [(i["item_id"], i["quantity"]) for i in after["items"]] == [(item_id, 6)]
+E       assert [(7, 2)] == [(7, 6)]
+E         
+E         At index 0 diff: (7, 2) != (7, 6)
+E         Use -v to get more diff
+
+tests\week7\test_api_v2.py:396: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:50.996832+00:00", "event": "request", "request_id": "ec34a9fc470644dab37d4bcf7be72471", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.190636+00:00", "event": "request", "request_id": "d7bfcecd5cc34522a9fc8e8d2f8afda5", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.281282+00:00", "event": "request", "request_id": "a8a5fbe44cc2419da6f575a468538abd", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.365871+00:00", "event": "request", "request_id": "26ec76bea6de468bb0945a0814ca0a05", "operation": "api.login", "method": "POST", "user_id": 6, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.483279+00:00", "event": "request", "request_id": "f62597c837524abea5fe8f1ead2c2d54", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.678741+00:00", "event": "request", "request_id": "b2dd0f1ba725481eba69fa614f5a0916", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.827574+00:00", "event": "request", "request_id": "1e4353a1d06a4cb98485faf8b8ce0a33", "operation": "api.add_to_cart", "method": "POST", "user_id": 6, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.828204+00:00", "event": "request", "request_id": "3781520d9e37439687280baf92bbd65f", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.913854+00:00", "event": "request", "request_id": "f623d3b1aac64d2192cd84eaea2f827e", "operation": "api.login", "method": "POST", "user_id": 6, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.914605+00:00", "event": "request", "request_id": "506fd4e9cc3b48bda080081dc4867f02", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:51.997769+00:00", "event": "request", "request_id": "f7e7bf91e45b4560a3e6c68536da72cb", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.141711+00:00", "event": "request", "request_id": "9597d4fe291a44709aef68e9a97a83e6", "operation": "api.update_item", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.144732+00:00", "event": "request", "request_id": "0409a2e106314c50833efc4268113894", "operation": "api.add_to_cart", "method": "POST", "user_id": 6, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.164775+00:00", "event": "request", "request_id": "f6a0b181db9a49b3ad8543ffa6c71009", "operation": "api.order", "method": "GET", "user_id": 6, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[status-admin] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE888AAE50>
+stocked = <function stocked.<locals>.make at 0x000001EE888AB110>
+username = 'admin', unexpected = 'status'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 601 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:53', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 1, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.182797+00:00", "event": "request", "request_id": "deff4da3bd4841cfa2b458b00f85eb8a", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.267603+00:00", "event": "request", "request_id": "b3fbe792ac254bf4acbc06aa5c94dfb3", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.268780+00:00", "event": "request", "request_id": "dab27ef8cc994307a747a8882fb8ac97", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.424028+00:00", "event": "request", "request_id": "c0421c54d01e4432b077330369c80da8", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.459141+00:00", "event": "request", "request_id": "42b65b80b1c840028cf0b259f801fba8", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.588099+00:00", "event": "request", "request_id": "37d70a64c2924c45ad279e7221e9bde0", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.648220+00:00", "event": "request", "request_id": "69b88d70efdb4c649f3e818d27426974", "operation": "api.create_order", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.793363+00:00", "event": "request", "request_id": "086758c49448414ba3ff7bd210152006", "operation": "api.update_order", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[status-staff] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE888A89E0>
+stocked = <function stocked.<locals>.make at 0x000001EE88928BF0>
+username = 'staff', unexpected = 'status'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 602 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:53', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.820976+00:00", "event": "request", "request_id": "57cb789c8f2a4d859b714c38ee5ca5b2", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.907608+00:00", "event": "request", "request_id": "4b1e1cd5426848f18057394f5bfe8cb3", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:52.908887+00:00", "event": "request", "request_id": "2e65a68333f441979e3d4325be90fa4c", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.078954+00:00", "event": "request", "request_id": "12a07cbe8aec47a39cd569f61c4da5ef", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.120340+00:00", "event": "request", "request_id": "42eebf3de6d0410eaf189835a0726818", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.152801+00:00", "event": "request", "request_id": "0ee28a559d854205a8a0bbabd4c8fd7d", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.207671+00:00", "event": "request", "request_id": "3b2cb24e2701437da3807c98b7d2c17f", "operation": "api.create_order", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.337034+00:00", "event": "request", "request_id": "d9d083512eb249a2978c0575b050d0ef", "operation": "api.update_order", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[status-customer] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE8892A350>
+stocked = <function stocked.<locals>.make at 0x000001EE8892A560>
+username = 'customer', unexpected = 'status'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 603 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:54', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.366119+00:00", "event": "request", "request_id": "f8d9898bd7044617a2150f0e99a44c1f", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.466431+00:00", "event": "request", "request_id": "515ddaeac448414a9925e0a0acf4e533", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.467711+00:00", "event": "request", "request_id": "75531983a11a4cb5afc3712059a5c43c", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.627846+00:00", "event": "request", "request_id": "692e9160b2a14f7fb88fef45acb5fc7c", "operation": "api.login", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.663324+00:00", "event": "request", "request_id": "0775cbc577414783b0b29a3aa4622ea1", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.695191+00:00", "event": "request", "request_id": "508641e047fb42ff9a14444957ce0456", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.758491+00:00", "event": "request", "request_id": "74925331897c49aca1b1d9b22982deda", "operation": "api.create_order", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.906739+00:00", "event": "request", "request_id": "1470cdc814d14bbdb263175c20f5c54f", "operation": "api.update_order", "method": "PATCH", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[employee_id-admin] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE8892BE20>
+stocked = <function stocked.<locals>.make at 0x000001EE888EC040>
+username = 'admin', unexpected = 'employee_id'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 603 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:54', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 1, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:53.936648+00:00", "event": "request", "request_id": "f1ecf77b98234bad94b882e628dee1b9", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.022373+00:00", "event": "request", "request_id": "43b803f6815946baad2eb297610c2b65", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.023591+00:00", "event": "request", "request_id": "3d7b9925db754d488bd2f0e1b685072c", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.189868+00:00", "event": "request", "request_id": "ab76aa0956f2438386cf17914b02583c", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.227137+00:00", "event": "request", "request_id": "177a281b6e954d13bbfa0bbb30cae62f", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.270674+00:00", "event": "request", "request_id": "93bc038931be49168e91fa6698c52250", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.336113+00:00", "event": "request", "request_id": "437dd2e4c6964812ae0fd9eb41adb666", "operation": "api.create_order", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.528328+00:00", "event": "request", "request_id": "f6add2d9a22b4cdca382e1ba0c1912c7", "operation": "api.update_order", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[employee_id-staff] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE8892A350>
+stocked = <function stocked.<locals>.make at 0x000001EE8892B950>
+username = 'staff', unexpected = 'employee_id'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:55', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.558276+00:00", "event": "request", "request_id": "d9cd8ca143fe4a5da94325b799e4ebff", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.647149+00:00", "event": "request", "request_id": "7ebbcd43d53c44a3816f6d8e8aa10bd8", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.648321+00:00", "event": "request", "request_id": "096e52a2756b4a37a141f8e35d10a05f", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.808400+00:00", "event": "request", "request_id": "3bdce7979ded41c9a81a43e6af719ee7", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.844027+00:00", "event": "request", "request_id": "d88f33df3a054107a279e92fb3de8ef6", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.879493+00:00", "event": "request", "request_id": "65bc2fc5fff3484591fbfb10b2056680", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:54.940664+00:00", "event": "request", "request_id": "07938153a1ac4430a978082a6dbc5aca", "operation": "api.create_order", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.167595+00:00", "event": "request", "request_id": "4d46ce80f7354f76aad398cc1db9ff33", "operation": "api.update_order", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[employee_id-customer] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE8892B690>
+stocked = <function stocked.<locals>.make at 0x000001EE889299B0>
+username = 'customer', unexpected = 'employee_id'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:56', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.194234+00:00", "event": "request", "request_id": "963d37d97ee24e5283abe7685030e025", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.280221+00:00", "event": "request", "request_id": "6daa552e4aac44b7a4f594ff27216a7d", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.281426+00:00", "event": "request", "request_id": "b62e6347815247ab9625cf1dbdf5b86c", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.450203+00:00", "event": "request", "request_id": "9dfffcd6f7954251a686a7fe418001f0", "operation": "api.login", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.484817+00:00", "event": "request", "request_id": "3bea55617e1440e3a4f98b5f2a8cba56", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.603620+00:00", "event": "request", "request_id": "732ca535f1984a218ff81b21297eff63", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.666210+00:00", "event": "request", "request_id": "8a2e0fd0d6e84368a46a79e4b61381ed", "operation": "api.create_order", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.695727+00:00", "event": "request", "request_id": "3f98b7cd0130455d96e6e54df5d29fcf", "operation": "api.update_order", "method": "PATCH", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[owner_user_id-admin] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE8892B270>
+stocked = <function stocked.<locals>.make at 0x000001EE88928B40>
+username = 'admin', unexpected = 'owner_user_id'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:56', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 1, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.726350+00:00", "event": "request", "request_id": "9c236864cf57403faf64ab6e5e58527f", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.898413+00:00", "event": "request", "request_id": "6b9a2eb9121e4398b30c0f409cee8461", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.899765+00:00", "event": "request", "request_id": "f8960d1b54fd42898f477fff9da306e7", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:55.983591+00:00", "event": "request", "request_id": "3584656dbfaa4aeea3594b798be68a85", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.107724+00:00", "event": "request", "request_id": "b0f2c0ca2bd5475cab3e7bc484e00fd9", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.141721+00:00", "event": "request", "request_id": "73a3fb30d3734799ae88fb190bc7c26f", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.200906+00:00", "event": "request", "request_id": "f0749db842064a2cb15b32006e74c6aa", "operation": "api.create_order", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.229155+00:00", "event": "request", "request_id": "9aab9006745d4bcfb00afe9e9d69843a", "operation": "api.update_order", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[owner_user_id-staff] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88928F60>
+stocked = <function stocked.<locals>.make at 0x000001EE8892B530>
+username = 'staff', unexpected = 'owner_user_id'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:57', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.258919+00:00", "event": "request", "request_id": "e9ee14f1114e4014a76e82a0f496eb70", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.449401+00:00", "event": "request", "request_id": "078076c500fa47b6ac8eef6da2670ab0", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.450593+00:00", "event": "request", "request_id": "d8b98970f3e8493183b6585b949e0efa", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.538250+00:00", "event": "request", "request_id": "96ba6d1bb6e74c4b878a785cc10eec1e", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.647688+00:00", "event": "request", "request_id": "2bf7f9a51a734a0dbc1e32d5ee5dd4cb", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.682865+00:00", "event": "request", "request_id": "a15cd10e6a7a4d519f1e3fb6c0ce1924", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.744792+00:00", "event": "request", "request_id": "945512c2a22b46f19d6858607220f850", "operation": "api.create_order", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:56.980595+00:00", "event": "request", "request_id": "1f3ad42ecd37427bbcb3cd529b10602d", "operation": "api.update_order", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[owner_user_id-customer] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88929F30>
+stocked = <function stocked.<locals>.make at 0x000001EE8892BAB0>
+username = 'customer', unexpected = 'owner_user_id'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:57', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.011250+00:00", "event": "request", "request_id": "96da605314544881b87ece3c66a79fe9", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.104965+00:00", "event": "request", "request_id": "b4118cb9947f42b0832e293124fb261b", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.106769+00:00", "event": "request", "request_id": "87eaa801537f4d6fa1e8f7e4f5965752", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.278690+00:00", "event": "request", "request_id": "0603e215662048c7b23952067536d6f7", "operation": "api.login", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.313154+00:00", "event": "request", "request_id": "be34285b994a4605a4384b9f6a41e4ae", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.342849+00:00", "event": "request", "request_id": "51b7657796174a9cadef7c814af34ae6", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.411344+00:00", "event": "request", "request_id": "35872bb9e723478f80f5f44b44150df3", "operation": "api.create_order", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.561659+00:00", "event": "request", "request_id": "3d0c3cc38d3d4faaac030718ad56b304", "operation": "api.update_order", "method": "PATCH", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[total_amount-admin] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88929E80>
+stocked = <function stocked.<locals>.make at 0x000001EE8892AE50>
+username = 'admin', unexpected = 'total_amount'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:58', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 1, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.591439+00:00", "event": "request", "request_id": "95db81897c974edf9cba3d69c0d0f612", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.684059+00:00", "event": "request", "request_id": "f90f2e5e007b451c8b2439717a8d4a9d", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.685264+00:00", "event": "request", "request_id": "629553e84e9a4155b8ce59771d47eca3", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.851387+00:00", "event": "request", "request_id": "9cd9dc0767ae429794ac9e92ab40631d", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:57.886025+00:00", "event": "request", "request_id": "18afc1a138c14792aeb46641a899b017", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.086797+00:00", "event": "request", "request_id": "7bd611c100824bea8a6608f6e6529c7f", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.242968+00:00", "event": "request", "request_id": "e9e495a83b6b4884ae25efcb4032e42b", "operation": "api.create_order", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.277373+00:00", "event": "request", "request_id": "bfb917110cb84006a4959dc2b81ea5b8", "operation": "api.update_order", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[total_amount-staff] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88928BF0>
+stocked = <function stocked.<locals>.make at 0x000001EE8892BED0>
+username = 'staff', unexpected = 'total_amount'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:59', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.313617+00:00", "event": "request", "request_id": "fe0e6a1b0e484b59853b622c24a3435f", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.485451+00:00", "event": "request", "request_id": "187e5a1df2a64183a9c25661f2a94c9f", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.486716+00:00", "event": "request", "request_id": "3e48ba1a002f457fa34a3ea4c05cab74", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.570213+00:00", "event": "request", "request_id": "d21f66b240c446c0aeb022a97c9563dc", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.698811+00:00", "event": "request", "request_id": "f3c42b41ca1940bfad741021ffb095e5", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.737775+00:00", "event": "request", "request_id": "a9ac6d080366439cb4f9e2b4da68b58c", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.801065+00:00", "event": "request", "request_id": "8af40370f36b4aac83706377ef12f333", "operation": "api.create_order", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.953454+00:00", "event": "request", "request_id": "22a61db75e254861b305b80c43bf7339", "operation": "api.update_order", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[total_amount-customer] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE8892A2A0>
+stocked = <function stocked.<locals>.make at 0x000001EE888AAFB0>
+username = 'customer', unexpected = 'total_amount'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:54:59', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:58.985881+00:00", "event": "request", "request_id": "25d4429242ea4ba98b068816ec159d29", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.074372+00:00", "event": "request", "request_id": "9da9591bbb1b4d11b1bbf71b80e20614", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.075800+00:00", "event": "request", "request_id": "da8f072519904bdfb35f24abd77bd3e7", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.241967+00:00", "event": "request", "request_id": "31e3937f54134d9db71e4cb9f57a2afb", "operation": "api.login", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.276817+00:00", "event": "request", "request_id": "d39149f2d59e4b55b46b0e86fe3e5f4e", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.408654+00:00", "event": "request", "request_id": "2ce8939c54e342e2959ba70d0d253f7b", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.468218+00:00", "event": "request", "request_id": "a67f677e52de4defadec3e86937d07f8", "operation": "api.create_order", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.614149+00:00", "event": "request", "request_id": "71da343b54794f08917632cc97cff992", "operation": "api.update_order", "method": "PATCH", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[payable_amount-admin] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE888AAF00>
+stocked = <function stocked.<locals>.make at 0x000001EE888A9220>
+username = 'admin', unexpected = 'payable_amount'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:00', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 1, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.642867+00:00", "event": "request", "request_id": "ce7b45561e9e41adaf00e641ba891966", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.731656+00:00", "event": "request", "request_id": "fd327f7fc04346ad96535c704014fa76", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.732866+00:00", "event": "request", "request_id": "6127e3d365bc40509d529349cd7c0d79", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.917530+00:00", "event": "request", "request_id": "08eb5d6847e04217937735c88ba8b752", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.962502+00:00", "event": "request", "request_id": "345e97c9fa3f401d9aeb8f06dab8b40a", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:54:59.997938+00:00", "event": "request", "request_id": "fa83d8c7f934440fb8f096e43e9a7523", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.063596+00:00", "event": "request", "request_id": "c2dd7fc459bf4f078a8b158901d046e9", "operation": "api.create_order", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.347017+00:00", "event": "request", "request_id": "440cd8b83d9a4035b11c21a8b85991a9", "operation": "api.update_order", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[payable_amount-staff] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE888A8F60>
+stocked = <function stocked.<locals>.make at 0x000001EE889B2B90>
+username = 'staff', unexpected = 'payable_amount'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:01', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.380190+00:00", "event": "request", "request_id": "eee0b92d02a24b02819736542fa92c64", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.473741+00:00", "event": "request", "request_id": "c862a1f6691f4d65a03eaabf7f53e451", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.475180+00:00", "event": "request", "request_id": "fe5f64cb85f14c288436b5e087c4a865", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.643437+00:00", "event": "request", "request_id": "42d29472b7bb45f58484ab8bb9c0f5bc", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.682836+00:00", "event": "request", "request_id": "00a2570c388b461a9ae26e13d329f3bc", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.722522+00:00", "event": "request", "request_id": "95a16d06ea2b4c539fc3eb889195a2c4", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.789245+00:00", "event": "request", "request_id": "6a582bb588be45979a805bceada21164", "operation": "api.create_order", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:00.970268+00:00", "event": "request", "request_id": "b64bad92ae3944dfa3332517005bdafe", "operation": "api.update_order", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[payable_amount-customer] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE889B2400>
+stocked = <function stocked.<locals>.make at 0x000001EE889F80F0>
+username = 'customer', unexpected = 'payable_amount'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:01', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.002818+00:00", "event": "request", "request_id": "04ece08a8de54dca94e6dc5eee441d41", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.095268+00:00", "event": "request", "request_id": "db7b09ca3a4c4c61a3e3ad67edf1616c", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.096724+00:00", "event": "request", "request_id": "a14c6623740a40f5bf11b090badab903", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.266692+00:00", "event": "request", "request_id": "23fb553fbe864852bc8ac5f7ef319a3d", "operation": "api.login", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.305357+00:00", "event": "request", "request_id": "b56c89926f4f4e4884ab4c53439bde07", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.355105+00:00", "event": "request", "request_id": "26efe4762878492b8e976c4901096eb4", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.448442+00:00", "event": "request", "request_id": "11becac3f1ef4bbbb698d00fb3207564", "operation": "api.create_order", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.717980+00:00", "event": "request", "request_id": "6019b463836647f2b11f8b1b73de140b", "operation": "api.update_order", "method": "PATCH", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[submitted_at-admin] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88A1E2A0>
+stocked = <function stocked.<locals>.make at 0x000001EE88A1E400>
+username = 'admin', unexpected = 'submitted_at'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:02', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 1, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.749727+00:00", "event": "request", "request_id": "223712fc6c6e424cbfb7efd127b4a4fc", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.842646+00:00", "event": "request", "request_id": "896dcf71eb404e79bfaf1e3c9555d217", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:01.843943+00:00", "event": "request", "request_id": "811524c4d9f54d20a44c1478122b95c6", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.019161+00:00", "event": "request", "request_id": "5edeed060b7240d2bece4a787e4dc18c", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.060489+00:00", "event": "request", "request_id": "d9afdd50016b4c36be92193b3fd8f7db", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.095897+00:00", "event": "request", "request_id": "f2cf0c968b3c4cad93675848a7eb17be", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.159865+00:00", "event": "request", "request_id": "9dd33a43854f460f811529a988005853", "operation": "api.create_order", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.342489+00:00", "event": "request", "request_id": "a8237e1988694f199b9b11cb84bcd716", "operation": "api.update_order", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[submitted_at-staff] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88A1DB10>
+stocked = <function stocked.<locals>.make at 0x000001EE88423B60>
+username = 'staff', unexpected = 'submitted_at'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:03', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.372718+00:00", "event": "request", "request_id": "a79b346fc7264d868ce392450433cd43", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.466177+00:00", "event": "request", "request_id": "4689f83fd6b84bffa7fbdbe519b9aa2c", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.467546+00:00", "event": "request", "request_id": "69aa928dab984806bd82fe397ad70764", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.649099+00:00", "event": "request", "request_id": "b611ac71489f44ba868896750e9ee22c", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.775388+00:00", "event": "request", "request_id": "ac3494f4ed2d451a8b2b4895e81bbcdf", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.904863+00:00", "event": "request", "request_id": "d7727405e6504317b928c0df28c3933e", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:02.984260+00:00", "event": "request", "request_id": "3df0a20e534f4798bdacfb1bd615d5cd", "operation": "api.create_order", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.033332+00:00", "event": "request", "request_id": "247f2c8c3e5d4b3493fbd0c69596f38f", "operation": "api.update_order", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[submitted_at-customer] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88A1CEB0>
+stocked = <function stocked.<locals>.make at 0x000001EE88A1D220>
+username = 'customer', unexpected = 'submitted_at'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:03', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.066015+00:00", "event": "request", "request_id": "b7dd2eb0a41e4977b58880fc291595aa", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.154308+00:00", "event": "request", "request_id": "062de153de81405ea670ecc89d748695", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.155544+00:00", "event": "request", "request_id": "b6b20f177259489c8de6e38603d326cb", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.323378+00:00", "event": "request", "request_id": "281e4cda78b642a88890c2fce9ae6696", "operation": "api.login", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.363131+00:00", "event": "request", "request_id": "44c2d1b3fa3a446cb44ce99c01269e83", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.417633+00:00", "event": "request", "request_id": "a86d9c3500884bfe841bda4fc517e539", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.498403+00:00", "event": "request", "request_id": "2d4bf2c437754386bf55dc8839c24762", "operation": "api.create_order", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.668673+00:00", "event": "request", "request_id": "61481e5f997d47828255259171eebcdc", "operation": "api.update_order", "method": "PATCH", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[payment_methd-admin] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88A1CD50>
+stocked = <function stocked.<locals>.make at 0x000001EE88A1EB90>
+username = 'admin', unexpected = 'payment_methd'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:04', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 1, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.698246+00:00", "event": "request", "request_id": "ceaeb7ddf41e408dbdb823ad498c93c4", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.788908+00:00", "event": "request", "request_id": "6e6cfb9877ba4c59ad6b8d3535488470", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.790116+00:00", "event": "request", "request_id": "a893752a99bc4b5eb738e9e15b7de12d", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.951085+00:00", "event": "request", "request_id": "e0b74be2670c4e9494837c11bbb7f4e5", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:03.988796+00:00", "event": "request", "request_id": "1c2af5668f97488a9c74e8bc7f32d870", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.022105+00:00", "event": "request", "request_id": "f485ef4bc26f4d7b90d50d908e615190", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.103695+00:00", "event": "request", "request_id": "09ca23c6b1da411fb1ae0dd1284a363d", "operation": "api.create_order", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.244206+00:00", "event": "request", "request_id": "40f604e957b74ad39a0ee4c61df8095d", "operation": "api.update_order", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[payment_methd-staff] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88A1DF30>
+stocked = <function stocked.<locals>.make at 0x000001EE88A1EF00>
+username = 'staff', unexpected = 'payment_methd'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:05', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.274650+00:00", "event": "request", "request_id": "a94293298804409fb7765c58028e0e69", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.360538+00:00", "event": "request", "request_id": "eae4ff6601e046e7bfd38bef28d955c1", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.361878+00:00", "event": "request", "request_id": "2b90c4c58bfe45c2a0f5a74e7b4ddec1", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.511581+00:00", "event": "request", "request_id": "269f12bf57cd46578c1e3632939e0a35", "operation": "api.login", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.547697+00:00", "event": "request", "request_id": "454878ecd50248fbad9309a7a93c2d8f", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.671072+00:00", "event": "request", "request_id": "ed3fbebf1cba4bacbac8386a0d8165f9", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.736959+00:00", "event": "request", "request_id": "78018a052bdc43b9932da12d099804d7", "operation": "api.create_order", "method": "POST", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.894099+00:00", "event": "request", "request_id": "8d1bdf820fc44720b4024b6e2568609c", "operation": "api.update_order", "method": "PATCH", "user_id": 2, "role": "STAFF", "error_code": "OK", "status": 200, "result": "success"}
+_ test_order_patch_rejects_unknown_fields_without_partial_updates[payment_methd-customer] _
+
+login = <function login.<locals>.<lambda> at 0x000001EE88A1EAE0>
+stocked = <function stocked.<locals>.make at 0x000001EE88A1EFB0>
+username = 'customer', unexpected = 'payment_methd'
+
+    @pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+    @pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                           "payable_amount", "submitted_at", "payment_methd"])
+    def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+        user = login(username)
+        before = result(user.send("POST", "/orders", {
+            "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+        path = f"/orders/{before['sale_id']}"
+>       failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                          "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+
+tests\week7\test_api_v2.py:608: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\week7\test_api_v2.py:24: in failure
+    result(response, status, code)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = <WrapperTestResponse 605 bytes [200 OK]>, status = 400
+code = 'INVALID_INPUT'
+
+    def result(response, status=200, code="OK"):
+>       assert response.status_code == status, response.json
+E       AssertionError: {'code': 'OK', 'data': {'created_at': '2026-11-07T18:55:05', 'discount_amount': '0.00', 'draft_amount': '6.50', 'employee_id': 3, ...}, 'message': '草稿信息已保存。', 'ok': True, ...}
+E       assert 200 == 400
+E        +  where 200 = <WrapperTestResponse streamed [200 OK]>.status_code
+
+tests\week7\test_application.py:16: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:04.922059+00:00", "event": "request", "request_id": "548398ca0fc94bf49403a1e51d8ac574", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:05.011432+00:00", "event": "request", "request_id": "b137b090cd9a464fad809738694500d7", "operation": "api.login", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+------------------------------ Captured log call ------------------------------
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:05.015427+00:00", "event": "request", "request_id": "f14de78cf2034627a6c473d71d0f8198", "operation": "api.auth_session", "method": "GET", "user_id": null, "role": "ANONYMOUS", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:05.167805+00:00", "event": "request", "request_id": "baa5a858fbdc444994c4c3a13ad67c8c", "operation": "api.login", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:05.201572+00:00", "event": "request", "request_id": "e9f88750ec14401f8a105a406338242a", "operation": "api.create_product", "method": "POST", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:05.340249+00:00", "event": "request", "request_id": "f8588d82f3c64d10bc5d0d192d09ec30", "operation": "api.adjust_inventory", "method": "PATCH", "user_id": 1, "role": "ADMIN", "error_code": "OK", "status": 200, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:05.409783+00:00", "event": "request", "request_id": "18d469e912d34a26b4e59f1972c1c9f8", "operation": "api.create_order", "method": "POST", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 201, "result": "success"}
+INFO     campus_store.9fec7050165c43aa8738f889be5f5927:__init__.py:117 {"time": "2026-11-07T10:55:05.442209+00:00", "event": "request", "request_id": "dec556b221fe4a8f90264b349c2c3536", "operation": "api.update_order", "method": "PATCH", "user_id": 3, "role": "CUSTOMER", "error_code": "OK", "status": 200, "result": "success"}
+=========================== short test summary info ===========================
+FAILED tests/week7/test_api_v2.py::test_cart_add_uses_quantity_saved_by_a_concurrent_edit[customer]
+FAILED tests/week7/test_api_v2.py::test_cart_add_uses_quantity_saved_by_a_concurrent_edit[staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[status-admin]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[status-staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[status-customer]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[employee_id-admin]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[employee_id-staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[employee_id-customer]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[owner_user_id-admin]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[owner_user_id-staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[owner_user_id-customer]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[total_amount-admin]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[total_amount-staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[total_amount-customer]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[payable_amount-admin]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[payable_amount-staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[payable_amount-customer]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[submitted_at-admin]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[submitted_at-staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[submitted_at-customer]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[payment_methd-admin]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[payment_methd-staff]
+FAILED tests/week7/test_api_v2.py::test_order_patch_rejects_unknown_fields_without_partial_updates[payment_methd-customer]
+23 failed, 118 deselected in 17.01s

@@ -1,6 +1,7 @@
 """提交、结算、购物车和库存调整接口：全部走真实 HTTP 响应，并核对数据库最终状态。"""
 import json
 import secrets
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -372,7 +373,47 @@ def test_concurrent_cart_adds_keep_a_single_draft_and_the_full_quantity(login, n
     assert [(i["product_id"], i["quantity"]) for i in order["items"]] == [(product_id, 4)]
 
 
+
+@pytest.mark.parametrize("editor_role", ["customer", "staff"])
+def test_cart_add_uses_quantity_saved_by_a_concurrent_edit(
+        app, login, new_customer, stocked, monkeypatch, editor_role):
+    customer, product_id = new_customer(), stocked(10)
+    order = add(customer, product_id)
+    sale_id, item_id = order["sale_id"], order["items"][0]["item_id"]
+    cart_session = login(customer.user["username"])
+    editor = login(customer.user["username"] if editor_role == "customer" else "staff")
+    repository = app.extensions["store_service"].repository
+    paused, resume = threading.Event(), threading.Event()
+
+    def pause_before_write(function):
+        def wrapped(*args, **kwargs):
+            if threading.current_thread().name.startswith("cart-add"):
+                paused.set()
+                assert resume.wait(15), "Concurrent edit did not finish"
+            return function(*args, **kwargs)
+        return wrapped
+
+    # Let another real HTTP request save quantity 5 before the cart write.
+    # The old Python calculation has already produced 2; atomic addition must yield 6.
+    for name in ("write_item", "add_cart_item"):
+        if hasattr(repository, name):
+            monkeypatch.setattr(repository, name, pause_before_write(getattr(repository, name)))
+    with ThreadPoolExecutor(1, thread_name_prefix="cart-add") as pool:
+        adding = pool.submit(cart_session.send, "POST", "/cart/items",
+                             {"product_id": product_id, "quantity": 1})
+        try:
+            assert paused.wait(15), "Cart request did not reach the write"
+            result(editor.send("PATCH", f"/orders/{sale_id}/items/{item_id}", {"quantity": 5}))
+        finally:
+            resume.set()
+        result(adding.result(timeout=20))
+    after = result(customer.get(f"/orders/{sale_id}"))
+    assert [(i["item_id"], i["quantity"]) for i in after["items"]] == [(item_id, 6)]
+    assert after["draft_amount"] == "39.00"
+
+
 # ---------- PATCH /inventory/<id>/quantity ----------
+
 
 def test_adjust_inventory_returns_new_quantity_and_writes_a_log(login, stocked, settings):
     admin, product_id = login("admin"), stocked(10)
@@ -648,6 +689,19 @@ def test_purchase_shows_handler_and_received_time(login, stocked):
 
 
 # ---------- PATCH /orders/<id> 顾客改备注的回归 ----------
+
+@pytest.mark.parametrize("username", ["admin", "staff", "customer"])
+@pytest.mark.parametrize("unexpected", ["status", "employee_id", "owner_user_id", "total_amount",
+                                       "payable_amount", "submitted_at", "payment_methd"])
+def test_order_patch_rejects_unknown_fields_without_partial_updates(login, stocked, username, unexpected):
+    user = login(username)
+    before = result(user.send("POST", "/orders", {
+        "remark": "original", "items": [{"product_id": stocked(10), "quantity": 1}]}), 201)
+    path = f"/orders/{before['sale_id']}"
+    failure(user.send("PATCH", path, {unexpected: "unexpected", "remark": "must not be saved",
+                                      "payment_method": "ALIPAY"}), 400, "INVALID_INPUT")
+    assert result(user.get(path)) == before
+
 
 def test_customer_can_edit_remark_and_payment_and_sees_the_member_discount(login, new_customer, stocked):
     staff, customer = login("staff"), new_customer()

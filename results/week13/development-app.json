@@ -1,0 +1,16 @@
+{
+  "run_at": "2026-12-02T10:57:21+08:00",
+  "source": "Flask test client with existing local app configuration",
+  "database": "CampusStoreDB_W7_Development",
+  "http_status": {
+    "home": 200,
+    "session": 200,
+    "admin_login": 200,
+    "orders": 200,
+    "order_detail": 200,
+    "inventory": 200,
+    "reports": 200,
+    "purchases": 200
+  },
+  "orders_visible": 5
+}

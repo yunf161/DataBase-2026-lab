@@ -23,7 +23,7 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT OFF;
     DECLARE @entryTranCount int=@@TRANCOUNT, @savePointCreated bit=0;
-    DECLARE @status varchar(20), @employee bigint, @payment varchar(20), @lines int, @moved int;
+    DECLARE @status varchar(20), @employee bigint, @payment varchar(20), @lines int;
     DECLARE @total decimal(12,2), @isMember bit, @rate decimal(5,4), @discount decimal(12,2);
     DECLARE @demand TABLE(ProductID bigint PRIMARY KEY, Quantity int NOT NULL, Amount decimal(12,2) NOT NULL);
     DECLARE @changed TABLE(ProductID bigint PRIMARY KEY, BeforeQuantity int NOT NULL, AfterQuantity int NOT NULL);
@@ -68,17 +68,20 @@ BEGIN
         IF @rate IS NULL OR @discount IS NULL OR @discount<0 OR @discount>@total
             THROW 51734,N'折扣计算结果非法',1;
 
-        -- 4. 带库存条件扣减：只有库存 >= 需求量的行才会被改；改到的行数少于商品数说明有商品库存不足，整体回滚。
-        --    不在事务外先查库存，避免“查的时候够、扣的时候不够”。
+        -- 4. 订单与补货都按 ProductID 升序逐项更新。库存条件和扣减在同一条 UPDATE 内完成。
         EXEC sys.sp_set_session_context @key=N'CampusStoreOperator', @value=@employee;
         EXEC sys.sp_set_session_context @key=N'CampusStoreInventoryWrite', @value=1;
-        UPDATE i SET Quantity=i.Quantity-d.Quantity, UpdatedAt=SYSDATETIME()
-        OUTPUT inserted.ProductID, deleted.Quantity, inserted.Quantity
-            INTO @changed(ProductID,BeforeQuantity,AfterQuantity)
-        FROM dbo.Inventory AS i JOIN @demand AS d ON d.ProductID=i.ProductID
-        WHERE i.Quantity>=d.Quantity;
-        SELECT @moved=COUNT(*) FROM @changed;
-        IF @moved<>@lines THROW 51305,N'商品库存不足',1;
+        DECLARE @productID bigint=(SELECT MIN(ProductID) FROM @demand), @quantity int;
+        WHILE @productID IS NOT NULL
+        BEGIN
+            SELECT @quantity=Quantity FROM @demand WHERE ProductID=@productID;
+            UPDATE dbo.Inventory SET Quantity=Quantity-@quantity, UpdatedAt=SYSDATETIME()
+            OUTPUT inserted.ProductID, deleted.Quantity, inserted.Quantity
+                INTO @changed(ProductID,BeforeQuantity,AfterQuantity)
+            WHERE ProductID=@productID AND Quantity>=@quantity;
+            IF @@ROWCOUNT<>1 THROW 51305,N'商品库存不足',1;
+            SELECT @productID=MIN(ProductID) FROM @demand WHERE ProductID>@productID;
+        END;
 
         -- 5. 每个商品写一条销售出库流水，前后数量取自上一步实际改动的值。
         INSERT dbo.InventoryLog(ProductID,ChangeType,ChangeQuantity,BeforeQuantity,AfterQuantity,

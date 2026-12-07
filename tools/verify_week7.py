@@ -23,6 +23,17 @@ def run(command, environment, destination):
         raise SystemExit(completed.returncode)
 
 
+def passed_integration_count(path):
+    try:
+        evidence = json.loads(path.read_text(encoding="utf-8"))
+        rows = evidence["results"]
+        if evidence["exit_status"] == 0 and rows and all(row["result"] == "passed" for row in rows):
+            return len(rows)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    raise SystemExit("缺少完整通过的集成测试结果，请先重新运行集成测试。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", default=r".\SQLEXPRESS")
@@ -44,17 +55,17 @@ def main():
         run([sys.executable, "-m", "pytest", "-v", "--junitxml=" + str(output / "integration-junit.xml")],
             environment, output / "integration-output.txt")
         print("真实 SQL Server 集成测试通过。", flush=True)
-    elif not (output / "integration-results.json").exists():
-        raise SystemExit("只复核浏览器前，必须已有集成测试证据。")
+    integration_passed = passed_integration_count(output / "integration-results.json")
     if args.skip_browser:
         return
     database = "CampusStoreDB_W7_Test_" + secrets.token_hex(6)
     settings = provision_database(args.server, database, driver=driver)
     settings["LOG_PATH"] = str(ROOT / "instance/tests" / database / "browser-application.jsonl")
-    application = create_app(settings)
+    application = None
     server = None
     thread = None
     try:
+        application = create_app(settings)
         server = make_server("127.0.0.1", 0, application, threaded=True)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -71,13 +82,13 @@ def main():
             server.server_close()
         if thread:
             thread.join(timeout=10)
-        for handler in application.extensions["audit_logger"].handlers:
-            handler.close()
+        if application is not None:
+            for handler in application.extensions["audit_logger"].handlers:
+                handler.close()
         drop_owned_database(args.server, database, driver)
-    integrations = json.loads((output / "integration-results.json").read_text(encoding="utf-8"))
     browsers = json.loads((output / "browser-results.json").read_text(encoding="utf-8"))
     summary = {
-        "integration_passed": sum(row["result"] == "passed" for row in integrations["results"]),
+        "integration_passed": integration_passed,
         "browser_passed": len(browsers["results"]),
         "javascript_errors": browsers["javascript_errors"],
         "test_databases_cleaned": True,

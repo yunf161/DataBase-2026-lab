@@ -20,13 +20,13 @@
 | GET /orders | q、status、pending、page、page_size | 员工全店/顾客本人订单；pending=1只返回待受理订单 |
 | POST /orders | 可选payment_method/remark/items | 原子创建草稿，返回订单及明细 |
 | GET /orders/id | 无 | 可见订单与items，不可见404 |
-| PATCH /orders/id | payment_method、discount_amount、remark | 修改草稿，顾客不能改变优惠金额 |
+| PATCH /orders/id | payment_method、remark | 修改草稿的支付方式和备注 |
 | POST /orders/id/items | product_id、quantity；员工可选unit_price | 加入明细，返回订单 |
 | PATCH /orders/id/items/item_id | quantity；员工可选unit_price | 修改明细，保留原成交价 |
 | DELETE /orders/id/items/item_id | 空对象 | 移除草稿行 |
 | POST /orders/id/cancel | 空对象 | 取消可见草稿 |
 | POST /orders/id/submit | 空对象 | 仅顾客提交本人草稿，返回submitted、price_changed、order |
-| POST /orders/id/settle | 可选payment_method、discount_amount | 仅管理员/店员结算，返回已完成订单 |
+| POST /orders/id/settle | 可选 payment_method | 管理员或店员结算，数据库计算折扣并返回已完成订单 |
 | POST /cart/items | product_id、quantity | 所有登录角色，加入当前草稿，返回订单 |
 | GET /suppliers | 无 | 仅管理员，启用的供应商 |
 | GET /purchases、GET /purchases/id | 无 | 仅管理员，采购单列表/单张及items，不存在404 |
@@ -36,7 +36,7 @@
 | DELETE /purchases/id/items/item_id | 空对象 | 仅管理员，移除明细 |
 | POST /purchases/id/confirm | 空对象 | 仅管理员，确认入库：增加库存并写流水；无明细409 |
 | POST /purchases/id/cancel | 空对象 | 仅管理员，取消草稿 |
-| GET /reports | 无 | 管理员、店员；返回daily_sales（最近30个有销售的日期）、product_sales（按销量倒序）；管理员另有supplier_purchases；顾客403 |
+| GET /reports | 可选 start、end（日期） | 管理员和店员可查日期范围内的销售汇总、每日趋势和商品排名，默认最近 30 天。管理员另可见供应商采购汇总 |
 
 商品PUT提交完整业务字段，订单PATCH提交需修改字段。
 SKU/条码允许字母、数字、下划线及短横线；名称支持中文/普通文本。
@@ -64,15 +64,18 @@ SKU/条码允许字母、数字、下划线及短横线；名称支持中文/普
 ### POST /orders/id/settle
 
 - 权限：ADMIN、STAFF；顾客403。订单不存在404。
-- 输入：可选payment_method（CASH/WECHAT/ALIPAY/BANK_CARD）、discount_amount（0—9999999999.99，最多两位小数）；
-  校验规则与PATCH /orders/id相同，其他字段（含remark）400。空对象表示不修改。
-- 处理：同一事务内先更新草稿再结算，任一步失败（例如库存不足）整体回滚，包括刚提交的支付方式和优惠。
+- 输入：可选 payment_method（CASH/WECHAT/ALIPAY/BANK_CARD）。空对象沿用草稿的支付方式。附加其他字段时返回 400。
+- 处理：在同一事务内更新支付方式、核算折扣并结算。库存不足时回滚本次写入，包括支付方式变更。
 - 成功200，data为已完成订单（status=COMPLETED、payable_amount已计算）。结算按提交时确认的单价成交，
   经办员工记为结算人。
 - 错误：库存不足409（51305，message含“库存不足”）、顾客尚未提交409（51812）、空订单409（51302）、
   优惠超过合计409（51303）、含停用商品409（51304）、非草稿409。均为BUSINESS_RULE。
 
 ### POST /cart/items
+
+加购通过 `app.AddCartItem` 在调用者事务内先锁订单头，再读取当前明细数量并累加，最后复用 `app.WriteSaleItem`
+校验商品、价格和金额并写入。它与普通明细修改使用同一订单锁，避免用较早读取的数量覆盖其他请求已保存的数量。
+累加超过数量上限的过程错误 51815 统一返回 400 `INVALID_INPUT`，原明细不变。
 
 - 权限：ADMIN、STAFF、CUSTOMER；加入的是当前登录账号自己的草稿。
 - 输入：product_id（正整数）、quantity（1—1000000整数），必填，不接受其他字段。
@@ -104,10 +107,13 @@ SKU/条码允许字母、数字、下划线及短横线；名称支持中文/普
 pending只接受1，表示只返回status=DRAFT且submitted_at非空（顾客已提交、等待店员受理）的订单，可与q、status、
 分页组合；顾客只看到本人订单。其他取值（包括0、空字符串）返回400 INVALID_INPUT。
 
-### PATCH /orders/id 的顾客优惠规则
+### PATCH /orders/id 的字段与优惠规则
 
-顾客只有在请求中明确带discount_amount且与订单现有优惠不同时返回403 FORBIDDEN。不带该字段，或带与现值相同的
-金额，都可以正常修改备注和支付方式；店员设置优惠后，顾客仍可改备注。
+此接口接受 `payment_method`、`remark` 两个可选字段。包含未知字段（例如拼错的
+`payment_methd`）或不允许修改的字段（例如 `status`、`employee_id`、`total_amount`）时，整次请求返回
+400 `INVALID_INPUT`，即使同时包含合法字段也不写入；管理员、店员和顾客都遵循此规则。
+
+金额和折扣由数据库根据订单计算。任一角色手工传入 `discount_amount` 都会收到 400。修改备注或支付方式时，草稿仍显示预估折扣，结算时保存实际折扣。
 
 ```json
 {"ok": true, "code": "OK", "message": "操作成功。", "data": {}, "request_id": "服务端请求ID"}

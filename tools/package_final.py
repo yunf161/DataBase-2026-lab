@@ -1,6 +1,6 @@
-"""生成最终交付包 submissions/v1.0-final 及同名 zip。
+"""生成 v1.0-final 或 v2.0-week13 及同名 zip。
 
-只在源仓库中运行（包内的 tools 目录仅作为交付内容）；只创建或重建 v1.0-final，不触碰其他提交目录。
+只在源仓库中运行。v2.0 需指定输出目录，已存在同名产物时退出。
 包内结构：README.md、code/（应用、SQL、测试、工具）、results/、docs/、report/、ai_log/、SHA256SUMS.json。
 文本文件中的本机路径替换成占位符，仓库里的原始文件不改；Markdown 的相对链接按包内位置改写，并在最后逐个检查。
 """
@@ -17,6 +17,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "v1.0-final"
+WEEK13_NAME = "v2.0-week13"
 CODE_DIRS = ["app", "sql", "tests", "tools", "submissions/v0.1-week4/sql"]
 # Verify-CampusStore.ps1 在 code/docs/week5-er 下读取这一份只读验证 SQL。
 CODE_FILES = ["requirements.txt", "requirements-dev.txt", "requirements-lock.txt", "pytest.ini",
@@ -36,7 +37,7 @@ HOME_PATH = re.compile(r"[A-Za-z]:" + SEP + r"Users" + SEP + r"[^\\/\s\"'<>|:*?,
 LOCAL_PATH = re.compile(r"[A-Za-z]:" + SEP + r"(?:Users|class)" + SEP, re.I)
 LINK = re.compile(r"(!?\[[^\]\n]*\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 NOTICE = """
-> **交付包说明（v1.0-final）**：包根目录有 `README.md`（本文件）、`code/`、`results/`、`docs/`、`report/`、`ai_log/` 和 `SHA256SUMS.json`。
+> **交付包说明**：包根目录有 `README.md`（本文件）、`code/`、`results/`、`docs/`、`report/`、`ai_log/` 和 `SHA256SUMS.json`。
 > **所有命令都要先进入 `code/` 目录再运行**（`cd code`）。下文提到的 `app/`、`sql/`、`tests/`、`tools/`、`requirements*.txt` 都在 `code/` 下，
 > “项目结构图”描述的是源仓库，对应关系是：仓库根目录 = `code/`。`results/`、`docs/`、`report/`、`ai_log/` 在包根目录，文中的相对链接已按包内位置改写。
 > 工具运行时产生的 `instance/`、`.venv/` 也都建在 `code/` 下。
@@ -176,7 +177,7 @@ def make_zip(output, archive):
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
         for path in sorted(output.rglob("*")):
             if path.is_file():
-                bundle.write(path, NAME + "/" + path.relative_to(output).as_posix())
+                bundle.write(path, output.name + "/" + path.relative_to(output).as_posix())
 
 
 def verify(output, archive, sums):
@@ -186,11 +187,12 @@ def verify(output, archive, sums):
         if hashlib.sha256((output / relative).read_bytes()).hexdigest() != sums.get(relative):
             failures.append("校验和不一致：" + relative)
     with zipfile.ZipFile(archive) as bundle:
-        names = {n[len(NAME) + 1:] for n in bundle.namelist() if not n.endswith("/")}
+        prefix = output.name + "/"
+        names = {n[len(prefix):] for n in bundle.namelist() if not n.endswith("/")}
         if names != on_disk:
             failures.append("zip 与目录文件不一致：" + ", ".join(sorted(names ^ on_disk)[:5]))
         for relative in sorted(names - {"SHA256SUMS.json"}):
-            if hashlib.sha256(bundle.read(NAME + "/" + relative)).hexdigest() != sums.get(relative):
+            if hashlib.sha256(bundle.read(prefix + relative)).hexdigest() != sums.get(relative):
                 failures.append("zip 内校验和不一致：" + relative)
     for relative in on_disk:
         parts = relative.split("/")
@@ -233,10 +235,16 @@ def check_links(output, relative):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-root", default=str(ROOT / "submissions"))
+    parser.add_argument("--output-root")
+    parser.add_argument("--version", choices=("v1.0", "v2.0"), default="v1.0")
     args = parser.parse_args()
-    root = Path(args.output_root).resolve()
-    output, archive = root / NAME, root / (NAME + ".zip")
+    name = WEEK13_NAME if args.version == "v2.0" else NAME
+    if args.version == "v2.0" and not args.output_root:
+        parser.error("v2.0 需要指定 --output-root")
+    root = Path(args.output_root or ROOT / "submissions").resolve()
+    output, archive = root / name, root / (name + ".zip")
+    if args.version == "v2.0" and any(path.exists() or path.is_symlink() for path in (output, archive)):
+        parser.error("v2.0 输出已存在，请选择新的输出目录")
     mapping, problems, dropped, code_hits = build(output)
     sums = write_checksums(output)
     make_zip(output, archive)

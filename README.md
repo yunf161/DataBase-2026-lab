@@ -1,6 +1,6 @@
 # 校园小卖部进销存系统
 
-数据库课程项目：用 **SQL Server（T-SQL）** 建立校园小卖部进销存数据库，在第二阶段（第 5—9 周）完成规范化迁移，并在其上实现 **Flask + pyodbc** Web 应用；第三阶段（第 10—12 周）把补货、订单完成、库存调整、折扣和统计写成存储过程、函数和触发器，网页改为调用它们（见[第 11 节](#11-第三阶段第-1012-周数据库编程与事务)）。
+数据库课程项目：用 **SQL Server（T-SQL）** 建立校园小卖部进销存数据库，在第二阶段（第 5—9 周）完成规范化迁移，并在其上实现 **Flask + pyodbc** Web 应用；第三阶段（第 10—13 周）把补货、订单完成、库存调整、折扣和统计写成存储过程、函数和触发器，网页改为调用它们，并验证锁等待、隔离级别和死锁改进（见[第 11 节](#11-第三阶段第-1013-周数据库编程与事务)）。
 最初的[要求文档](要求.md)以 MySQL 为例，本项目按已选定的 SQL Server 实现，不能在 MySQL 客户端中运行。
 
 > 本文所有命令都在**仓库根目录**运行（交付包 `v1.0-final` 中，仓库根目录对应 `code/` 目录，请先 `cd code`）。命令使用 Windows PowerShell 写法。
@@ -17,7 +17,7 @@
 8. [迁移与回归](#8-迁移与回归)
 9. [测试与结果](#9-测试与结果)
 10. [已知限制](#10-已知限制)
-11. [第三阶段（第 10—12 周）：数据库编程与事务](#11-第三阶段第-1012-周数据库编程与事务)
+11. [第三阶段（第 10—13 周）：数据库编程与事务](#11-第三阶段第-1013-周数据库编程与事务)
 
 ## 1. 项目简介与最终功能
 
@@ -455,7 +455,7 @@ $env:CAMPUS_TEST_SERVER = "."
 - **脚本与环境**：`tools.doctor` 要在安装依赖之后才能运行。最终验证只在 SQL Server 2025 Developer 默认实例 + Python 3.13.12 上完成，Express 与 Python 3.14 是第 7 周的验证结果，没有在最终版重跑。
 - **最终回归的数据范围**：`final_regression.sql` 在开发库上运行，该库只有 v0.1 的演示数据（3 张已完成订单、11 条流水）；应用测试产生的订单在已清理的随机测试库里，没有在开发库上积累。
 
-## 11. 第三阶段（第 10—12 周）：数据库编程与事务
+## 11. 第三阶段（第 10—13 周）：数据库编程与事务
 
 设计说明、对象清单、递归逻辑、事务边界和调用关系见 [docs/week10-12/README.md](docs/week10-12/README.md)。
 
@@ -464,10 +464,13 @@ $env:CAMPUS_TEST_SERVER = "."
 | 10 | 销售统计过程、库存调整过程、补货选择过程；补货量函数、销售汇总表值函数、折扣函数 | `sql/week10/procedure.sql`、`function.sql`、`test_week10.sql` |
 | 11 | 库存审计触发器、订单完成规则触发器；排名、累计值、移动平均窗口查询 | `sql/week11/trigger.sql`、`window_query.sql`、`test_week11.sql` |
 | 12 | 分类层级递归查询；订单完成事务、补货入库事务；网页整合 | `sql/week12/recursive_query.sql`、`order_transaction.sql`、`restock_transaction.sql`、`integration.sql`、`test_week12.sql` |
+| 13 | 双会话锁等待、隔离级别、死锁与同序取锁改进，验证防超卖 | [sql/week13/](sql/week13/README.md)、`tools/verify_week13.py` |
+
+- **并发实验**：运行 `.\.venv\Scripts\python.exe -m tools.verify_week13 --server "."`，使用独立测试库，记录会话步骤、锁和终态，并复测第 12 周事务。SSMS 分步操作见[第 13 周重放说明](sql/week13/README.md)。
 
 - **只有一处扣库存**：网页结算和第一阶段的 `dbo.CompleteSale` 都调用 `dbo.usp_CompleteOrder`；网页入库和 `dbo.ConfirmPurchase` 都调用 `dbo.usp_ReceiveRestock`。触发器只记录和检查。
 - **事务边界**：过程负责整个业务的检查、修改和回滚；在网页请求中调用时只建保存点，最终提交由网页层做一次。
-- **验证**：`.\.venv\Scripts\python.exe -m tools.verify_week12 --server "."` 新建测试库运行全部脚本；2026-11-25 实测为 44 + 23 + 5 + 18 项全部通过，结果保存在 [results/week10-12/](results/week10-12)。
+- **验证**：`.\.venv\Scripts\python.exe -m tools.verify_week12 --server "."` 新建测试库运行全部脚本。本阶段的 SQL 与浏览器运行结果及截图见[第三阶段实验报告](report/第三阶段实验报告.docx)。
 - **已有开发库升级**：`.\.venv\Scripts\python.exe -m tools.upgrade_week9 --server "." --database CampusStoreDB_W7_Development`（会执行第八至十二周的全部增量脚本，不删数据）。
 
 ## 文档索引

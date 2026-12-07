@@ -41,7 +41,8 @@ RETURN
     WHERE so.Status='COMPLETED'
       AND @StartDate<=@EndDate
       AND so.SaleTime>=CONVERT(datetime2(0),@StartDate)
-      AND so.SaleTime<DATEADD(DAY,1,CONVERT(datetime2(0),@EndDate))
+      AND (@EndDate=CONVERT(date,'99991231')
+           OR so.SaleTime<DATEADD(DAY,1,CONVERT(datetime2(0),NULLIF(@EndDate,CONVERT(date,'99991231')))))
     GROUP BY p.ProductID, p.SKU, p.ProductName;
 GO
 /* 会员身份：网上顾客账号（app.AppUser.RoleName='CUSTOMER'）创建的订单视为会员订单；

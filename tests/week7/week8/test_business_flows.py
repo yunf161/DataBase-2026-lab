@@ -82,14 +82,21 @@ def test_purchase_draft_items_can_change_only_before_confirmation(login):
 
 
 def test_week8_incremental_script_can_be_reapplied_without_losing_data(settings):
-    before = scalar(settings, "SELECT COUNT(*) FROM dbo.PurchaseOrder;")
     connection = administrative_connection(settings["DB_SERVER"], settings["DB_DATABASE"])
     try:
-        run_script(connection, ROOT / "sql/week8/application.sql")
-        run_script(connection, ROOT / "sql/week8/application.sql")
+        before = connection.execute("SELECT COUNT(*) FROM dbo.PurchaseOrder;").fetchval()
+        current_confirm = connection.execute("SELECT OBJECT_DEFINITION(OBJECT_ID('app.ConfirmPurchase'));").fetchval()
+        # 旧版增量会覆盖新版过程和视图，只在本次测试的事务内验证重复部署。
+        connection.execute("BEGIN TRAN;")
+        try:
+            run_script(connection, ROOT / "sql/week8/application.sql")
+            run_script(connection, ROOT / "sql/week8/application.sql")
+            assert connection.execute("SELECT COUNT(*) FROM dbo.PurchaseOrder;").fetchval() == before
+        finally:
+            connection.execute("IF @@TRANCOUNT > 0 ROLLBACK;")
+        assert connection.execute("SELECT OBJECT_DEFINITION(OBJECT_ID('app.ConfirmPurchase'));").fetchval() == current_confirm
     finally:
         connection.close()
-    assert scalar(settings, "SELECT COUNT(*) FROM dbo.PurchaseOrder;") == before
 
 
 def test_direct_purchase_item_failure_rolls_back_insert(login, settings):

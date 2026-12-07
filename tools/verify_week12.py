@@ -2,7 +2,7 @@
 sql/week10/test_week10.sql、sql/week11/test_week11.sql、sql/week11/window_query.sql、
 sql/week12/recursive_query.sql、sql/week12/test_week12.sql，把每个脚本的消息和结果集原样保存到
 results/week10-12/*.txt，汇总写入 results/week10-12/summary.json，最后删除测试库（--keep 时保留）。
-任一脚本报错或结果表里出现“未通过”，退出码为 1。"""
+任一脚本报错、检查失败或检查汇总缺失或不一致，退出码为 1。"""
 import argparse
 import json
 import re
@@ -107,6 +107,18 @@ def checks(sets):
     return None
 
 
+def check_summary_error(name, summary, failed_rows):
+    if name == "window_query":
+        return None
+    if summary is None:
+        return "缺少有效的检查汇总"
+    if (summary["items"] <= 0 or summary["passed"] < 0 or summary["failed"] < 0
+            or summary["items"] != summary["passed"] + summary["failed"]
+            or summary["failed"] != failed_rows):
+        return "检查汇总与用例结果不一致"
+    return None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", default=r".\SQLEXPRESS")
@@ -121,8 +133,10 @@ def main(argv=None):
     summary = {"run_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "server": args.server,
                "database": database, "scripts": [], "passed": False}
     started = time.perf_counter()
+    owned = False
     try:
         provision_database(args.server, database, driver=driver)
+        owned = True
         for name, script, title in SCRIPTS:
             connection = administrative_connection(args.server, database, driver)
             connection.timeout = 300
@@ -135,23 +149,34 @@ def main(argv=None):
                      "\n# 运行时间：" + datetime.now().strftime("%Y-%m-%d %H:%M:%S") + "\n\n"
             (output / (name + ".txt")).write_text(header + text + "\n", encoding="utf-8")
             failed = failures(sets)
+            stats = checks(sets)
+            error = error or check_summary_error(name, stats, failed)
             entry = {"name": name, "script": script, "title": title, "error": error, "failed_rows": failed,
-                     "checks": checks(sets), "seconds": round(time.perf_counter() - begun, 1)}
+                     "checks": stats, "seconds": round(time.perf_counter() - begun, 1)}
             summary["scripts"].append(entry)
             print(("通过" if not error and not failed else "失败") + "：" + title +
                   ("" if not entry["checks"] else "（检查项 " + str(entry["checks"]["items"]) + "，失败 " +
                    str(entry["checks"]["failed"]) + "）") + ("" if not error else " 错误：" + error), flush=True)
         summary["passed"] = all(not s["error"] and not s["failed_rows"] for s in summary["scripts"])
+    except (ValueError, pyodbc.Error) as error:
+        summary["error"] = str(error)
     finally:
         summary["seconds"] = round(time.perf_counter() - started, 1)
-        if args.keep:
+        if owned and args.keep:
             summary["kept_database"] = database
             print("已保留测试库：" + database)
-        else:
-            drop_owned_database(args.server, database, driver)
-            summary["test_database_cleaned"] = True
+        elif owned:
+            try:
+                drop_owned_database(args.server, database, driver)
+                summary["test_database_cleaned"] = True
+            except (ValueError, pyodbc.Error) as error:
+                summary["cleanup_error"] = str(error)
+                summary["test_database_cleaned"] = False
+                summary["passed"] = False
         (output / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"passed": summary["passed"], "output": str(output)}, ensure_ascii=False))
+    if summary.get("error") or summary.get("cleanup_error"):
+        print(summary.get("error") or summary["cleanup_error"], file=sys.stderr)
     return 0 if summary["passed"] else 1
 
 

@@ -236,6 +236,36 @@ SET @actual=CONCAT(@doc,N'；外层 ROLLBACK 后：订单 ',(SELECT Status FROM 
 EXEC #Rec 'O-09',N'订单完成',N'外层事务负责提交',N'P=10；订单 P×2',N'BEGIN TRAN → EXEC dbo.usp_CompleteOrder → ROLLBACK',
     N'过程内部看到已完成、P=8，但过程没有自行提交；外层回滚后订单回到草稿，库存、流水、审计恢复',@actual,@ok;
 
+-- O-10 空单号：已有可结算的草稿，传 NULL 既不能操作该草稿，也不能新增单据。
+EXEC #SetStock @P,10; EXEC #SetStock @Q,5;
+EXEC #NewOrder 1,@P,2,@Q,1,@sale OUTPUT;
+EXEC #State @P,@Q,@before OUTPUT;
+DECLARE @headerCount int=(SELECT COUNT(*) FROM dbo.SaleOrder),
+        @itemCount int=(SELECT COUNT(*) FROM dbo.SaleItem),
+        @ownerCount int=(SELECT COUNT(*) FROM app.SaleOwner);
+SET @err=0; SET @msg=NULL;
+BEGIN TRY EXEC dbo.usp_CompleteOrder @SaleID=NULL,@Quiet=1; END TRY
+BEGIN CATCH SET @err=ERROR_NUMBER(); SET @msg=ERROR_MESSAGE(); END CATCH;
+EXEC #State @P,@Q,@after OUTPUT;
+SET @ok=IIF(@err=51730 AND @before=@after AND @@TRANCOUNT=0
+    AND @headerCount=(SELECT COUNT(*) FROM dbo.SaleOrder)
+    AND @itemCount=(SELECT COUNT(*) FROM dbo.SaleItem)
+    AND @ownerCount=(SELECT COUNT(*) FROM app.SaleOwner)
+    AND EXISTS(SELECT 1 FROM dbo.SaleOrder WHERE SaleID=@sale AND Status='DRAFT'
+               AND TotalAmount=0 AND DiscountAmount=0 AND DiscountRate IS NULL)
+    AND (SELECT COUNT(*) FROM dbo.SaleItem WHERE SaleID=@sale)=2
+    AND EXISTS(SELECT 1 FROM dbo.SaleItem WHERE SaleID=@sale AND ProductID=@P AND Quantity=2 AND UnitPrice=10.00)
+    AND EXISTS(SELECT 1 FROM dbo.SaleItem WHERE SaleID=@sale AND ProductID=@Q AND Quantity=1 AND UnitPrice=25.00)
+    AND EXISTS(SELECT 1 FROM app.SaleOwner WHERE SaleID=@sale AND SubmittedAt IS NOT NULL)
+    AND NOT EXISTS(SELECT 1 FROM dbo.InventoryLog WHERE SaleID=@sale),1,0);
+SET @actual=CONCAT(N'错误 ',@err,N' ',@msg,N'；订单状态 ',
+    (SELECT Status FROM dbo.SaleOrder WHERE SaleID=@sale),N'；单头/明细/归属总行数 ',
+    @headerCount,N'/',@itemCount,N'/',@ownerCount,N' → ',
+    (SELECT COUNT(*) FROM dbo.SaleOrder),N'/',(SELECT COUNT(*) FROM dbo.SaleItem),N'/',
+    (SELECT COUNT(*) FROM app.SaleOwner),N'；',@before,N' → ',@after,N'；@@TRANCOUNT=',@@TRANCOUNT);
+EXEC #Rec 'O-10',N'订单完成',N'订单编号为 NULL',N'P=10、Q=5；已有会员草稿 P×2、Q×1',
+    N'EXEC dbo.usp_CompleteOrder @SaleID=NULL',N'错误 51730；单据、归属、库存、流水、审计不变；无遗留事务',@actual,@ok;
+
 /* ================= 补货入库事务 ================= */
 -- R-01 正常提交
 EXEC #SetStock @P,10; EXEC #SetStock @Q,5;
@@ -243,17 +273,20 @@ EXEC #NewRestock @P,20,@Q,10,@purchase OUTPUT;
 EXEC #State @P,@Q,@before OUTPUT;
 SET @err=0; SET @msg=NULL;
 PRINT N'R-01 正常提交的返回结果：';
-BEGIN TRY EXEC dbo.usp_ReceiveRestock @PurchaseID=@purchase; END TRY BEGIN CATCH SET @err=ERROR_NUMBER(); SET @msg=ERROR_MESSAGE(); END CATCH;
+DECLARE @receiver bigint=(SELECT EmployeeID FROM dbo.Employee WHERE EmployeeNo='E001');
+BEGIN TRY EXEC dbo.usp_ReceiveRestock @PurchaseID=@purchase,@EmployeeID=@receiver; END TRY BEGIN CATCH SET @err=ERROR_NUMBER(); SET @msg=ERROR_MESSAGE(); END CATCH;
 EXEC #State @P,@Q,@after OUTPUT;
 SELECT @ok=IIF(@err=0 AND Status='RECEIVED' AND ReceivedTime IS NOT NULL AND TotalAmount=70.00
+               AND EmployeeID=@receiver
                AND (SELECT Quantity FROM dbo.Inventory WHERE ProductID=@P)=30
                AND (SELECT Quantity FROM dbo.Inventory WHERE ProductID=@Q)=15
-               AND (SELECT COUNT(*) FROM dbo.InventoryLog WHERE PurchaseID=@purchase AND ChangeType='PURCHASE_IN')=2,1,0),
+               AND (SELECT COUNT(*) FROM dbo.InventoryLog WHERE PurchaseID=@purchase
+                    AND ChangeType='PURCHASE_IN' AND EmployeeID=@receiver)=2,1,0),
        @doc=CONCAT(N'补货单 ',Status,N'，金额 ',TotalAmount,N'，入库时间',IIF(ReceivedTime IS NULL,N'为空',N'已写入'))
 FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase;
 SET @actual=CONCAT(IIF(@err=0,N'成功',CONCAT(N'错误 ',@err,N' ',@msg)),N'；',@doc,N'；操作前 ',@before,N' → 操作后 ',@after);
-EXEC #Rec 'R-01',N'补货入库',N'正常提交',N'P=10、Q=5；人工补货单 P×20（进价 2.00）、Q×10（进价 3.00）',N'EXEC dbo.usp_ReceiveRestock',
-    N'成功；P=30、Q=15，2 条采购入库流水（记录补货单编号），补货单已入库、金额 70.00、入库时间已写入',@actual,@ok;
+EXEC #Rec 'R-01',N'补货入库',N'正常提交',N'P=10、Q=5；E002 建单 P×20、Q×10，由 E001 入库',N'EXEC dbo.usp_ReceiveRestock @EmployeeID=E001 对应编号',
+    N'成功；P=30、Q=15，2 条采购入库流水，单头及流水经办人均为 E001，金额 70.00、入库时间已写入',@actual,@ok;
 PRINT N'R-01 补货单编号—商品—数量的对应关系：';
 SELECT po.PurchaseNo AS purchase_no, p.SKU AS sku, pi.Quantity AS quantity, pi.UnitCost AS unit_cost,
        l.ChangeQuantity AS log_change, l.BeforeQuantity AS log_before, l.AfterQuantity AS log_after
@@ -345,6 +378,111 @@ SET @ok=IIF(@err=51744 AND @before=@after AND (SELECT Status FROM dbo.PurchaseOr
 SET @actual=CONCAT(N'错误 ',@err,N' ',@msg,N'；操作前 ',@before,N' → 操作后 ',@after);
 EXEC #Rec 'R-08',N'补货入库',N'含停用商品拒绝',N'补货单 P×5、Q×5，Q 已停用',N'EXEC dbo.usp_ReceiveRestock',
     N'错误 51744；P 也不入库，库存、流水、审计不变',@actual,@ok;
+
+-- R-09 空单号：已有可入库的草稿，传 NULL 必须原样保留草稿与库存。
+EXEC #SetStock @P,10; EXEC #SetStock @Q,5;
+EXEC #NewRestock @P,5,@Q,3,@purchase OUTPUT;
+EXEC #State @P,@Q,@before OUTPUT;
+SET @headerCount=(SELECT COUNT(*) FROM dbo.PurchaseOrder);
+SET @itemCount=(SELECT COUNT(*) FROM dbo.PurchaseItem);
+SET @err=0; SET @msg=NULL;
+BEGIN TRY EXEC dbo.usp_ReceiveRestock @PurchaseID=NULL,@Quiet=1; END TRY
+BEGIN CATCH SET @err=ERROR_NUMBER(); SET @msg=ERROR_MESSAGE(); END CATCH;
+EXEC #State @P,@Q,@after OUTPUT;
+SET @ok=IIF(@err=51740 AND @before=@after AND @@TRANCOUNT=0
+    AND @headerCount=(SELECT COUNT(*) FROM dbo.PurchaseOrder)
+    AND @itemCount=(SELECT COUNT(*) FROM dbo.PurchaseItem)
+    AND EXISTS(SELECT 1 FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase AND Status='DRAFT'
+               AND TotalAmount=0 AND ReceivedTime IS NULL)
+    AND (SELECT COUNT(*) FROM dbo.PurchaseItem WHERE PurchaseID=@purchase)=2
+    AND EXISTS(SELECT 1 FROM dbo.PurchaseItem WHERE PurchaseID=@purchase AND ProductID=@P AND Quantity=5 AND UnitCost=2.00)
+    AND EXISTS(SELECT 1 FROM dbo.PurchaseItem WHERE PurchaseID=@purchase AND ProductID=@Q AND Quantity=3 AND UnitCost=3.00)
+    AND NOT EXISTS(SELECT 1 FROM dbo.InventoryLog WHERE PurchaseID=@purchase),1,0);
+SET @actual=CONCAT(N'错误 ',@err,N' ',@msg,N'；补货单状态 ',
+    (SELECT Status FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase),N'；单头/明细总行数 ',
+    @headerCount,N'/',@itemCount,N' → ',(SELECT COUNT(*) FROM dbo.PurchaseOrder),N'/',
+    (SELECT COUNT(*) FROM dbo.PurchaseItem),N'；',@before,N' → ',@after,N'；@@TRANCOUNT=',@@TRANCOUNT);
+EXEC #Rec 'R-09',N'补货入库',N'补货单编号为 NULL',N'P=10、Q=5；已有补货草稿 P×5、Q×3',
+    N'EXEC dbo.usp_ReceiveRestock @PurchaseID=NULL',N'错误 51740；单据、库存、流水、审计不变；无遗留事务',@actual,@ok;
+
+-- R-10 成功入库仍由外层决定是否提交。
+EXEC #SetStock @P,10; EXEC #SetStock @Q,5;
+EXEC #NewRestock @P,5,@Q,3,@purchase OUTPUT;
+EXEC #State @P,@Q,@before OUTPUT;
+DECLARE @insideOk bit=0;
+SET @err=0; SET @msg=NULL; SET @doc=NULL;
+BEGIN TRY
+    BEGIN TRAN;
+    EXEC dbo.usp_ReceiveRestock @PurchaseID=@purchase,@Quiet=1;
+    EXEC #State @P,@Q,@after OUTPUT;
+    SET @doc=CONCAT(N'外层事务中 ',@after,N'；@@TRANCOUNT=',@@TRANCOUNT);
+    SET @insideOk=IIF(@@TRANCOUNT=1 AND XACT_STATE()=1
+        AND (SELECT Quantity FROM dbo.Inventory WHERE ProductID=@P)=15
+        AND (SELECT Quantity FROM dbo.Inventory WHERE ProductID=@Q)=8
+        AND EXISTS(SELECT 1 FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase AND Status='RECEIVED'
+                   AND TotalAmount=19.00 AND ReceivedTime IS NOT NULL)
+        AND (SELECT COUNT(*) FROM dbo.InventoryLog WHERE PurchaseID=@purchase)=2,1,0);
+    IF @@TRANCOUNT>0 ROLLBACK;
+END TRY
+BEGIN CATCH SET @err=ERROR_NUMBER(); SET @msg=ERROR_MESSAGE(); IF XACT_STATE()<>0 ROLLBACK; END CATCH;
+EXEC #State @P,@Q,@after OUTPUT;
+SET @ok=IIF(@err=0 AND @insideOk=1 AND @before=@after AND @@TRANCOUNT=0
+    AND EXISTS(SELECT 1 FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase AND Status='DRAFT'
+               AND TotalAmount=0 AND ReceivedTime IS NULL)
+    AND (SELECT COUNT(*) FROM dbo.PurchaseItem WHERE PurchaseID=@purchase)=2
+    AND NOT EXISTS(SELECT 1 FROM dbo.InventoryLog WHERE PurchaseID=@purchase),1,0);
+SET @actual=CONCAT(@doc,N'；外层回滚后 ',@after,N'；补货单 ',
+    (SELECT Status FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase),N'；错误 ',@err,N' ',@msg);
+EXEC #Rec 'R-10',N'补货入库',N'外层回滚成功入库',N'P=10、Q=5；补货草稿 P×5、Q×3',
+    N'BEGIN TRAN → 入库 → ROLLBACK',N'外层事务内已入库，P=15、Q=8；外层回滚后草稿、库存、流水、审计恢复',@actual,@ok;
+
+-- O-11/R-11 故障发生在写库存后。保存点应撤销本次业务，保留调用方此前的写入。
+CREATE TABLE #CallerWork(Scenario int PRIMARY KEY);
+DECLARE @scenario int=1, @innerState int, @innerTran int, @callerWritePresent bit, @draftIntact bit;
+WHILE @scenario<=2
+BEGIN
+    EXEC #SetStock @P,10; EXEC #SetStock @Q,5;
+    IF @scenario=1 EXEC #NewOrder 0,@P,2,@Q,1,@sale OUTPUT;
+    ELSE EXEC #NewRestock @P,5,@Q,3,@purchase OUTPUT;
+    EXEC #State @P,@Q,@before OUTPUT;
+    SET @err=0; SET @msg=NULL;
+    BEGIN TRAN;
+    INSERT #CallerWork VALUES(@scenario);
+    BEGIN TRY
+        IF @scenario=1 EXEC dbo.usp_CompleteOrder @SaleID=@sale,@FailAfterStock=1,@Quiet=1;
+        ELSE EXEC dbo.usp_ReceiveRestock @PurchaseID=@purchase,@FailAfterStock=1,@Quiet=1;
+    END TRY
+    BEGIN CATCH SET @err=ERROR_NUMBER(); SET @msg=ERROR_MESSAGE(); END CATCH;
+    SELECT @innerState=XACT_STATE(),@innerTran=@@TRANCOUNT;
+    SET @callerWritePresent=IIF(EXISTS(SELECT 1 FROM #CallerWork WHERE Scenario=@scenario),1,0);
+    IF @innerState=1 AND @innerTran=1 COMMIT;
+    ELSE IF @innerState<>0 ROLLBACK;
+    EXEC #State @P,@Q,@after OUTPUT;
+    SET @draftIntact=0;
+    IF @scenario=1
+        SET @draftIntact=IIF(EXISTS(SELECT 1 FROM dbo.SaleOrder WHERE SaleID=@sale AND Status='DRAFT'
+                                  AND TotalAmount=0 AND DiscountRate IS NULL)
+            AND NOT EXISTS(SELECT 1 FROM dbo.InventoryLog WHERE SaleID=@sale),1,0);
+    ELSE
+        SET @draftIntact=IIF(EXISTS(SELECT 1 FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase AND Status='DRAFT'
+                                  AND TotalAmount=0 AND ReceivedTime IS NULL)
+            AND NOT EXISTS(SELECT 1 FROM dbo.InventoryLog WHERE PurchaseID=@purchase),1,0);
+    SET @ok=IIF(@err=51799 AND @innerState=1 AND @innerTran=1 AND @callerWritePresent=1 AND @draftIntact=1
+        AND EXISTS(SELECT 1 FROM #CallerWork WHERE Scenario=@scenario)
+        AND @before=@after AND @@TRANCOUNT=0
+        AND SESSION_CONTEXT(N'CampusStoreInventoryWrite') IS NULL AND SESSION_CONTEXT(N'CampusStoreOperator') IS NULL
+        AND SESSION_CONTEXT(N'CampusStoreSaleComplete') IS NULL AND SESSION_CONTEXT(N'CampusStorePurchaseConfirm') IS NULL,1,0);
+    SET @actual=CONCAT(N'错误 ',@err,N' ',@msg,N'；捕获后 XACT_STATE=',@innerState,N'、@@TRANCOUNT=',@innerTran,
+        N'；草稿及无业务流水核对=',@draftIntact,N'；外层写入已保留=',
+        IIF(EXISTS(SELECT 1 FROM #CallerWork WHERE Scenario=@scenario),1,0),N'；',@before,N' → ',@after,
+        N'；提交后 @@TRANCOUNT=',@@TRANCOUNT);
+    IF @scenario=1 EXEC #Rec 'O-11',N'订单完成',N'保存点保留外层写入',N'P=10、Q=5；外层先写标记',
+        N'外层事务内完成订单，库存和流水写入后故障',N'错误 51799；业务撤销，外层仍可提交原写入',@actual,@ok;
+    ELSE EXEC #Rec 'R-11',N'补货入库',N'保存点保留外层写入',N'P=10、Q=5；外层先写标记',
+        N'外层事务内确认入库，库存和流水写入后故障',N'错误 51799；业务撤销，外层仍可提交原写入',@actual,@ok;
+    SET @scenario+=1;
+END;
+DROP TABLE #CallerWork;
 
 -- 结束检查
 SET @ok=IIF(@@TRANCOUNT=0,1,0);

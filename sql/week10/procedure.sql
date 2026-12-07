@@ -29,7 +29,7 @@ BEGIN
     IF DATEDIFF(DAY,@StartDate,@EndDate)>3660
         THROW 51703,N'统计范围不能超过十年',1;
     DECLARE @from datetime2(0)=CONVERT(datetime2(0),@StartDate);
-    DECLARE @to datetime2(0)=DATEADD(DAY,1,CONVERT(datetime2(0),@EndDate));
+    DECLARE @to datetime2(0)=DATEADD(DAY,1,CONVERT(datetime2(0),NULLIF(@EndDate,CONVERT(date,'99991231'))));
 
     SELECT @StartDate AS start_date, @EndDate AS end_date,
            COUNT(*) AS order_count,
@@ -40,7 +40,7 @@ BEGIN
     FROM dbo.SaleOrder AS so
     OUTER APPLY (SELECT SUM(CONVERT(bigint,si.Quantity)) AS SoldQuantity
                  FROM dbo.SaleItem AS si WHERE si.SaleID=so.SaleID) AS q
-    WHERE so.Status='COMPLETED' AND so.SaleTime>=@from AND so.SaleTime<@to;
+    WHERE so.Status='COMPLETED' AND so.SaleTime>=@from AND (@to IS NULL OR so.SaleTime<@to);
 
     SELECT ProductID AS product_id, SKU AS sku, ProductName AS product_name,
            SoldQuantity AS sold_quantity, SalesAmount AS sales_amount, OrderCount AS order_count

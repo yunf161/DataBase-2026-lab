@@ -134,8 +134,16 @@ class StoreRepository:
     def delete_item(self, connection, sale_id, item_id):
         connection.execute("EXEC app.DeleteSaleItem @SaleID=?,@SaleItemID=?;", sale_id, item_id)
 
-    def update_order(self, connection, sale_id, payment, remark):
-        connection.execute("EXEC app.UpdateSaleDraft @SaleID=?,@PaymentMethod=?,@Remark=?;", sale_id, payment, remark)
+    def add_cart_item(self, connection, sale_id, product_id, quantity):
+        return one(connection,
+                   "EXEC app.AddCartItem @SaleID=?,@ProductID=?,@Quantity=?;",
+                   sale_id, product_id, quantity)["item_id"]
+
+    def update_order(self, connection, sale_id, payment, remark, *, keep_payment=False, keep_remark=False):
+        connection.execute(
+            "EXEC app.UpdateSaleDraft @SaleID=?,@PaymentMethod=?,@Remark=?,@KeepPayment=?,@KeepRemark=?;",
+            sale_id, payment, remark, keep_payment, keep_remark,
+        )
 
     def cancel_order(self, connection, sale_id):
         connection.execute("EXEC app.CancelSaleDraft @SaleID=?;", sale_id)

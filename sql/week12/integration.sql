@@ -46,12 +46,16 @@ GO
 /* 草稿信息：只保存支付方式和备注，折扣不再由人工填写。 */
 DROP PROCEDURE IF EXISTS app.UpdateSaleDraft;
 GO
-CREATE PROCEDURE app.UpdateSaleDraft @SaleID bigint,@PaymentMethod varchar(20),@Remark nvarchar(255)=NULL
+CREATE PROCEDURE app.UpdateSaleDraft @SaleID bigint,@PaymentMethod varchar(20),@Remark nvarchar(255)=NULL,
+ @KeepPayment bit=0,@KeepRemark bit=0
 AS
 BEGIN
  SET NOCOUNT ON;
  DECLARE @status varchar(20),@discount decimal(12,2);
- SELECT @status=so.Status,@discount=so.DiscountAmount FROM dbo.SaleOrder so WITH(UPDLOCK,HOLDLOCK)
+ SELECT @status=so.Status,@discount=so.DiscountAmount,
+        @PaymentMethod=CASE WHEN @KeepPayment=1 THEN so.PaymentMethod ELSE @PaymentMethod END,
+        @Remark=CASE WHEN @KeepRemark=1 THEN so.Remark ELSE @Remark END
+ FROM dbo.SaleOrder so WITH(UPDLOCK,HOLDLOCK)
  WHERE so.SaleID=@SaleID AND EXISTS(SELECT 1 FROM app.v_OrderAccess a WHERE a.sale_id=so.SaleID);
  IF @status IS NULL THROW 51804,N'订单不可访问',1;
  IF @status<>'DRAFT' THROW 51803,N'只有草稿可以修改',1;
@@ -146,7 +150,8 @@ sales AS (
            SUM(DiscountAmount) AS DiscountAmount,SUM(PayableAmount) AS SalesAmount
     FROM dbo.SaleOrder
     WHERE Status='COMPLETED' AND SaleTime>=CONVERT(datetime2(0),@StartDate)
-      AND SaleTime<DATEADD(DAY,1,CONVERT(datetime2(0),@EndDate))
+      AND (@EndDate=CONVERT(date,'99991231')
+           OR SaleTime<DATEADD(DAY,1,CONVERT(datetime2(0),NULLIF(@EndDate,CONVERT(date,'99991231')))))
     GROUP BY CONVERT(date,SaleTime)
 )
 SELECT d.SaleDate AS sale_date,

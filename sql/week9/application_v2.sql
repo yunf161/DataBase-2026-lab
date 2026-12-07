@@ -121,6 +121,29 @@ BEGIN
  SELECT @SaleItemID AS item_id;
 END;
 GO
+-- The caller owns the transaction; all draft writers lock the same order header first.
+CREATE OR ALTER PROCEDURE app.AddCartItem @SaleID bigint,@ProductID bigint,@Quantity int AS
+BEGIN
+ SET NOCOUNT ON;
+ DECLARE @status varchar(20),@item bigint,@existing int=0;
+ SELECT @status=so.Status FROM dbo.SaleOrder so WITH (UPDLOCK,HOLDLOCK)
+ WHERE so.SaleID=@SaleID AND EXISTS(
+  SELECT 1 FROM app.SaleOwner own
+  WHERE own.SaleID=so.SaleID AND own.UserID=TRY_CONVERT(bigint,SESSION_CONTEXT(N'WebUserID')));
+ IF @status IS NULL THROW 51804,N'订单不可访问',1;
+ IF @status<>'DRAFT' THROW 51803,N'只有草稿可以加购',1;
+ IF EXISTS(SELECT 1 FROM app.SaleOwner WHERE SaleID=@SaleID AND SubmittedAt IS NOT NULL)
+  THROW 51811,N'订单已提交，不能再修改',1;
+ IF @Quantity IS NULL OR @Quantity<1 OR @Quantity>1000000
+  THROW 51815,N'加购数量超出范围',1;
+ SELECT @item=SaleItemID,@existing=Quantity FROM dbo.SaleItem WITH (UPDLOCK,HOLDLOCK)
+ WHERE SaleID=@SaleID AND ProductID=@ProductID;
+ IF @existing+@Quantity>1000000 THROW 51815,N'累加数量超出范围',1;
+ SET @Quantity=@existing+@Quantity;
+ EXEC app.WriteSaleItem @SaleID=@SaleID,@ProductID=@ProductID,@Quantity=@Quantity,
+  @UnitPrice=NULL,@SaleItemID=@item;
+END;
+GO
 CREATE OR ALTER PROCEDURE app.DeleteSaleItem @SaleID bigint,@SaleItemID bigint AS
 BEGIN
  SET NOCOUNT ON;
@@ -236,6 +259,7 @@ BEGIN
 END;
 GO
 GRANT EXECUTE ON app.SubmitSale TO WebCustomerRole;
+GRANT EXECUTE ON app.AddCartItem TO WebAdminRole,WebStaffRole,WebCustomerRole;
 GRANT EXECUTE ON app.SettleSale TO WebAdminRole,WebStaffRole;
 GRANT EXECUTE ON app.AdjustInventory TO WebAdminRole;
 GRANT SELECT ON app.v_InventoryLog TO WebAdminRole;

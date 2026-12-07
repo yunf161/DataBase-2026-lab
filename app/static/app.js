@@ -1,6 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const state = {user: null, csrf: "", view: "products", page: 1, pageSize: 10, total: 0, rows: [], categories: [], detail: null, catalog: []};
+let listRequestId = 0;
 const roleNames = {ADMIN: "店铺管理员", STAFF: "值班店员", CUSTOMER: "校园顾客"};
 const statusNames = {DRAFT: "草稿待处理", COMPLETED: "已完成", RECEIVED: "已入库", CANCELLED: "已取消", NORMAL: "库存正常", LOW_STOCK: "低于预警", OUT_OF_STOCK: "暂无库存"};
 const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[char]));
@@ -30,6 +31,7 @@ function showError(id, error) {
   element.scrollIntoView({block: "center", behavior: "instant"});
 }
 async function api(path, options = {}) {
+  const requestUser = state.user;
   const headers = {"Accept": "application/json"};
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (options.method && !["GET", "HEAD"].includes(options.method)) headers["X-CSRF-Token"] = state.csrf;
@@ -39,7 +41,8 @@ async function api(path, options = {}) {
   let payload;
   try { payload = await response.json(); } catch { throw new Error("服务暂时无法处理请求，请稍后重试。"); }
   if (!payload.ok) {
-    if (response.status === 401 && state.user && payload.code === "AUTH_REQUIRED") {
+    if (response.status === 401 && requestUser && state.user === requestUser && payload.code === "AUTH_REQUIRED") {
+      listRequestId++;
       state.user = null; $("workspace").hidden = true; $("login-screen").hidden = false; $("editor").close();
     }
     const error = new Error(payload.message || "操作未完成，请稍后重试。");
@@ -92,6 +95,13 @@ async function enterWorkspace() {
 }
 async function activate(view) {
   state.view = view; state.page = 1;
+  state.rows = []; state.total = 0;
+  $("table-head").replaceChildren();
+  $("table-body").replaceChildren();
+  $("summary").replaceChildren();
+  $("table-count").textContent = "";
+  $("page-number").textContent = "1";
+  $("previous-page").disabled = $("next-page").disabled = true;
   $("page-error").hidden = true;
   document.querySelectorAll("[data-view]").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   const customer = state.user.role === "CUSTOMER";
@@ -126,14 +136,25 @@ async function activate(view) {
   $("page-tip").textContent = view === "orders" ? "库存在店员确认收款并结算时才扣减；已完成订单保持历史记录。" : view === "purchases" ? "采购草稿不增加库存；确认入库后同步生成库存流水。" : view === "reports" ? "只统计已完成的销售和已入库的采购；开始、结束日期都包含当天。" : view === "inventory" ? "库存数量随采购和销售变化，预警下限可由管理员维护。" : "及时维护商品信息，让每一次选购都更安心。";
   await loadList();
 }
+async function listData(path, requestId) {
+  try {
+    const data = await api(path);
+    return requestId === listRequestId ? data : null;
+  } catch (error) {
+    if (requestId === listRequestId) throw error;
+    return null;
+  }
+}
 async function loadList() {
-  if (state.view === "purchases") return loadPurchases();
-  if (state.view === "reports") return loadReports();
+  const requestId = ++listRequestId;
+  if (state.view === "purchases") return loadPurchases(requestId);
+  if (state.view === "reports") return loadReports(requestId);
   const params = new URLSearchParams({q: $("search").value, page: state.page, page_size: state.pageSize});
   if (state.view === "orders" && $("status-filter").value === "pending") params.set("pending", "1");
   else params.set(state.view === "inventory" ? "stock_status" : "status", $("status-filter").value);
   if (state.view === "products" && $("category-filter").value) params.set("category_id", $("category-filter").value);
-  const data = await api("/" + state.view + "?" + params);
+  const data = await listData("/" + state.view + "?" + params, requestId);
+  if (data === null) return;
   state.rows = Array.isArray(data) ? data : data.items;
   state.total = Array.isArray(data) ? data.length : data.total;
   const heads = state.view === "products" ? ["商品", "商品编号", "分类", "售价", "可售库存", "状态", "操作"] :
@@ -160,9 +181,10 @@ async function loadList() {
   $("next-page").disabled = state.view === "inventory" || state.page * state.pageSize >= state.total;
 }
 const total = (rows, key) => rows.reduce((sum, row) => sum + Number(row[key] || 0), 0);
-async function loadReports() {
+async function loadReports(requestId) {
   const params = new URLSearchParams({start: $("report-start").value, end: $("report-end").value});
-  const data = await api("/reports?" + params);
+  const data = await listData("/reports?" + params, requestId);
+  if (data === null) return;
   const kind = $("status-filter").value || "daily";
   const daily = data.daily_sales, products = data.product_sales, suppliers = data.supplier_purchases || [], sum = data.summary;
   // 每日销售：区间内每一天一行（没有销售为 0），累计实收和近 3 天移动平均由数据库窗口函数计算。
@@ -192,8 +214,9 @@ function handledLine(employeeNo, employeeName, timeLabel, time) {
   const parts = [employeeName ? "经办员工：" + employeeNo + " " + employeeName : "", time ? timeLabel + "：" + shortTime(time) : ""].filter(Boolean);
   return parts.length ? '<p class="helper order-handled">' + escapeHTML(parts.join(" · ")) + "</p>" : "";
 }
-async function loadPurchases() {
-  const all = await api("/purchases");
+async function loadPurchases(requestId) {
+  const all = await listData("/purchases", requestId);
+  if (all === null) return;
   const q = $("search").value.trim().toLowerCase();
   const status = $("status-filter").value;
   state.rows = all.filter((row) => (!q || row.purchase_no.toLowerCase().includes(q) || row.supplier_name.toLowerCase().includes(q)) && (!status || row.status === status));
@@ -395,6 +418,7 @@ $("toggle-password").onclick = () => {
 };
 $("logout").onclick = (event) => busy(event.currentTarget, async () => {
   await api("/auth/logout", {method: "POST", body: {}});
+  listRequestId++;
   state.user = null; $("workspace").hidden = true; $("login-screen").hidden = false; $("password").value = ""; $("login-error").hidden = true; toast("已安全退出。");
 });
 document.querySelectorAll("[data-view]").forEach((button) => button.onclick = () => busy(button, () => activate(button.dataset.view)));

@@ -1,6 +1,6 @@
 """业务层：身份、输入、业务规则和一整次操作的事务边界。"""
 import re
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -287,10 +287,7 @@ class StoreService:
             return self.repository.order(connection, sale_id)
 
     @staticmethod
-    def payment_value(order, data):
-        if "payment_method" not in data:
-            return order["payment_method"]
-        payment = data["payment_method"]
+    def payment_value(payment):
         if not isinstance(payment, str) or payment not in PAYMENTS:
             raise AppError("INVALID_INPUT", "请选择有效支付方式。")
         return payment
@@ -299,11 +296,11 @@ class StoreService:
         # 折扣由数据库函数 dbo.fn_DiscountRate 按会员身份和订单金额计算，不接受人工填写的优惠金额。
         require_role(user, "ADMIN", "STAFF", "CUSTOMER")
         fields(data, {"payment_method", "remark"})
+        payment = self.payment_value(data["payment_method"]) if "payment_method" in data else None
+        remark = text(data.get("remark"), "备注", 255)
         with self.repository.transaction(user) as connection:
-            order = self.draft(connection, sale_id)
-            payment = self.payment_value(order, data)
-            remark = text(data.get("remark", order["remark"]), "备注", 255)
-            self.repository.update_order(connection, sale_id, payment, remark)
+            self.repository.update_order(connection, sale_id, payment, remark,
+                                         keep_payment="payment_method" not in data, keep_remark="remark" not in data)
             return self.repository.order(connection, sale_id)
 
     def submit_order(self, user, sale_id):
@@ -317,9 +314,10 @@ class StoreService:
         require_role(user, "ADMIN", "STAFF")
         fields(data, {"payment_method"})
         with self.repository.transaction(user) as connection:
-            order = self.draft(connection, sale_id)
+            self.draft(connection, sale_id)
             if data:
-                self.repository.update_order(connection, sale_id, self.payment_value(order, data), order["remark"])
+                self.repository.update_order(connection, sale_id, self.payment_value(data["payment_method"]),
+                                             None, keep_remark=True)
             # 扣库存、写流水、计算折扣、完成订单都在 dbo.usp_CompleteOrder 一个事务里完成。
             self.repository.settle_sale(connection, sale_id)
             return self.repository.order(connection, sale_id)
@@ -336,17 +334,10 @@ class StoreService:
             current = self.repository.current_draft(connection, user["user_id"])
             if current:
                 sale_id = current["sale_id"]
-                existing = next((item for item in self.repository.order(connection, sale_id)["items"]
-                                 if item["product_id"] == product_id), None)
             else:
                 sale_id = self.repository.create_order(
                     connection, self.responsible_employee(connection, user), "CASH", None)
-                existing = None
-            if existing:
-                total = integer(existing["quantity"] + quantity, "数量", 1, 1000000)
-                self.repository.write_item(connection, sale_id, product_id, total, None, existing["item_id"])
-            else:
-                self.repository.write_item(connection, sale_id, product_id, quantity)
+            self.repository.add_cart_item(connection, sale_id, product_id, quantity)
             return self.repository.order(connection, sale_id)
 
     def write_item(self, user, sale_id, data, item_id=None):
@@ -373,7 +364,8 @@ class StoreService:
         # 默认统计最近 30 天（含今天）；开始、结束日期都包含当天，最多一年。
         require_role(user, "ADMIN", "STAFF")
         end = query_date(query["end"], "结束日期") if query.get("end") else date.today()
-        start = query_date(query["start"], "开始日期") if query.get("start") else end - timedelta(days=29)
+        start = (query_date(query["start"], "开始日期") if query.get("start")
+                 else date.fromordinal(max(1, end.toordinal() - 29)))
         if start > end:
             raise AppError("INVALID_INPUT", "开始日期不能晚于结束日期。")
         if (end - start).days > 365:

@@ -96,6 +96,11 @@ def main():
     parser.add_argument("--output", default=str(ROOT / "results/package-smoke.json"))
     args = parser.parse_args()
     archive = Path(args.zip).resolve()
+    with zipfile.ZipFile(archive) as bundle:
+        roots = {name.split("/", 1)[0] for name in bundle.namelist()}
+    if roots not in ({"v1.0-final"}, {"v2.0-week13"}):
+        parser.error("ZIP 必须包含 v1.0-final 或 v2.0-week13 单一顶层目录")
+    package_name = roots.pop()
     work = Path(tempfile.mkdtemp(prefix="campus-smoke-"))
     database = "CampusStoreDB_W7_Test_" + secrets.token_hex(6)
     port = free_port()
@@ -106,13 +111,13 @@ def main():
                 "VIRTUAL_ENV"):
         environment.pop(key, None)
     interpreter_version = subprocess.run([args.python, "--version"], capture_output=True, text=True).stdout.strip()
-    code = work / "v1.0-final" / "code"
+    code = work / package_name / "code"
     database_created = False
     first_doctor = {}
     try:
         with zipfile.ZipFile(archive) as bundle:
             bundle.extractall(work)
-        commands = readme_commands(work / "v1.0-final" / "README.md")
+        commands = readme_commands(work / package_name / "README.md")
         venv_command, install_command, doctor_command, prepare_command, start_command = commands
         run_step("1 建虚拟环境", venv_command, code, environment,
                  ["python → 指定的真实解释器：" + interpreter_version], steps, args.python)
@@ -126,9 +131,11 @@ def main():
         first_doctor["ok"] = first_doctor["ok"] and any("settings.json" in line for line in failed_items) \
             and all("settings.json" in line or "开发库" in line for line in failed_items)
         prepare = prepare_command.replace('"."', '"' + args.server + '"') + " --database " + database
-        database_created = True
-        run_step("4 准备数据库", prepare, code, environment,
-                 ["追加 --database " + database + "（随机测试库，结束后清理）"], steps)
+        prepared = run_step("4 准备数据库", prepare, code, environment,
+                            ["追加 --database " + database + "（随机测试库，结束后清理）"], steps)
+        database_created = prepared.returncode == 0
+        if not database_created:
+            raise RuntimeError("准备数据库失败，详见步骤 4")
         run_step("5 环境预检（建库之后，预期全部通过）", doctor_command.replace('"."', '"' + args.server + '"'),
                  code, environment, ["--server 使用 " + args.server], steps)
         start = start_command.replace("5070", str(port))
@@ -159,6 +166,12 @@ def main():
         steps.append({"step": "6 启动并用 admin 登录", "readme_command": start_command,
                       "replacements": ["端口 5070 → " + str(port)], "ok": login["ok"], "detail": login})
         print(("通过" if login["ok"] else "失败") + "：6 启动并用 admin 登录", flush=True)
+        if package_name == "v2.0-week13":
+            run_step("7 第 13 周双会话验证",
+                     '.\\.venv\\Scripts\\python.exe -m tools.verify_week13 --server "' + args.server + '"',
+                     code, environment, [], steps)
+    except (OSError, RuntimeError, ValueError, zipfile.BadZipFile) as error:
+        steps.append({"step": "执行中止", "ok": False, "detail": scrub(str(error), work)})
     finally:
         if server is not None:
             server.terminate()
@@ -184,7 +197,8 @@ def main():
                 break
             time.sleep(1)
         cleanup["temp_directory_removed"] = not work.exists()
-        steps.append({"step": "7 清理", "ok": bool(cleanup["database_dropped"] is not False and cleanup["temp_directory_removed"]),
+        cleanup_step = "8 清理" if package_name == "v2.0-week13" else "7 清理"
+        steps.append({"step": cleanup_step, "ok": bool(cleanup["database_dropped"] is not False and cleanup["temp_directory_removed"]),
                       "detail": cleanup})
         print("清理：" + json.dumps(cleanup, ensure_ascii=False), flush=True)
     doctor_second = next((s for s in steps if s["step"].startswith("5 ")), {})
@@ -193,7 +207,7 @@ def main():
         "run_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "package": {"file": archive.name, "bytes": archive.stat().st_size,
                     "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-                    "note": "被测 zip。最终交付的 zip 与它的差别只有 results/package-smoke.json（本文件）和重新生成的 SHA256SUMS.json"},
+                    "note": "SHA256 对应本次实际解压验证的 ZIP"},
         "interpreter": interpreter_version, "server": args.server, "database": database, "port": port,
         "doctor_before_prepare_failed_items": [line for line in first_doctor.get("output_tail", [])
                                               if line.startswith("[失败]")] if steps else [],

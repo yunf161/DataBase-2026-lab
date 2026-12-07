@@ -532,6 +532,40 @@ def test_same_order_settled_twice_deducts_once(env):
         assert len([r for r in env.logs(product_id) if r.ChangeType == "SALE_OUT"]) == 1
 
 
+def test_same_purchase_confirmed_concurrently_is_received_once(env):
+    for _ in range(ROUNDS):
+        first, second = env.product(10), env.product(8)
+        reply = env.admin_api.send("POST", "/purchases", {"supplier_id": 1, "items": [
+            {"product_id": first, "quantity": 5, "unit_cost": "2.00"},
+            {"product_id": second, "quantity": 3, "unit_cost": "3.00"},
+        ]})
+        assert reply.status_code == 201, reply.json
+        purchase = reply.json["data"]["purchase_id"]
+        confirm = ("admin", "EXEC app.ConfirmPurchase ?", (purchase,))
+        outcomes = env.race(confirm, confirm)
+        # 两个会话都可能通过草稿预检，最终由入库过程在单头锁下拒绝后到者。
+        states, errors = kinds(outcomes)
+        assert states == ["error", "ok"] and errors in ([51803], [51741]), outcomes
+        header = env.conn.execute(
+            "SELECT Status, TotalAmount, ReceivedTime FROM dbo.PurchaseOrder WHERE PurchaseID=?;", purchase,
+        ).fetchone()
+        assert (header.Status, header.TotalAmount) == ("RECEIVED", Decimal("19.00"))
+        assert header.ReceivedTime is not None
+        for product, before, added in ((first, 10, 5), (second, 8, 3)):
+            received = [row for row in env.logs(product) if row.PurchaseID == purchase]
+            assert len(received) == 1
+            log = received[0]
+            assert (log.ChangeType, log.BeforeQuantity, log.AfterQuantity, log.ChangeQuantity) == (
+                "PURCHASE_IN", before, before + added, added,
+            )
+            assert env.scalar("""
+                SELECT COUNT(*) FROM dbo.InventoryAudit
+                WHERE ProductID=? AND OperationType='INCREASE' AND BeforeQuantity=? AND AfterQuantity=?;
+            """, product, before, before + added) == 1
+            assert env.stock(product) == before + added
+            assert_chain(env, product)
+
+
 def test_settle_and_cancel_race_has_a_single_winner(env):
     for _ in range(ROUNDS):
         product_id = env.product(5)

@@ -679,6 +679,24 @@ def main():
             expect(planner.locator("#page-title")).to_have_text("库存查询")
             findings.append({"test": "按库存预警生成补货单", "result": "passed", "actual": "选择供应商后生成采购草稿，明细为低于预警下限的商品，补货量由数据库函数计算；草稿不改库存"})
 
+        with scenario("慢响应不会覆盖已经切换的列表"):
+            navigator = new_page("admin")
+            delayed = []
+            navigator.route("**/api/reports?*", lambda route: delayed.append(route))
+            with navigator.expect_request(lambda request: "/api/reports?" in request.url):
+                navigator.locator('[data-view="reports"]').click()
+            expect(navigator.locator("#table-body tr")).to_have_count(0)
+            go(navigator, "inventory", "库存查询", "/api/inventory?")
+            expect(navigator.locator("#table-head")).to_contain_text("预警下限")
+            assert len(delayed) == 1
+            with navigator.expect_response(lambda response: "/api/reports?" in response.url):
+                delayed.pop().continue_()
+            navigator.wait_for_load_state("networkidle")
+            expect(navigator.locator("#table-head")).to_contain_text("预警下限")
+            expect(navigator.locator("#page-title")).to_have_text("库存查询")
+            findings.append({"test": "慢响应不会覆盖已经切换的列表", "result": "passed",
+                             "actual": "先发起经营统计请求，切换库存并在统计请求返回后核对表头"})
+
         with scenario("商品超过100件时订单详情仍可选择全部商品"):
             clerk = new_page("staff")
             token = admin.context.request.get(args.url + "/api/auth/session").json()["data"]["csrf_token"]

@@ -484,6 +484,24 @@ BEGIN
 END;
 DROP TABLE #CallerWork;
 
+-- R-12 按编号先入库 P，Q 超出上限时，撤销同一单的 P 库存和审计写入。
+EXEC #SetStock @P,10;
+EXEC #SetStock @Q,999999;
+EXEC #NewRestock @P,5,@Q,2,@purchase OUTPUT;
+EXEC #State @P,@Q,@before OUTPUT;
+SET @err=0; SET @msg=NULL;
+BEGIN TRY EXEC dbo.usp_ReceiveRestock @PurchaseID=@purchase,@Quiet=1; END TRY
+BEGIN CATCH SET @err=ERROR_NUMBER(); SET @msg=ERROR_MESSAGE(); END CATCH;
+EXEC #State @P,@Q,@after OUTPUT;
+SET @ok=IIF(@P<@Q AND @err=51745 AND @before=@after AND @@TRANCOUNT=0
+    AND EXISTS(SELECT 1 FROM dbo.PurchaseOrder WHERE PurchaseID=@purchase AND Status='DRAFT'
+               AND TotalAmount=0 AND ReceivedTime IS NULL)
+    AND (SELECT COUNT(*) FROM dbo.PurchaseItem WHERE PurchaseID=@purchase)=2
+    AND NOT EXISTS(SELECT 1 FROM dbo.InventoryLog WHERE PurchaseID=@purchase),1,0);
+SET @actual=CONCAT(N'错误 ',@err,N' ',@msg,N'；',@before,N' → ',@after,N'；@@TRANCOUNT=',@@TRANCOUNT);
+EXEC #Rec 'R-12',N'补货入库',N'第二件商品入库超限',N'P=10、Q=999999；采购 P×5、Q×2',
+    N'确认入库',N'错误 51745；库存、流水及审计不变；草稿和两条明细保留',@actual,@ok;
+
 -- 结束检查
 SET @ok=IIF(@@TRANCOUNT=0,1,0);
 SET @actual=CONCAT(N'@@TRANCOUNT=',@@TRANCOUNT);

@@ -293,7 +293,7 @@ sequenceDiagram
 | 采购单 → 库存流水（R14，第 6 周新增） | 0..N / 0..1 | `InventoryLog.PurchaseID` 可空外键 |
 | 销售单 → 库存流水（R15，第 6 周新增） | 0..N / 0..1 | `InventoryLog.SaleID` 可空外键 |
 
-第 5 周曾拟议“会员”实体（R13），第 6 周按当时“不保存顾客身份”的业务边界取消，没有增加空壳表。第 7—9 周为网页登录和订单归属新增 `app.AppUser`、`app.SaleOwner`（含 `SubmittedAt`），不改变核心十表；最终关系见[应用层 ER 补充图](docs/week7-application/app-er.md)和[应用层数据字典](docs/week7-application/data-dictionary.md)。
+第 5 周曾拟议“会员”实体（R13），第 6 周按当时“不保存顾客身份”的业务边界取消，没有增加空壳表。第 7—9 周为网页登录和订单归属新增 `app.AppUser`、`app.SaleOwner`（含 `SubmittedAt`），不改变核心十表；最终关系见[应用层 ER 补充图](docs/week7-application/app-er.md)和[应用及第三阶段数据字典](docs/week7-application/data-dictionary.md)。
 
 ![最终应用层 ER 补充图](results/er/app-er.png)
 
@@ -434,8 +434,8 @@ sqlcmd -S . -E -No -b -f 65001 -d CampusStoreDB_W6_Group1 -i sql\week6\regressio
 | `powershell -NoProfile -ExecutionPolicy Bypass -File tests\Verify-Week6Migration.ps1 -ServerInstance "."` | 第 6 周迁移 | 退出码 0，21 + 8 + 3 + 1 项通过（[输出](results/migration/verify-week6-migration.txt)） |
 | `powershell -NoProfile -ExecutionPolicy Bypass -File tests\Verify-CampusStore.ps1 -ServerInstance "."` | 第 1—4 周主流程与反例 | 退出码 0（[输出](results/migration/verify-campusstore.txt)） |
 | `sqlcmd -S . -E -No -b -f 65001 -d CampusStoreDB_W7_Development -i sql\week9\final_regression.sql` | 最终只读回归 | 30 项通过、0 项失败（[final-regression.txt](results/final-regression.txt)） |
-| `.\.venv\Scripts\python.exe -m tools.verify_week7 --server "."` | 应用集成测试 + 浏览器验收 | **343 项集成测试通过、29 项浏览器验收通过**、0 个未捕获 JavaScript 异常（[app-test/](results/app-test)） |
-| `.\.venv\Scripts\python.exe -m tools.verify_week12 --server "."` | 第 10—12 周数据库编程与事务 | 过程/函数 **44/44**、触发器/窗口核对 **23/23**、递归 **5/5**、事务 **18/18** 通过，随机测试库已清理（[week10-12/](results/week10-12)） |
+| `.\.venv\Scripts\python.exe -m tools.verify_week7 --server "."` | 应用集成测试 + 浏览器验收 | **376 项集成测试通过、30 项浏览器验收通过**、0 个未捕获 JavaScript 异常（[app-test/](results/app-test)） |
+| `.\.venv\Scripts\python.exe -m tools.verify_week12 --server "."` | 第 10—12 周数据库编程与事务 | 过程/函数 **44/44**、触发器/窗口核对 **23/23**、递归 **5/5**、事务 **24/24** 通过，随机测试库已清理（[week10-12/](results/week10-12)） |
 | `.\.venv\Scripts\python.exe -m tools.package_final`、`-m tools.smoke_package --server ".\SQLEXPRESS"` | 生成交付包；把 zip 解压到临时目录，按包内 README 空环境复现 | 2026-11-08 在 SQL Server Express 上全部步骤通过，admin 登录 200，测试库和临时目录已清理（[package-smoke.json](results/package-smoke.json)） |
 
 单独运行集成测试：
@@ -466,6 +466,8 @@ $env:CAMPUS_TEST_SERVER = "."
 
 ## 11. 第三阶段（第 10—13 周）：数据库编程与事务
 
+[下载第 13 周提交包](submissions/v2.0-week13.zip)。解压复现见[本次提交包验证记录](results/week13/package-smoke.json)。
+
 设计说明、对象清单、递归逻辑、事务边界和调用关系见 [docs/week10-12/README.md](docs/week10-12/README.md)。
 
 | 周 | 内容 | 脚本 |
@@ -480,6 +482,7 @@ $env:CAMPUS_TEST_SERVER = "."
 - **只有一处扣库存**：网页结算和第一阶段的 `dbo.CompleteSale` 都调用 `dbo.usp_CompleteOrder`；网页入库和 `dbo.ConfirmPurchase` 都调用 `dbo.usp_ReceiveRestock`。触发器只记录和检查。
 - **事务边界**：过程负责整个业务的检查、修改和回滚；在网页请求中调用时只建保存点，最终提交由网页层做一次。
 - **验证**：`.\.venv\Scripts\python.exe -m tools.verify_week12 --server "."` 新建测试库运行全部脚本。本阶段的 SQL 与浏览器运行结果及截图见[第三阶段实验报告](report/第三阶段实验报告.docx)。
+- **库存上限**：单品自动补货目标和入库后的库存最多为 100 万件。入库超限时整单回滚，旧版超限库存可通过盘亏修正。边界证据见[事务用例 R-12](results/week10-12/test_week12.txt)。
 - **已有开发库升级**：`.\.venv\Scripts\python.exe -m tools.upgrade_week9 --server "." --database CampusStoreDB_W7_Development`（会执行第八至十二周的全部增量脚本，不删数据）。
 
 ## 文档索引

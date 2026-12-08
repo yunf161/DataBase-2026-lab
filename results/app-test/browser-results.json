@@ -57,7 +57,7 @@
       "test": "店员在待受理筛选中结算",
       "result": "passed",
       "actual": "请求带pending=1且不带status；支付宝；会员折扣减5%即0.55；状态已完成，应付10.45",
-      "request": "http://127.0.0.1:56051/api/orders?q=&page=1&page_size=10&pending=1"
+      "request": "http://127.0.0.1:64977/api/orders?q=&page=1&page_size=10&pending=1"
     },
     {
       "test": "顾客看到已完成订单和应付金额",
@@ -138,6 +138,11 @@
       "test": "按库存预警生成补货单",
       "result": "passed",
       "actual": "选择供应商后生成采购草稿，明细为低于预警下限的商品，补货量由数据库函数计算；草稿不改库存"
+    },
+    {
+      "test": "慢响应不会覆盖已经切换的列表",
+      "result": "passed",
+      "actual": "先发起经营统计请求，切换库存并在统计请求返回后核对表头"
     },
     {
       "test": "商品超过100件时可选商品完整",

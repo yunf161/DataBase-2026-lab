@@ -69,6 +69,7 @@ ERROR_MAP.update({
     51742: AppError("BUSINESS_RULE", "采购单已取消，不能入库。", 409),
     51743: AppError("BUSINESS_RULE", "采购数量必须大于零。", 409),
     51744: AppError("BUSINESS_RULE", "采购单含不存在或已停用的商品，请修改后重试。", 409),
+    51745: AppError("BUSINESS_RULE", "入库后单品库存不能超过 100 万件，请修改采购数量后重试。", 409),
 })
 ERROR_MAP.update({n: AppError("BUSINESS_RULE", "订单不满足完成条件，未结算，请刷新后检查。", 409)
                   for n in (51750, 51751, 51752, 51753, 51754, 51755, 51756)})

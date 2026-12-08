@@ -1,7 +1,7 @@
 # 第十二周：层级递归查询
 # 脚本：sql/week12/recursive_query.sql
-# 数据库：CampusStoreDB_W7_Test_6894dcfba5f6
-# 运行时间：2026-11-25 15:31:49
+# 数据库：CampusStoreDB_W7_Test_2f4814da6248
+# 运行时间：2026-12-08 13:06:04
 
 样例层级关系（编号、父级）：
 

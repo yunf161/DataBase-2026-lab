@@ -221,7 +221,7 @@ def verify_week12(connection, summary, output):
     (output / "week12-regression.txt").write_text(text + "\n", encoding="utf-8")
     counts = checks(result_sets)
     summary["week12_regression"] = {"counts": counts, "failed_rows": failures(result_sets), "error": error}
-    if error or failures(result_sets) or counts != {"items": 23, "passed": 23, "failed": 0}:
+    if error or failures(result_sets) or counts != {"items": 24, "passed": 24, "failed": 0}:
         raise RuntimeError(f"第十二周回归失败：{summary['week12_regression']}")
 
 

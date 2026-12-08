@@ -1,9 +1,9 @@
-# 数据字典：app 架构（第七至九周增量）
+# 数据字典：应用架构与第三阶段增量
 
-最终应用层实体、联系基数和参与约束见[应用层 ER 补充图](app-er.md)。
+当前实体及关系见[第三阶段 ER 图](../../results/er/final-er.svg)。第 7–9 周的关系演进见[应用层 ER 补充图](app-er.md)。
 
 十张核心业务表的字段见[第二周关系模式](../week2-schema.md)和[v1.0 数据字典](../week6-normalization/data-dictionary.md)，
-应用增量没有修改它们。`app` 架构由 [sql/week7/application.sql](../../sql/week7/application.sql) 创建，
+第三阶段新增的业务字段和审计表见下文。`app` 架构由 [sql/week7/application.sql](../../sql/week7/application.sql) 创建，
 第九周增量 [sql/week9/application_v2.sql](../../sql/week9/application_v2.sql) 只在 `app.SaleOwner` 上增加 `SubmittedAt` 并重建视图和过程。
 这两份脚本只能在名称为 `CampusStoreDB_W7_*` 的库上运行。
 
@@ -37,6 +37,30 @@
 
 `SubmittedAt` 不是订单状态：`dbo.SaleOrder.Status` 仍只有 `DRAFT`、`COMPLETED`、`CANCELLED`。升级脚本用 `IF COL_LENGTH(...) IS NULL ALTER TABLE ... ADD`，可重复执行；已有订单的该列为 NULL。
 
+## dbo.SaleOrder 新增字段
+
+| 字段 | 类型 | 空值 | 约束 | 含义 |
+| --- | --- | --- | --- | --- |
+| DiscountRate | decimal(5,4) | 是 | CK_SaleOrder_DiscountRate，非空时取值 0 至 1，无默认值 | 订单结算时写入实际折扣率。历史人工优惠订单保留 NULL 及原有 DiscountAmount。已结束订单的折扣不可修改 |
+
+脚本见 [sql/week10/procedure.sql](../../sql/week10/procedure.sql) 和[订单完成事务](../../sql/week12/order_transaction.sql)。
+
+## dbo.InventoryAudit
+
+| 字段 | 类型 | 空值 | 约束与含义 |
+| --- | --- | --- | --- |
+| AuditID | bigint IDENTITY | 否 | 主键 |
+| ProductID | bigint | 否 | 商品历史编号 |
+| OperationType | varchar(12) | 否 | CK_InventoryAudit_Type，取 INSERT、INCREASE、DECREASE、MODIFY、DELETE |
+| BeforeQuantity、AfterQuantity | int | 是 | 变更前后库存。新增时无前值，删除时无后值 |
+| ChangeQuantity | int | 否 | 数量变化。只修改预警下限时为 0 |
+| BeforeMinQuantity、AfterMinQuantity | int | 是 | 变更前后预警下限 |
+| OperatorEmployeeID、AppUserID | bigint | 是 | 经办员工和 Web 账号历史编号。某些 SQL 操作没有关联身份 |
+| DatabaseUser、LoginName | sysname | 否 | 触发时的数据库用户和原始登录名 |
+| OperatedAt | datetime2(3) | 否 | DF_InventoryAudit_OperatedAt，默认 SYSDATETIME() |
+
+索引 IX_InventoryAudit_Product 按 ProductID、AuditID 建立，便于查询商品审计。商品、员工和账号编号均无外键，供历史追溯。库存数据变更与审计记录具有相同事务边界。定义见[库存审计触发器](../../sql/week11/trigger.sql)。
+
 ## 视图
 
 | 视图 | 使用者 | 说明 |
@@ -65,10 +89,11 @@
 | app.CancelSaleDraft | 三角色 | 取消草稿 |
 | app.DeleteUnusedProduct | 管理员 | 安全删除无库存、无引用的商品 |
 | app.SubmitSale | 顾客 | 提交订单（第九周） |
-| app.SettleSale | 管理员、店员 | 结算，调用 `dbo.CompleteSale`（第九周） |
-| app.AdjustInventory | 管理员 | 盘点调整库存并写流水（第九周） |
+| app.SettleSale | 管理员、店员 | 结算，第三阶段调用 `dbo.usp_CompleteOrder` |
+| app.AdjustInventory | 管理员 | 调用 `dbo.usp_AdjustInventory` 盘点并写流水，支持修正旧版超限余额 |
 | app.CreatePurchaseDraft / WritePurchaseItem / DeletePurchaseItem / CancelPurchaseDraft | 管理员 | 采购草稿和明细维护（第八周） |
-| app.ConfirmPurchase | 管理员 | 确认入库，调用 `dbo.ConfirmPurchase`（第八周） |
+| app.ConfirmPurchase | 管理员 | 确认入库，第三阶段调用 `dbo.usp_ReceiveRestock` |
+| app.CreateRestockDraft | 管理员 | 调用 dbo.usp_CreateRestockOrder，按预警生成采购草稿 |
 
 ## 数据库角色与用户
 

@@ -12,16 +12,16 @@ IF OBJECT_ID(N'app.SaleOwner',N'U') IS NULL OR COL_LENGTH(N'app.SaleOwner',N'Sub
     THROW 51700,N'请先部署第七至九周应用增量（sql/week7、week8、week9）',1;
 GO
 /* 补货量：补到目标库存所差的数量。
-   @TargetQuantity 为 NULL（调用时写 DEFAULT）表示目标库存取“预警下限的 2 倍”。
-   库存已达到或超过目标返回 0；商品没有库存记录（不存在）或目标为负数时返回 NULL；结果不会为负。 */
+   默认目标为预警下限的两倍，最多一百万件。显式目标只能在 0 到一百万之间。
+   库存已达到或超过目标返回 0，商品没有库存记录或显式目标越界时返回 NULL。 */
 CREATE OR ALTER FUNCTION dbo.fn_RestockQuantity(@ProductID bigint, @TargetQuantity int = NULL)
 RETURNS int
 AS
 BEGIN
     DECLARE @quantity int, @minimum int, @target int;
     SELECT @quantity=Quantity, @minimum=MinQuantity FROM dbo.Inventory WHERE ProductID=@ProductID;
-    IF @quantity IS NULL OR @TargetQuantity < 0 RETURN NULL;
-    SET @target=COALESCE(@TargetQuantity, @minimum*2);
+    IF @quantity IS NULL OR @TargetQuantity NOT BETWEEN 0 AND 1000000 RETURN NULL;
+    SET @target=COALESCE(@TargetQuantity, CASE WHEN @minimum>500000 THEN 1000000 ELSE @minimum*2 END);
     RETURN CASE WHEN @target>@quantity THEN @target-@quantity ELSE 0 END;
 END;
 GO

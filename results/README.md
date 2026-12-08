@@ -9,14 +9,15 @@
 | [er/](er) | 第 5 周 v0.1、第 6 周 v1.0 核心业务 ER 图，以及最终应用层 ER 补充图，各有 draw.io 源文件、SVG 和 PNG | 复制自 `docs/week5-er/`、`docs/week6-normalization/`、`docs/week7-application/` |
 | [normalization/](normalization) | 函数依赖清单、范式与异常分析、目标结构与无损/依赖保持证明 | 复制自 `docs/week6-normalization/`，只调整了相对链接 |
 | [migration/](migration) | 迁移前后关键结果 [key-results.md](migration/key-results.md)；两个验证脚本的完整输出 | `tests\Verify-Week6Migration.ps1`、`tests\Verify-CampusStore.ps1` |
-| [app-test/](app-test) | 应用集成测试（343 项）、浏览器验收（29 项）、26 张截图、JUnit 与 JSON 明细 | `python -m tools.verify_week7 --server "."` |
+| [app-test/](app-test) | 应用集成测试（376 项）、浏览器验收（30 项）、26 张截图、JUnit 与 JSON 明细 | `python -m tools.verify_week7 --server "."` |
 | [doctor.txt](doctor.txt) | 环境预检输出：8 项全部通过 | `python -m tools.doctor --server "."` |
 | [prepare-week7.txt](prepare-week7.txt) | 建开发库 `CampusStoreDB_W7_Development` 的输出 | `python -m tools.prepare_week7 --server "."` |
 | [final-regression.txt](final-regression.txt) | 开发库上的 30 项只读回归：库存与流水、订单金额、销量统计、外键与流水来源、受限角色权限 | `sql/week9/final_regression.sql` |
 | [week10-12/](week10-12) | 第 10—12 周数据库验证：过程与函数（test_week10.txt）、触发器与窗口核对（test_week11.txt）、窗口查询结果（window_query.txt）、递归查询（recursive_query.txt）、事务验证（test_week12.txt），汇总 summary.json | `python -m tools.verify_week12 --server "."` |
-| [package-smoke.json](package-smoke.json) | 把交付包解压到临时目录后的空环境复现结果 | `tools/smoke_package.py` |
+| [week13/](week13) | 第 13 周会话操作、锁、死锁、防超卖及 24 项事务回归 | `python -m tools.verify_week13 --server "."` |
+| [package-smoke.json](package-smoke.json) | 11 月旧版交付包的空环境复现记录 | `tools/smoke_package.py` |
 
-`app-test/` 中的 `integration-results.json`、`integration-junit.xml`、`integration-output.txt` 是 pytest 的逐项记录，`browser-results.json` 是浏览器验收的逐项预期与实际，`summary.json` 汇总为：集成 343 项通过、浏览器 29 项通过、0 个未捕获 JavaScript 异常、测试库已清理。390px 验收额外断言了折扣标签/规则、报表日期控件和补货按钮不越界。
+`app-test/` 中的 `integration-results.json`、`integration-junit.xml`、`integration-output.txt` 是 pytest 的逐项记录，`browser-results.json` 是浏览器验收的逐项预期与实际，`summary.json` 汇总为：集成 376 项通过、浏览器 30 项通过、0 个未捕获 JavaScript 异常、测试库已清理。390px 验收额外断言了折扣标签/规则、报表日期控件和补货按钮不越界。
 
 ## 不同角色的完整业务流程与截图
 

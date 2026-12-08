@@ -1,0 +1,686 @@
+{
+  "before": {
+    "database": "CampusStoreDB_W7_Test_dda224d29610",
+    "server": ".\\SQLEXPRESS",
+    "started": "2026-12-02T10:55:53.569+08:00",
+    "cleaned": true,
+    "expected_session_ids": {
+      "A": 80,
+      "B": 81,
+      "O": 83
+    },
+    "sql_version": "Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64) \n\tOct 21 2025 12:05:57 \n\tCopyright (C) 2025 Microsoft Corporation\n\tExpress Edition (64-bit) on Windows 10 Home China 10.0 <X64> (Build 26300: ) (Hypervisor)\n",
+    "baseline": [
+      {
+        "SaleNo": "W13A7CE36BFC9C2A4B9887A0",
+        "SaleID": 4,
+        "Status": "DRAFT",
+        "SKU": "W13P7CE36BFC9C2A4B9887A0",
+        "ProductID": 7,
+        "InitialStock": 10,
+        "Ordered": 6
+      },
+      {
+        "SaleNo": "W13B7CE36BFC9C2A4B9887A0",
+        "SaleID": 5,
+        "Status": "DRAFT",
+        "SKU": "W13P7CE36BFC9C2A4B9887A0",
+        "ProductID": 7,
+        "InitialStock": 10,
+        "Ordered": 6
+      }
+    ],
+    "session_context_during_wait": [
+      {
+        "session_id": 80,
+        "session_database": 7,
+        "request_database": null,
+        "session_tag": "0x57313341",
+        "request_tag": null,
+        "status": null,
+        "blocking_session_id": null
+      },
+      {
+        "session_id": 81,
+        "session_database": 7,
+        "request_database": 7,
+        "session_tag": "0x",
+        "request_tag": "0x57313342",
+        "status": "suspended",
+        "blocking_session_id": 80
+      }
+    ],
+    "observed_sessions": [
+      {
+        "ObservedAt": "2026-12-02 10:55:54.720000",
+        "role_name": "A",
+        "session_id": 80,
+        "open_transaction_count": 1,
+        "IsolationLevel": 2,
+        "RCSI": false,
+        "RequestStatus": null,
+        "blocking_session_id": null,
+        "wait_type": null,
+        "wait_resource": null
+      }
+    ],
+    "lock_count": 39,
+    "lock_modes_and_status": [
+      [
+        "A",
+        "DATABASE",
+        "S",
+        "GRANT",
+        ""
+      ],
+      [
+        "A",
+        "KEY",
+        "RangeS-U",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "A",
+        "KEY",
+        "S",
+        "GRANT",
+        "Category"
+      ],
+      [
+        "A",
+        "KEY",
+        "S",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "A",
+        "KEY",
+        "S",
+        "GRANT",
+        "Product"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "Inventory"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "InventoryAudit"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "InventoryLog"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "SaleOrder"
+      ],
+      [
+        "A",
+        "METADATA",
+        "Sch-S",
+        "GRANT",
+        ""
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IS",
+        "GRANT",
+        "Category"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IS",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IS",
+        "GRANT",
+        "Product"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "Inventory"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "InventoryAudit"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "InventoryLog"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "SaleOrder"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IS",
+        "GRANT",
+        "Category"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IS",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IS",
+        "GRANT",
+        "Product"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IU",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "Inventory"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "InventoryAudit"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "InventoryLog"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "SaleOrder"
+      ]
+    ],
+    "fixture": [
+      {
+        "Scenario": "两笔销售订单争购",
+        "ProductP": 7,
+        "SaleA": 4,
+        "SaleB": 5
+      }
+    ],
+    "both_sessions_correct": false,
+    "b_waits_for_a": false,
+    "correct_fixture": true,
+    "both_roles_have_locks": false,
+    "b_has_wait_lock": false,
+    "rejected_second_order": [
+      {
+        "SessionID": 81,
+        "SaleID": 5,
+        "ErrorNumber": 51305,
+        "ErrorMessage": "商品库存不足",
+        "Verified": 1,
+        "RemainingTransactions": 0
+      }
+    ],
+    "verified_orders": [
+      {
+        "SaleNo": "W13A7CE36BFC9C2A4B9887A0",
+        "SaleID": 4,
+        "Status": "COMPLETED",
+        "SettledAt": "2026-12-02 10:55:55",
+        "SKU": "W13P7CE36BFC9C2A4B9887A0",
+        "Ordered": 6,
+        "FinalStock": 4,
+        "ChangeQuantity": -6,
+        "BeforeQuantity": 10,
+        "AfterQuantity": 4
+      },
+      {
+        "SaleNo": "W13B7CE36BFC9C2A4B9887A0",
+        "SaleID": 5,
+        "Status": "DRAFT",
+        "SettledAt": null,
+        "SKU": "W13P7CE36BFC9C2A4B9887A0",
+        "Ordered": 6,
+        "FinalStock": 4,
+        "ChangeQuantity": null,
+        "BeforeQuantity": null,
+        "AfterQuantity": null
+      }
+    ],
+    "finished": "2026-12-02T10:55:54.787+08:00"
+  },
+  "after": {
+    "database": "CampusStoreDB_W7_Test_60fe95068844",
+    "server": ".\\SQLEXPRESS",
+    "started": "2026-12-02T10:56:24.347+08:00",
+    "cleaned": true,
+    "expected_session_ids": {
+      "A": 80,
+      "B": 81,
+      "O": 83
+    },
+    "sql_version": "Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64) \n\tOct 21 2025 12:05:57 \n\tCopyright (C) 2025 Microsoft Corporation\n\tExpress Edition (64-bit) on Windows 10 Home China 10.0 <X64> (Build 26300: ) (Hypervisor)\n",
+    "baseline": [
+      {
+        "SaleNo": "W13AD6ACBA3F3E5346409C13",
+        "SaleID": 4,
+        "Status": "DRAFT",
+        "SKU": "W13PD6ACBA3F3E5346409C13",
+        "ProductID": 7,
+        "InitialStock": 10,
+        "Ordered": 6
+      },
+      {
+        "SaleNo": "W13BD6ACBA3F3E5346409C13",
+        "SaleID": 5,
+        "Status": "DRAFT",
+        "SKU": "W13PD6ACBA3F3E5346409C13",
+        "ProductID": 7,
+        "InitialStock": 10,
+        "Ordered": 6
+      }
+    ],
+    "session_context_during_wait": [
+      {
+        "session_id": 80,
+        "session_database": 7,
+        "request_database": null,
+        "session_tag": "0x57313341",
+        "request_tag": null,
+        "status": null,
+        "blocking_session_id": null
+      },
+      {
+        "session_id": 81,
+        "session_database": 7,
+        "request_database": 7,
+        "session_tag": "0x",
+        "request_tag": "0x57313342",
+        "status": "suspended",
+        "blocking_session_id": 80
+      }
+    ],
+    "observed_sessions": [
+      {
+        "ObservedAt": "2026-12-02 10:56:25.840000",
+        "role_name": "A",
+        "session_id": 80,
+        "open_transaction_count": 1,
+        "IsolationLevel": 2,
+        "RCSI": false,
+        "RequestStatus": null,
+        "blocking_session_id": null,
+        "wait_type": null,
+        "wait_resource": null
+      },
+      {
+        "ObservedAt": "2026-12-02 10:56:25.840000",
+        "role_name": "B",
+        "session_id": 81,
+        "open_transaction_count": 1,
+        "IsolationLevel": 2,
+        "RCSI": false,
+        "RequestStatus": "suspended",
+        "blocking_session_id": 80,
+        "wait_type": "LCK_M_RS_U",
+        "wait_resource": "KEY: 7:72057594048806912 (1b7fe5b8af93)"
+      }
+    ],
+    "lock_count": 49,
+    "lock_modes_and_status": [
+      [
+        "A",
+        "DATABASE",
+        "S",
+        "GRANT",
+        ""
+      ],
+      [
+        "A",
+        "KEY",
+        "RangeS-U",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "A",
+        "KEY",
+        "S",
+        "GRANT",
+        "Category"
+      ],
+      [
+        "A",
+        "KEY",
+        "S",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "A",
+        "KEY",
+        "S",
+        "GRANT",
+        "Product"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "Inventory"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "InventoryAudit"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "InventoryLog"
+      ],
+      [
+        "A",
+        "KEY",
+        "X",
+        "GRANT",
+        "SaleOrder"
+      ],
+      [
+        "A",
+        "METADATA",
+        "Sch-S",
+        "GRANT",
+        ""
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IS",
+        "GRANT",
+        "Category"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IS",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IS",
+        "GRANT",
+        "Product"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "Inventory"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "InventoryAudit"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "InventoryLog"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "A",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "SaleOrder"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IS",
+        "GRANT",
+        "Category"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IS",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IS",
+        "GRANT",
+        "Product"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IU",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "Inventory"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "InventoryAudit"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "InventoryLog"
+      ],
+      [
+        "A",
+        "PAGE",
+        "IX",
+        "GRANT",
+        "SaleOrder"
+      ],
+      [
+        "B",
+        "DATABASE",
+        "S",
+        "GRANT",
+        ""
+      ],
+      [
+        "B",
+        "KEY",
+        "RangeS-U",
+        "WAIT",
+        "SaleItem"
+      ],
+      [
+        "B",
+        "KEY",
+        "S",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "B",
+        "KEY",
+        "U",
+        "GRANT",
+        "SaleOrder"
+      ],
+      [
+        "B",
+        "OBJECT",
+        "IS",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "B",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "B",
+        "OBJECT",
+        "IX",
+        "GRANT",
+        "SaleOrder"
+      ],
+      [
+        "B",
+        "PAGE",
+        "IS",
+        "GRANT",
+        "Employee"
+      ],
+      [
+        "B",
+        "PAGE",
+        "IU",
+        "GRANT",
+        "SaleItem"
+      ],
+      [
+        "B",
+        "PAGE",
+        "IU",
+        "GRANT",
+        "SaleOrder"
+      ]
+    ],
+    "fixture": [
+      {
+        "Scenario": "两笔销售订单争购",
+        "ProductP": 7,
+        "SaleA": 4,
+        "SaleB": 5
+      }
+    ],
+    "both_sessions_correct": true,
+    "b_waits_for_a": true,
+    "correct_fixture": true,
+    "both_roles_have_locks": true,
+    "b_has_wait_lock": true,
+    "rejected_second_order": [
+      {
+        "SessionID": 81,
+        "SaleID": 5,
+        "ErrorNumber": 51305,
+        "ErrorMessage": "商品库存不足",
+        "Verified": 1,
+        "RemainingTransactions": 0
+      }
+    ],
+    "verified_orders": [
+      {
+        "SaleNo": "W13AD6ACBA3F3E5346409C13",
+        "SaleID": 4,
+        "Status": "COMPLETED",
+        "SettledAt": "2026-12-02 10:56:26",
+        "SKU": "W13PD6ACBA3F3E5346409C13",
+        "Ordered": 6,
+        "FinalStock": 4,
+        "ChangeQuantity": -6,
+        "BeforeQuantity": 10,
+        "AfterQuantity": 4
+      },
+      {
+        "SaleNo": "W13BD6ACBA3F3E5346409C13",
+        "SaleID": 5,
+        "Status": "DRAFT",
+        "SettledAt": null,
+        "SKU": "W13PD6ACBA3F3E5346409C13",
+        "Ordered": 6,
+        "FinalStock": 4,
+        "ChangeQuantity": null,
+        "BeforeQuantity": null,
+        "AfterQuantity": null
+      }
+    ],
+    "finished": "2026-12-02T10:56:25.907+08:00"
+  }
+}

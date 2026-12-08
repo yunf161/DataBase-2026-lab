@@ -1,7 +1,7 @@
 {
-  "run_at": "2026-11-25 15:31:45",
+  "run_at": "2026-12-08 13:05:59",
   "server": ".",
-  "database": "CampusStoreDB_W7_Test_6894dcfba5f6",
+  "database": "CampusStoreDB_W7_Test_2f4814da6248",
   "scripts": [
     {
       "name": "test_week10",
@@ -14,7 +14,7 @@
         "passed": 44,
         "failed": 0
       },
-      "seconds": 1.1
+      "seconds": 1.6
     },
     {
       "name": "test_week11",
@@ -58,14 +58,14 @@
       "error": null,
       "failed_rows": 0,
       "checks": {
-        "items": 18,
-        "passed": 18,
+        "items": 24,
+        "passed": 24,
         "failed": 0
       },
-      "seconds": 0.4
+      "seconds": 0.8
     }
   ],
   "passed": true,
-  "seconds": 4.7,
+  "seconds": 6.0,
   "test_database_cleaned": true
 }

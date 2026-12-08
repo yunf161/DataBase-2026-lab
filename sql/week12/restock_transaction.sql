@@ -22,7 +22,7 @@ BEGIN
     DECLARE @entryTranCount int=@@TRANCOUNT, @savePointCreated bit=0;
     DECLARE @status varchar(20), @receiver bigint, @supplierID bigint, @lines int;
     DECLARE @total decimal(12,2);
-    DECLARE @demand TABLE(ProductID bigint PRIMARY KEY, Quantity int NOT NULL, Amount decimal(12,2) NOT NULL);
+    DECLARE @demand TABLE(ProductID bigint PRIMARY KEY, Quantity bigint NOT NULL, Amount decimal(12,2) NOT NULL);
     DECLARE @changed TABLE(ProductID bigint PRIMARY KEY, BeforeQuantity int NOT NULL, AfterQuantity int NOT NULL);
     IF @PurchaseID IS NULL THROW 51740,N'请提供补货单编号',1;
     BEGIN TRY
@@ -47,18 +47,20 @@ BEGIN
 
         -- 2. 汇总补货明细并检查商品和数量。
         INSERT @demand(ProductID,Quantity,Amount)
-        SELECT ProductID, SUM(Quantity), SUM(LineAmount)
+        SELECT ProductID, SUM(CONVERT(bigint,Quantity)), SUM(LineAmount)
         FROM dbo.PurchaseItem WITH (UPDLOCK,HOLDLOCK) WHERE PurchaseID=@PurchaseID GROUP BY ProductID;
         SET @lines=@@ROWCOUNT;
         IF @lines=0 THROW 51201,N'补货单没有明细',1;
         IF EXISTS (SELECT 1 FROM @demand WHERE Quantity<=0) THROW 51743,N'补货数量必须大于零',1;
+        IF EXISTS (SELECT 1 FROM @demand WHERE Quantity>1000000)
+            THROW 51745,N'入库后单品库存不能超过一百万件',1;
         IF EXISTS (SELECT 1 FROM @demand AS d
                    LEFT JOIN dbo.Product AS p WITH (HOLDLOCK) ON p.ProductID=d.ProductID
                    WHERE p.ProductID IS NULL OR p.Status=0)
             THROW 51744,N'补货单含不存在或已停用的商品',1;
         SELECT @total=SUM(Amount) FROM @demand;
 
-        -- 3. 与订单事务使用同一 ProductID 升序。中途遇到缺失的库存行时，撤销本单之前的入库。
+        -- 3. 按 ProductID 升序更新。库存行缺失或超限时，回滚本单之前的入库。
         EXEC sys.sp_set_session_context @key=N'CampusStoreOperator', @value=@receiver;
         EXEC sys.sp_set_session_context @key=N'CampusStoreInventoryWrite', @value=1;
         DECLARE @productID bigint=(SELECT MIN(ProductID) FROM @demand), @quantity int;
@@ -68,8 +70,13 @@ BEGIN
             UPDATE dbo.Inventory SET Quantity=Quantity+@quantity, UpdatedAt=SYSDATETIME()
             OUTPUT inserted.ProductID, deleted.Quantity, inserted.Quantity
                 INTO @changed(ProductID,BeforeQuantity,AfterQuantity)
-            WHERE ProductID=@productID;
-            IF @@ROWCOUNT<>1 THROW 51202,N'商品缺少库存记录',1;
+            WHERE ProductID=@productID AND Quantity<=1000000-@quantity;
+            IF @@ROWCOUNT<>1
+            BEGIN
+                IF NOT EXISTS (SELECT 1 FROM dbo.Inventory WITH (HOLDLOCK) WHERE ProductID=@productID)
+                    THROW 51202,N'商品缺少库存记录',1;
+                THROW 51745,N'入库后单品库存不能超过一百万件',1;
+            END;
             SELECT @productID=MIN(ProductID) FROM @demand WHERE ProductID>@productID;
         END;
 

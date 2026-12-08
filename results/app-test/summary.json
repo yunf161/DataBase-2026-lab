@@ -1,6 +1,6 @@
 {
-  "integration_passed": 343,
-  "browser_passed": 29,
+  "integration_passed": 376,
+  "browser_passed": 30,
   "javascript_errors": [],
   "test_databases_cleaned": true
 }

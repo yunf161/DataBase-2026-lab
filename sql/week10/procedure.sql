@@ -59,15 +59,13 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT OFF;
     DECLARE @entryTranCount int=@@TRANCOUNT, @savePointCreated bit=0;
-    DECLARE @productID bigint, @employeeID bigint, @before int, @after int;
+    DECLARE @productID bigint, @employeeID bigint, @before int, @after bigint;
     SET @Reason=NULLIF(LTRIM(RTRIM(@Reason)),N'');
     -- 参数检查放在开事务之前：失败时不会写入任何数据。
     IF @ProductCode IS NULL OR LTRIM(RTRIM(@ProductCode))=''
         THROW 51710,N'请提供商品编号',1;
     IF @ChangeQuantity IS NULL OR @ChangeQuantity=0
         THROW 51711,N'调整数量不能为空或为零',1;
-    IF @ChangeQuantity NOT BETWEEN -1000000 AND 1000000
-        THROW 51711,N'单次调整数量超出范围',1;
     IF @Reason IS NULL
         THROW 51714,N'请填写调整原因',1;
     IF @EmployeeNo IS NULL
@@ -87,7 +85,11 @@ BEGIN
         -- 锁住这一行库存直到事务结束，避免与结算、入库同时改同一商品。
         SELECT @before=Quantity FROM dbo.Inventory WITH (UPDLOCK,HOLDLOCK) WHERE ProductID=@productID;
         IF @before IS NULL THROW 51202,N'商品缺少库存记录',1;
-        SET @after=@before+@ChangeQuantity;
+        -- 兼容旧版入库产生的超限库存，允许一次盘亏将其修回合法区间。
+        IF @ChangeQuantity NOT BETWEEN -1000000 AND 1000000
+           AND NOT (@before>1000000 AND @ChangeQuantity<0)
+            THROW 51711,N'单次调整数量超出范围',1;
+        SET @after=CONVERT(bigint,@before)+@ChangeQuantity;
         IF @after<0 THROW 51712,N'库存不足，调整后数量不能为负',1;
         IF @after>1000000 THROW 51711,N'调整后库存超出上限',1;
 
@@ -112,10 +114,10 @@ BEGIN
     END CATCH;
     IF @Quiet=0
         SELECT @productID AS product_id, @ProductCode AS sku, @ChangeQuantity AS change_quantity,
-               @before AS before_quantity, @after AS after_quantity;
+               @before AS before_quantity, CONVERT(int,@after) AS after_quantity;
 END;
 GO
-/* 补货选择：找出启用商品中库存低于预警下限的，用 dbo.fn_RestockQuantity 计算补货量（补到预警下限的 2 倍），
+/* 补货选择：找出启用商品中库存低于预警下限的，用 dbo.fn_RestockQuantity 计算补货量（目标为预警下限的两倍，最多一百万件），
    生成一张待入库的补货单（即采购草稿 PurchaseOrder，状态 DRAFT）。进价取该商品最近一次入库的进价，
    从未进过货的按售价的 6 成暂估，入库前可在采购页修改。草稿不改变库存，入库由 dbo.usp_ReceiveRestock 完成。
    没有需要补货的商品时拒绝，不会生成空单。 */

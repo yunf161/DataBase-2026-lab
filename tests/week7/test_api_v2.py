@@ -783,6 +783,52 @@ def test_admin_creates_a_restock_draft_from_low_stock(login, stocked, settings):
     assert stock(settings, product_id) == 20
 
 
+def test_restock_uses_same_quantity_limit_as_purchase_editor(login, stocked, settings):
+    admin, product_id = login("admin"), stocked(2)
+    result(admin.send("PATCH", f"/inventory/{product_id}", {"min_quantity": 1000000}))
+
+    order = result(admin.send("POST", "/purchases/restock", {"supplier_id": 1}), 201)
+    purchase_id = order["purchase_id"]
+    item = next(item for item in order["items"] if item["product_id"] == product_id)
+    assert item["quantity"] == 999998
+    assert stock(settings, product_id) == 2
+
+    item_path = f"/purchases/{purchase_id}/items/{item['item_id']}"
+    result(admin.send("PATCH", item_path, {"quantity": 999997, "unit_cost": "3.90"}))
+    result(admin.send("PATCH", item_path, {"quantity": 999998, "unit_cost": "3.90"}))
+    received = result(admin.send("POST", f"/purchases/{purchase_id}/confirm"))
+    assert received["status"] == "RECEIVED"
+    assert stock(settings, product_id) == 1000000
+
+    extra = result(admin.send("POST", "/purchases", {
+        "supplier_id": 1, "items": [{"product_id": product_id, "quantity": 1, "unit_cost": "3.90"}],
+    }), 201)
+    extra_path = f"/purchases/{extra['purchase_id']}"
+    before = logs(admin, product_id)
+    message = failure(admin.send("POST", extra_path + "/confirm"), 409, "BUSINESS_RULE")
+    assert "100 万件" in message
+    assert stock(settings, product_id) == 1000000
+    assert result(admin.get(extra_path))["status"] == "DRAFT"
+    assert logs(admin, product_id) == before
+
+
+def test_stocktake_can_correct_legacy_stock_above_limit(login, stocked, settings):
+    admin, product_id = login("admin"), stocked(0)
+    connection = administrative_connection(settings["DB_SERVER"], settings["DB_DATABASE"])
+    try:
+        connection.execute("EXEC sys.sp_set_session_context @key=N'CampusStoreInventoryWrite', @value=1;")
+        connection.execute("UPDATE dbo.Inventory SET Quantity=2000001 WHERE ProductID=?;", product_id)
+    finally:
+        connection.close()
+
+    result(admin.send("PATCH", f"/inventory/{product_id}/quantity",
+                      {"new_quantity": 1000000, "reason": "修正旧版超限库存"}))
+    assert stock(settings, product_id) == 1000000
+    entries = logs(admin, product_id)["items"]
+    assert any(entry["change_type"] == "STOCKTAKE_OUT" and entry["change_quantity"] == -1000001
+               and entry["before_quantity"] == 2000001 and entry["after_quantity"] == 1000000 for entry in entries)
+
+
 def test_restock_draft_is_admin_only_and_validates_supplier(login):
     failure(login("staff").send("POST", "/purchases/restock", {"supplier_id": 1}), 403, "FORBIDDEN")
     failure(login("customer").send("POST", "/purchases/restock", {"supplier_id": 1}), 403, "FORBIDDEN")

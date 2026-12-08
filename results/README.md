@@ -1,12 +1,12 @@
 # 结果目录说明
 
-本目录收录第二阶段（第 5—9 周）与第三阶段（第 10—12 周）的实际运行结果。第 10—12 周数据库验证和应用全量回归于 2026-11-25 在 Windows、SQL Server 2025 Developer 默认实例上重新执行；早期迁移和交付包烟测的环境与日期保留在各自结果文件中。没有手工编写的测试结果。
+本目录收录第 5–9 周和第 10–13 周的实验结果。第 10–13 周的 SQL、Web 和双会话验证于 2026 年 12 月 8 日在 Windows 与 SQL Server 2025 Developer 默认实例上运行。早期迁移和旧提交包的验证日期见各自结果文件。
 
 ## 目录内容
 
 | 路径 | 内容 | 来源 |
 | --- | --- | --- |
-| [er/](er) | 第 5 周 v0.1、第 6 周 v1.0 核心业务 ER 图，以及最终应用层 ER 补充图，各有 draw.io 源文件、SVG 和 PNG | 复制自 `docs/week5-er/`、`docs/week6-normalization/`、`docs/week7-application/` |
+| [er/](er) | 第 5、6 周业务 ER 图、应用层补充图，以及第三阶段最终图 [final-er.png](er/final-er.png)、[SVG](er/final-er.svg) 和 [draw.io](er/final-er.drawio) | 课程各阶段模型 |
 | [normalization/](normalization) | 函数依赖清单、范式与异常分析、目标结构与无损/依赖保持证明 | 复制自 `docs/week6-normalization/`，只调整了相对链接 |
 | [migration/](migration) | 迁移前后关键结果 [key-results.md](migration/key-results.md)；两个验证脚本的完整输出 | `tests\Verify-Week6Migration.ps1`、`tests\Verify-CampusStore.ps1` |
 | [app-test/](app-test) | 应用集成测试（376 项）、浏览器验收（30 项）、26 张截图、JUnit 与 JSON 明细 | `python -m tools.verify_week7 --server "."` |
@@ -15,6 +15,7 @@
 | [final-regression.txt](final-regression.txt) | 开发库上的 30 项只读回归：库存与流水、订单金额、销量统计、外键与流水来源、受限角色权限 | `sql/week9/final_regression.sql` |
 | [week10-12/](week10-12) | 第 10—12 周数据库验证：过程与函数（test_week10.txt）、触发器与窗口核对（test_week11.txt）、窗口查询结果（window_query.txt）、递归查询（recursive_query.txt）、事务验证（test_week12.txt），汇总 summary.json | `python -m tools.verify_week12 --server "."` |
 | [week13/](week13) | 第 13 周会话操作、锁、死锁、防超卖及 24 项事务回归 | `python -m tools.verify_week13 --server "."` |
+| [week13/package-smoke.json](week13/package-smoke.json) | 第 13 周交付内容的解压复现 | 自带验证记录前的受测 ZIP |
 | [package-smoke.json](package-smoke.json) | 11 月旧版交付包的空环境复现记录 | `tools/smoke_package.py` |
 
 `app-test/` 中的 `integration-results.json`、`integration-junit.xml`、`integration-output.txt` 是 pytest 的逐项记录，`browser-results.json` 是浏览器验收的逐项预期与实际，`summary.json` 汇总为：集成 376 项通过、浏览器 30 项通过、0 个未捕获 JavaScript 异常、测试库已清理。390px 验收额外断言了折扣标签/规则、报表日期控件和补货按钮不越界。

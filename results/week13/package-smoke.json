@@ -1,15 +1,15 @@
 {
-  "run_at": "2026-12-08 13:09:43",
+  "run_at": "2026-12-08 18:05:37",
   "package": {
     "file": "v2.0-week13.zip",
-    "bytes": 9867029,
-    "sha256": "494f90f508c05cfdfc431a515c436a585994d2b6bf93395af802ad3b90ea4a97",
-    "note": "SHA256 对应本次实际解压验证的 ZIP"
+    "bytes": 9878727,
+    "sha256": "05ab8ddc9478414157fec1138772deada31e69898eb5fa546cc9c337a15bdafd",
+    "note": "字节数和 SHA-256 对应本轮实际解压运行的受测 ZIP。提交版以该 ZIP 为基线，写回这份运行记录并重新生成包内清单。提交版 ZIP 自身的校验值见包外验证记录。"
   },
   "interpreter": "Python 3.13.12",
   "server": ".",
-  "database": "CampusStoreDB_W7_Test_00c3fbc8fa26",
-  "port": 51201,
+  "database": "CampusStoreDB_W7_Test_c9870d4d4b7f",
+  "port": 52588,
   "doctor_before_prepare_failed_items": [
     "[失败] instance/settings.json：文件不存在"
   ],
@@ -22,7 +22,7 @@
         "python → 指定的真实解释器：Python 3.13.12"
       ],
       "exit_code": 0,
-      "seconds": 4.7,
+      "seconds": 6.6,
       "output_tail": [],
       "ok": true
     },
@@ -31,7 +31,7 @@
       "readme_command": ".\\.venv\\Scripts\\python.exe -m pip install -r requirements-lock.txt",
       "replacements": [],
       "exit_code": 0,
-      "seconds": 9.5,
+      "seconds": 11.7,
       "output_tail": [
         "  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)",
         "Collecting waitress==3.0.2 (from -r requirements-lock.txt (line 18))",
@@ -73,7 +73,7 @@
         "--server 使用 ."
       ],
       "exit_code": 1,
-      "seconds": 0.4,
+      "seconds": 0.7,
       "output_tail": [
         "[通过] Python 版本：3.13.12",
         "[通过] Python 解释器：<TEMP>\\.venv\\Scripts\\python.exe",
@@ -90,14 +90,14 @@
     },
     {
       "step": "4 准备数据库",
-      "readme_command": ".\\.venv\\Scripts\\python.exe -m tools.prepare_week7 --server \".\" --database CampusStoreDB_W7_Test_00c3fbc8fa26",
+      "readme_command": ".\\.venv\\Scripts\\python.exe -m tools.prepare_week7 --server \".\" --database CampusStoreDB_W7_Test_c9870d4d4b7f",
       "replacements": [
-        "追加 --database CampusStoreDB_W7_Test_00c3fbc8fa26（随机测试库，结束后清理）"
+        "追加 --database CampusStoreDB_W7_Test_c9870d4d4b7f（随机测试库，结束后清理）"
       ],
       "exit_code": 0,
-      "seconds": 2.7,
+      "seconds": 4.4,
       "output_tail": [
-        "已创建迁移后的独立应用数据库：CampusStoreDB_W7_Test_00c3fbc8fa26",
+        "已创建迁移后的独立应用数据库：CampusStoreDB_W7_Test_c9870d4d4b7f",
         "使用驱动：ODBC Driver 18 for SQL Server",
         "本地配置已写入 instance/settings.json；该目录不提交版本库。",
         "演示账号：admin / staff / customer / customer2，密码均为 Campus2026!",
@@ -112,7 +112,7 @@
         "--server 使用 ."
       ],
       "exit_code": 0,
-      "seconds": 0.3,
+      "seconds": 0.7,
       "output_tail": [
         "[通过] Python 版本：3.13.12",
         "[通过] Python 解释器：<TEMP>\\.venv\\Scripts\\python.exe",
@@ -120,8 +120,8 @@
         "[通过] ODBC 驱动：ODBC Driver 18 for SQL Server",
         "[通过] SQL Server 连接：LYF（版本 17.0.1000.7）",
         "[通过] 建库权限：当前账号可以创建数据库",
-        "[通过] 开发库：CampusStoreDB_W7_Test_00c3fbc8fa26 已存在",
-        "[通过] instance/settings.json：数据库：CampusStoreDB_W7_Test_00c3fbc8fa26",
+        "[通过] 开发库：CampusStoreDB_W7_Test_c9870d4d4b7f 已存在",
+        "[通过] instance/settings.json：数据库：CampusStoreDB_W7_Test_c9870d4d4b7f",
         "预检完成：全部通过。"
       ],
       "ok": true
@@ -130,11 +130,11 @@
       "step": "6 启动并用 admin 登录",
       "readme_command": ".\\.venv\\Scripts\\python.exe -m app --port 5070",
       "replacements": [
-        "端口 5070 → 51201"
+        "端口 5070 → 52588"
       ],
       "ok": true,
       "detail": {
-        "url": "http://127.0.0.1:51201",
+        "url": "http://127.0.0.1:52588",
         "started": true,
         "login_status": 200,
         "ok": true,
@@ -149,10 +149,10 @@
       "readme_command": ".\\.venv\\Scripts\\python.exe -m tools.verify_week13 --server \".\"",
       "replacements": [],
       "exit_code": 0,
-      "seconds": 13.1,
+      "seconds": 9.5,
       "output_tail": [
-        "已创建迁移后的独立应用数据库：CampusStoreDB_W7_Test_381ae59e7c39",
-        "{\"database\": \"CampusStoreDB_W7_Test_381ae59e7c39\", \"passed\": true, \"test_database_cleaned\": true}"
+        "已创建迁移后的独立应用数据库：CampusStoreDB_W7_Test_acadf43d22f6",
+        "{\"database\": \"CampusStoreDB_W7_Test_acadf43d22f6\", \"passed\": true, \"test_database_cleaned\": true}"
       ],
       "ok": true
     },
@@ -160,7 +160,7 @@
       "step": "8 清理",
       "ok": true,
       "detail": {
-        "database": "CampusStoreDB_W7_Test_00c3fbc8fa26",
+        "database": "CampusStoreDB_W7_Test_c9870d4d4b7f",
         "database_dropped": true,
         "temp_directory_removed": true
       }

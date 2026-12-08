@@ -491,4 +491,6 @@ $env:CAMPUS_TEST_SERVER = "."
 - 阶段报告：[report/阶段报告.md](report/阶段报告.md)；小组分工：[report/小组分工.md](report/小组分工.md)
 - AI 使用记录：[ai_log/](ai_log)
   - 廖文泰：[第 1–4 周 AI 使用记录](ai_log/week1-4/廖文泰AI使用记录.md) · [第 5–9 周 AI 对话摘要](ai_log/廖文泰_第5-9周AI对话摘要.md) · [第 10–13 周 AI 使用记录](ai_log/廖文泰_第10-13周AI使用记录.md)
+  - 梁云飞：[第二阶段 AI 使用记录](ai_log/梁云飞_第二阶段AI使用记录.md) · [第 10–13 周 AI 使用记录](ai_log/梁云飞_第10-13周AI使用记录.md)
+  - 冷子谦：[第一阶段 AI 使用记录](ai_log/week1-4/冷子谦_AI使用记录.md) · [第二阶段 AI 使用记录](ai_log/冷子谦_第二阶段AI使用记录.md) · [第三阶段 AI 使用记录](ai_log/冷子谦_第三阶段AI使用记录.md)
 - 实际结果：[results/README.md](results/README.md)

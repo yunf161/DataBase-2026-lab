@@ -265,6 +265,15 @@ sequenceDiagram
 
 ### 7.1 ER 图
 
+**第三阶段最终版**　[查看完整 ER 图（PNG）](results/er/final-er.png) · [放大查看（SVG）](results/er/final-er.svg) · [下载可编辑源文件（draw.io，两页）](results/er/final-er.drawio)
+
+最终图覆盖 10 张核心业务表、2 张应用表和 1 张库存审计表。上下两部分的同名表是同一实体。第十三周并发实验的辅助表不计入业务模型。
+
+- [销售单折扣](sql/week10/procedure.sql) `SaleOrder.DiscountRate` 为 `decimal(5,4)`，范围为 0 到 1。历史人工优惠订单可为空，优惠金额保存在 `DiscountAmount`。
+- [库存审计](sql/week11/trigger.sql) 绿色虚线表示触发器写入。插入、删除库存行或更改数量、预警下限时，触发器逐行记录变化。审计表中的商品、员工和账号编号没有外键约束，删除库存行后仍可查看历史记录。
+
+**历史版本**
+
 下图是第 6 周的 v1.0 ER 图（基于第 5 周布局；黄色为第 6 周修改的实体，蓝色虚线为新增的外键联系）。可编辑的 draw.io 源文件和第 5 周 v0.1 图见 [results/er/](results/er)。
 
 ![v1.0 ER 图](results/er/week6-er.png)

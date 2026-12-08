@@ -490,5 +490,5 @@ $env:CAMPUS_TEST_SERVER = "."
 - 各周文档：[第五周 ER](docs/week5-er/README.md)、[第六周规范化与迁移](docs/week6-normalization/README.md)、[第八周当时的记录](docs/week8-application/README.md)、[第七至九周应用](docs/week7-application/README.md)（[操作手册](docs/week7-application/user-manual.md)、[架构](docs/week7-application/architecture.md)、[API](docs/week7-application/api.md)、[数据字典](docs/week7-application/data-dictionary.md)、[验证记录](docs/week7-application/verification.md)）
 - 阶段报告：[report/阶段报告.md](report/阶段报告.md)；小组分工：[report/小组分工.md](report/小组分工.md)
 - AI 使用记录：[ai_log/](ai_log)
-  - 廖文泰：[第 1–4 周 AI 使用记录](ai_log/week1-4/廖文泰AI使用记录.md) · [第 5–9 周 AI 对话摘要](ai_log/廖文泰_第5-9周AI对话摘要.md)
+  - 廖文泰：[第 1–4 周 AI 使用记录](ai_log/week1-4/廖文泰AI使用记录.md) · [第 5–9 周 AI 对话摘要](ai_log/廖文泰_第5-9周AI对话摘要.md) · [第 10–13 周 AI 使用记录](ai_log/廖文泰_第10-13周AI使用记录.md)
 - 实际结果：[results/README.md](results/README.md)

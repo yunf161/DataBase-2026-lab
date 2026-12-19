@@ -1,1 +1,0 @@
-{"browser_checks": 28, "result": "passed"}

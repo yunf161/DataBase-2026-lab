@@ -49,7 +49,7 @@ ERROR_MAP.update({n: AppError("BUSINESS_RULE", "采购单状态已变化，请�
                   for n in (51200, 51210, 51222, 51410)})
 ERROR_MAP.update({n: AppError("BUSINESS_RULE", GENERIC_RULE, 409)
                   for n in (51801, 51802, 51805, 51806, 51807, 51810, 51220, 51221, 51401, 51402)})
-# 第十至十二周的过程、函数与触发器（sql/week10—week12）
+# 第十至十二周的存储过程、函数与触发器
 ERROR_MAP.update({n: AppError("INVALID_INPUT", "统计日期范围不正确，请检查开始和结束日期。", 400) for n in (51701, 51702, 51703)})
 ERROR_MAP.update({
     51710: AppError("NOT_FOUND", "商品不存在或已删除，请刷新后重试。", 404),

@@ -11,7 +11,7 @@ import pyodbc
 
 from app.config import ROOT
 from app.database import connection_string
-from tools.prepare_week7 import DriverUnavailable, pick_driver
+from tools.setup_database import DriverUnavailable, pick_driver
 
 # ok 为 True/False 表示通过/失败，None 表示因前置项失败而跳过。
 Check = namedtuple("Check", "name ok detail advice")
@@ -91,12 +91,12 @@ def check_create_permission(connection):
 def check_database(connection, name):
     exists = connection.execute("SELECT DB_ID(?);", name).fetchone()[0] is not None
     return Check("开发库", exists, name + (" 已存在" if exists else " 不存在"),
-                 "运行：.\\.venv\\Scripts\\python.exe -m tools.prepare_week7 --server \".\"")
+                 "运行：.\\.venv\\Scripts\\python.exe -m tools.setup_database --server \".\"")
 
 
 def check_settings(path):
     path = Path(path)
-    advice = "运行 tools.prepare_week7 生成 instance/settings.json。"
+    advice = "运行 tools.setup_database 生成 instance/settings.json。"
     if not path.exists():
         return Check("instance/settings.json", False, "文件不存在", advice), {}
     try:

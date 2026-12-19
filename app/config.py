@@ -15,7 +15,7 @@ def load_settings(overrides=None):
             settings[key] = os.environ["CAMPUS_" + key]
     settings.update(overrides or {})
     if not DATABASE_NAME.fullmatch(settings.get("DB_DATABASE", "")):
-        raise RuntimeError("请先运行 tools/prepare_week7.py，配置独立的 CampusStoreDB_W7_* 应用数据库。")
+        raise RuntimeError("请先运行 tools/setup_database.py，配置独立的 CampusStoreDB_W7_* 应用数据库。")
     if len(settings.get("SECRET_KEY", "")) < 32:
         raise RuntimeError("SECRET_KEY 至少32个字符，请使用准备工具生成本地配置。")
     return {

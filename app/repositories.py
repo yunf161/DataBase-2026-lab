@@ -87,6 +87,34 @@ class StoreRepository:
     def update_minimum(self, connection, product_id, minimum):
         connection.execute("UPDATE dbo.Inventory SET MinQuantity=? WHERE ProductID=?;", minimum, product_id)
 
+    def point_members(self, connection, pattern, limit, offset):
+        where = " FROM app.v_PointMembers WHERE username LIKE ? OR display_name LIKE ? "
+        total = one(connection, "SELECT COUNT(*) AS total" + where, pattern, pattern)["total"]
+        items = records(connection, "SELECT user_id,username,display_name,balance" + where +
+                        "ORDER BY user_id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY;",
+                        pattern, pattern, offset, limit)
+        return {"items": items, "total": total}
+
+    def points(self, connection, user_id, limit, offset):
+        # 查询期间保持该会员账户的读锁，避免并发记账导致余额与最新流水不一致。
+        account = one(connection, """
+            SELECT user_id,username,display_name,balance FROM app.v_PointMembers WITH (HOLDLOCK)
+            WHERE user_id=?;
+        """, user_id)
+        if not account:
+            return None
+        where = " FROM app.v_PointEntries WHERE user_id=? "
+        account["total"] = one(connection, "SELECT COUNT(*) AS total" + where, user_id)["total"]
+        account["entries"] = records(connection,
+            "SELECT entry_id,kind,[change],balance_after,sale_no,reason,created_at" + where +
+            "ORDER BY entry_id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY;", user_id, offset, limit)
+        return account
+
+    def adjust_points(self, connection, user_id, change, reason, request_id):
+        return one(connection, """
+            EXEC app.AdjustMemberPoints @UserID=?,@Change=?,@Reason=?,@RequestID=?;
+        """, user_id, change, reason, request_id)
+
     def orders(self, connection, pattern, status, limit, offset, pending=False):
         where = """ FROM app.v_OrderAccess WHERE sale_no LIKE ? AND (?='' OR status=?)
             AND (?=0 OR (status='DRAFT' AND submitted_at IS NOT NULL)) """

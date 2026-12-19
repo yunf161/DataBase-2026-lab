@@ -13,13 +13,13 @@
 | 1. 从原型建库 | 在随机命名的暂存库中按顺序装载[冻结版本](migrations/baseline_v0.1/)的 `01_create_campus_store_database.sql`、`02_business_procedures.sql`、`view.sql`、`role.sql` 和 `03_sample_data.sql` |
 | 2. 迁移 | [baseline.sql](migrations/v0.1_to_v1.0/baseline.sql) 保存基线，[migration.sql](migrations/v0.1_to_v1.0/migration.sql) 将流水来源替换为采购单和销售单外键，完成后切换到目标库名 |
 | 3. 网页支持 | 依次安装[账号与订单归属](migrations/application/01_accounts_orders.sql)、[采购](migrations/application/02_purchases.sql)和[提交、结算、盘点](migrations/application/03_order_workflow.sql) |
-| 4. 程序对象 | 依次执行[函数](functions/function.sql)、[过程](procedures/procedure.sql)、[触发器](triggers/trigger.sql) |
+| 4. 程序对象 | 依次执行[函数](functions/function.sql)、[过程](procedures/procedure.sql)、[触发器](triggers/trigger.sql)、[会员积分表及读写接口](migrations/application/04_member_points.sql) |
 | 5. 业务与查询 | 部署[订单事务](transactions/order_transaction.sql)、[入库事务](transactions/restock_transaction.sql)、[分类递归](queries/recursive_query.sql)和[应用包装过程](procedures/integration.sql) |
 | 6. 本机使用 | 写入演示账号和本机配置。再次启动时直接运行应用 |
 
 ## 已有应用库升级
 
-先备份并核实目标库。下面命令仅适用于已经部署第 7 周账号及订单归属结构的应用库副本，示例库名需换成实际目标。升级过程从第 8 周采购脚本开始重放增量，复用初始化工具的 `INCREMENT_SCRIPTS`。
+先备份并核实目标库。积分脚本在订单事务之前安装。重复升级保留积分，原已完成订单维持原状，原草稿在升级后完成结算时适用新规则。下面命令仅适用于已经部署第 7 周账号及订单归属结构的应用库副本，示例库名需换成实际目标。升级过程从第 8 周采购脚本开始重放增量，复用初始化工具的 `INCREMENT_SCRIPTS`。
 
 ```powershell
 .\.venv\Scripts\python.exe -m tools.migrate_database --server ".\SQLEXPRESS" --database CampusStoreDB_W7_Lab

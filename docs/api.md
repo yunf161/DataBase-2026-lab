@@ -17,6 +17,10 @@
 | PATCH /inventory/id | min_quantity | 管理员改预警，不改数量 |
 | PATCH /inventory/id/quantity | new_quantity、reason | 管理员盘点调整库存，返回product_id、quantity |
 | GET /inventory/id/logs | page、page_size | 管理员查看该商品库存流水，items/total/page/page_size，新记录在前 |
+| GET /points | limit、offset | 顾客本人余额和变动明细 |
+| GET /points/members | q、limit、offset | 管理员按账号或姓名搜索启用会员 |
+| GET /points/{user_id} | limit、offset | 管理员查看单个会员的余额和流水 |
+| POST /points/{user_id}/adjust | change、reason、request_id | 管理员调整，返回调账回执 |
 | GET /orders | q、status、pending、page、page_size | 员工全店/顾客本人订单；pending=1只返回待受理订单 |
 | POST /orders | 可选payment_method/remark/items | 原子创建草稿，返回订单及明细 |
 | GET /orders/id | 无 | 可见订单与items，不可见404 |
@@ -130,3 +134,17 @@ TRANSACTION_FAILED（409）对应死锁/锁超时/事务回滚(1205、1222、396
 SQLSTATE 28000、错误号18456和4060归入DATABASE_UNAVAILABLE（503）。
 权限错误229和230（对象或列没有权限）都归入FORBIDDEN（403）。
 配置项DB_QUERY_TIMEOUT是单条语句的执行超时秒数，默认15秒；DB_TIMEOUT是连接超时，默认5秒。
+
+## 会员积分
+
+订单的 `points_earned` 为结算时获得的积分数，可能为 0。尚未结算、非会员订单或没有积分记录的历史单据返回 `null`。结算和调账仍要求登录与 CSRF 令牌。
+
+查询按 `entry_id` 降序，`limit` 默认 20，范围 1–100，`offset` 默认 0，范围 0–1000000。会员检索返回 `items` 和 `total`。单个账户返回 `user_id`、`username`、`display_name`、`balance`、`total` 和 `entries`。一条变动包含 `entry_id`、`kind`、`change`、`balance_after`、`sale_no`、`reason` 和 `created_at`。
+
+管理员向 `POST /api/points/{user_id}/adjust` 提交的 JSON 示例
+
+```json
+{"change":-3,"reason":"课堂演示调账","request_id":"5dfaeff7-a738-4c0b-b567-1e1581311114"}
+```
+
+`change` 接受绝对值不超过 2147483647 的非零整数。原因去掉首尾空白后占 1–100 个 UTF-16 代码单元。每笔新操作分配一个 UUID，重试原操作时保留该编号。成功返回 `entry_id`、`user_id`、`balance_after` 和 `replayed`。重试回执中的余额对应原操作时点。越权返回 403，会员不可用返回 404，余额不足或同一编号被用于不同请求返回 409。

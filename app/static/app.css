@@ -6,3 +6,32 @@
 .toast{inset:auto;top:22px;left:50%;margin:0;border:0;width:max-content;overflow:visible}
 .log-table td:last-child{white-space:normal;min-width:140px}.log-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#8e9aa1}.log-pager button:disabled{cursor:not-allowed}
 #purchase-search{width:100%;max-width:350px}
+.sidebar{overflow-y:auto}
+.points-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.points-summary .summary-card:first-child{background:#eaf2ef;border-color:#dcebe5;color:var(--brand)}
+.points-summary .summary-card:first-child .summary-label,.points-summary .summary-card:first-child .summary-unit{color:#506e65}
+.points-summary .summary-card:first-child .summary-icon{background:#fff;color:var(--brand)}
+.points-summary .summary-card>div,.points-summary .summary-card{min-width:0;overflow-wrap:anywhere}
+.points-summary .summary-icon{flex-shrink:0}
+.points-table,#points-balance,#order-points{font-variant-numeric:tabular-nums}
+.points-table td{white-space:normal;overflow-wrap:anywhere;line-height:1.6}
+.points-table .link-button{white-space:nowrap;color:var(--blue);font-size:12px}
+.points-table td[data-label="原因"]{max-width:260px}
+.points-table td[data-label="时间"]{min-width:122px}
+.points-credit,#points-balance,#order-points strong{color:var(--brand)}
+.points-debit{color:var(--danger)}
+#points-form{display:grid;grid-template-columns:minmax(180px,1fr) 2fr auto;gap:14px;align-items:end}
+#points-form input{width:100%;font-size:13px}
+#points-submit{min-height:42px}
+#points-account .order-meta strong,#confirm-description{overflow-wrap:anywhere}
+@media(max-width:850px){
+  #points-form{grid-template-columns:1fr}
+  .points-table,.points-table tbody,.points-table tr{display:block}
+  .points-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .points-table tr{border-top:1px solid var(--line);padding:10px 15px}
+  .points-table td[data-label]{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;max-width:none;text-align:right;padding:5px 0;border:0}
+  .points-table td[data-label]::before{content:attr(data-label);flex:none;color:#73848e;font-size:11px}
+  .points-table .link-button{margin:0}
+  .points-table td.empty{display:block;padding:28px 8px}
+  .table-scroll:has(.points-table)+.table-footer{flex-wrap:wrap}
+}

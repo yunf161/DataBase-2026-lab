@@ -42,8 +42,7 @@ async function api(path, options = {}) {
   try { payload = await response.json(); } catch { throw new Error("服务暂时无法处理请求，请稍后重试。"); }
   if (!payload.ok) {
     if (response.status === 401 && requestUser && state.user === requestUser && payload.code === "AUTH_REQUIRED") {
-      listRequestId++;
-      state.user = null; $("workspace").hidden = true; $("login-screen").hidden = false; $("editor").close();
+      leaveWorkspace();
     }
     const error = new Error(payload.message || "操作未完成，请稍后重试。");
     error.requestId = payload.request_id;
@@ -73,12 +72,24 @@ function productCell(row) {
 function actionButton(action, id, label, danger = false) {
   return '<button class="link-button' + (danger ? " danger-text" : "") + '" data-action="' + action + '" data-id="' + id + '">' + label + "</button>";
 }
+function leaveWorkspace() {
+  listRequestId++;
+  state.user = null; state.rows = []; state.detail = null; state.catalog = [];
+  $("workspace").hidden = true; $("login-screen").hidden = false;
+  $("confirmation").close(); $("editor").close();
+  $("search").value = "";
+  for (const id of ["summary", "table-body", "editor-content", "confirm-description", "display-name"]) $(id).replaceChildren();
+}
 async function enterWorkspace() {
   $("login-screen").hidden = true; $("workspace").hidden = true;
   $("display-name").textContent = state.user.display_name;
   $("role-name").textContent = roleNames[state.user.role];
   $("avatar").textContent = state.user.display_name.slice(0, 1);
   $("inventory-nav").hidden = state.user.role === "CUSTOMER";
+  $("points-nav").hidden = !["CUSTOMER", "ADMIN"].includes(state.user.role);
+  $("points-nav-label").textContent = state.user.role === "CUSTOMER" ? "我的积分" : "会员积分";
+  $("points-nav").setAttribute("aria-label", $("points-nav-label").textContent);
+  $("points-nav").title = $("points-nav-label").textContent;
   $("purchases-nav").hidden = state.user.role !== "ADMIN";
   $("reports-nav").hidden = state.user.role === "CUSTOMER";
   $("products-nav-label").textContent = state.user.role === "ADMIN" ? "商品管理" : "商品货架";
@@ -109,13 +120,20 @@ async function activate(view) {
     products: [state.user.role === "ADMIN" ? "商品管理" : "商品货架", "PRODUCTS & SHELVES", customer ? "挑选校园里的日常好物，随时查看自己的订单。" : "每一件日常好物，都值得被好好打理。", "搜索商品名称或编号"],
     inventory: ["库存查询", "STOCK & SUPPLIES", "及时关注货架余量，让每一份需要都有着落。", "搜索商品名称或编号"],
     orders: [customer ? "我的订单" : "销售订单", "ORDERS & DAILY BUSINESS", customer ? "属于你的每一笔订单，都有清晰的来处。" : "查看订单与明细，受理顾客提交的订单并完成结算。", "搜索订单编号"],
+    points: [customer ? "我的积分" : "会员积分", "MEMBER POINTS", customer ? "店员结算后积分自动到账。每单折后实付满 1 元积 1 分，不足 1 元的部分舍去。" : "按账号或姓名查找会员，核对积分明细后可调整余额。", "搜索会员账号或姓名"],
     purchases: ["采购入库", "PURCHASES & SUPPLIES", "建立采购草稿，核对商品后确认入库。", "搜索采购编号或供应商"],
     reports: ["经营统计", "SALES & REPORTS", "汇总已完成的销售和已入库的采购，数据只读。", ""]
   }[view];
   $("page-title").textContent = config[0]; $("breadcrumb-title").textContent = config[0];
   $("page-eyebrow").textContent = config[1]; $("page-description").textContent = config[2];
   $("search").placeholder = config[3]; $("search").value = "";
-  $("search").closest(".search-wrap").hidden = view === "reports";
+  const myPoints = view === "points" && customer;
+  $("search").closest(".search-wrap").hidden = view === "reports" || myPoints;
+  $("filter-form").querySelector('[type="submit"]').hidden = myPoints;
+  $("points-ledger-heading").hidden = !myPoints;
+  $("status-filter").hidden = view === "points";
+  $("summary").classList.toggle("points-summary", view === "points");
+  $("table-body").closest("table").classList.toggle("points-table", view === "points");
   $("heading-action").hidden = view === "orders" ? customer : view !== "purchases" && !(view === "products" && state.user.role === "ADMIN");
   $("heading-action").textContent = view === "orders" ? "＋ 新建草稿" : view === "purchases" ? "＋ 新建采购" : "＋ 新增商品";
   const filters = view === "products" ? (customer ? [["1", "在售商品"]] : [["all", "全部状态"], ["1", "在售"], ["0", "已停用"]]) :
@@ -134,6 +152,7 @@ async function activate(view) {
     $("report-start").value = day(start); $("report-end").value = day(end);
   }
   $("page-tip").textContent = view === "orders" ? "库存在店员确认收款并结算时才扣减；已完成订单保持历史记录。" : view === "purchases" ? "采购草稿不增加库存；确认入库后同步生成库存流水。" : view === "reports" ? "只统计已完成的销售和已入库的采购；开始、结束日期都包含当天。" : view === "inventory" ? "库存数量随采购和销售变化，预警下限可由管理员维护。" : "及时维护商品信息，让每一次选购都更安心。";
+  if (view === "points") $("page-tip").textContent = customer ? "积分单独累计，不用于抵扣。取消的订单不计分。" : "调整原因将展示给会员，请勿填写私人信息。";
   await loadList();
 }
 async function listData(path, requestId) {
@@ -147,6 +166,7 @@ async function listData(path, requestId) {
 }
 async function loadList() {
   const requestId = ++listRequestId;
+  if (state.view === "points") return loadPoints(requestId);
   if (state.view === "purchases") return loadPurchases(requestId);
   if (state.view === "reports") return loadReports(requestId);
   const params = new URLSearchParams({q: $("search").value, page: state.page, page_size: state.pageSize});
@@ -210,6 +230,130 @@ async function loadReports(requestId) {
   $("previous-page").disabled = true; $("next-page").disabled = true;
 }
 const shortTime = (value) => String(value).replace("T", " ").slice(0, 16);
+const ledgerColumns = ["时间", "来源", "积分变动", "变动后余额", "关联订单", "原因"];
+function pointsTable(table, columns, rows, empty) {
+  table.tHead.innerHTML = "<tr>" + columns.map((name) => "<th>" + name + "</th>").join("") + "</tr>";
+  table.tBodies[0].innerHTML = rows.length ? rows.map((cells) =>
+    "<tr>" + cells.map((cell, i) => '<td data-label="' + columns[i] + '">' + cell + "</td>").join("") + "</tr>"
+  ).join("") : '<tr><td colspan="' + columns.length + '" class="empty">' + empty + "</td></tr>";
+}
+function renderLedger(table, entries) {
+  const rows = entries.map((entry) => [
+    escapeHTML(String(entry.created_at).replace("T", " ").slice(0, 19)),
+    entry.kind === "EARN" ? "消费积分" : "管理员调整",
+    '<strong class="' + (entry.change > 0 ? "points-credit" : "points-debit") + '">' + escapeHTML(signed(entry.change)) + "</strong>",
+    escapeHTML(entry.balance_after), escapeHTML(entry.sale_no || "—"), escapeHTML(entry.reason || "—")
+  ]);
+  pointsTable(table, ledgerColumns, rows, "暂无积分变动记录。");
+}
+async function loadPoints(requestId) {
+  const customer = state.user.role === "CUSTOMER";
+  const params = new URLSearchParams({limit: state.pageSize, offset: (state.page - 1) * state.pageSize});
+  if (!customer) params.set("q", $("search").value.trim());
+  const data = await listData((customer ? "/points?" : "/points/members?") + params, requestId);
+  if (data === null) return;
+  state.rows = customer ? data.entries : data.items;
+  state.total = data.total;
+  const table = $("table-body").closest("table");
+  if (customer) {
+    summary([["当前积分", data.balance, "分"], ["积分变动", data.total, "笔"]]);
+    $("summary").querySelector(".summary-number").id = "points-balance";
+    renderLedger(table, data.entries);
+  } else {
+    summary([["匹配会员", data.total, "人"]]);
+    const rows = data.items.map((member) => [
+      '<strong>' + escapeHTML(member.display_name) + "</strong>", escapeHTML(member.username),
+      '<strong class="points-credit">' + escapeHTML(member.balance) + " 分</strong>",
+      actionButton("member-points", member.user_id, "查看与调整")
+    ]);
+    pointsTable(table, ["会员", "账号", "当前积分", "操作"], rows, "没有匹配的会员，请检查账号或姓名。");
+  }
+  $("summary").querySelector(".summary-icon").textContent = "☆";
+  $("table-count").textContent = "共 " + data.total + (customer ? " 条记录" : " 位会员");
+  $("page-number").textContent = state.page;
+  $("previous-page").disabled = state.page <= 1;
+  $("next-page").disabled = state.page * state.pageSize >= data.total;
+}
+async function memberPoints(id) {
+  if (state.user.role !== "ADMIN") return;
+  openEditor("会员积分", `<div id="points-account" aria-busy="true">
+    <div class="order-meta"><span id="member-name">正在读取会员信息…</span><strong id="points-balance"></strong></div>
+    <form id="points-form" hidden>
+      <div><label for="points-change">调整分值</label>
+        <input id="points-change" type="number" min="-2147483647" max="2147483647" step="1" placeholder="正数增加，负数扣减" required></div>
+      <div><label for="points-reason">调整原因（会员可见）</label>
+        <input id="points-reason" maxlength="100" placeholder="请填写调整依据" required></div>
+      <button type="submit" class="primary" id="points-submit">调整积分</button>
+    </form>
+    <div class="order-items"><table class="points-table" aria-label="该会员的积分明细"><thead></thead><tbody></tbody></table></div>
+    <div class="log-pager"><button id="points-previous" type="button" class="secondary small" disabled>上一页</button>
+      <span id="points-page" aria-live="polite"></span><button id="points-next" type="button" class="secondary small" disabled>下一页</button></div>
+  </div>`, true);
+  const viewer = state.user, panel = $("points-account"), form = $("points-form");
+  const active = () => viewer === state.user && panel.isConnected && $("editor").open;
+  const previous = $("points-previous"), next = $("points-next");
+  const size = state.pageSize;
+  let page = 1, latest = 0, memberName, lastRequest;
+  function showPage(number, data) {
+    page = number;
+    memberName = data.display_name + "（" + data.username + "）";
+    $("member-name").textContent = memberName;
+    $("points-balance").textContent = data.balance + " 分";
+    renderLedger(panel.querySelector("table"), data.entries);
+    $("points-page").textContent = "第 " + page + " 页 · 共 " + data.total + " 条";
+    previous.disabled = page <= 1; next.disabled = page * size >= data.total;
+    form.hidden = false;
+    panel.setAttribute("aria-busy", "false");
+  }
+  async function turnPage(number) {
+    const canGoBack = !previous.disabled, canGoForward = !next.disabled;
+    previous.disabled = next.disabled = true;
+    $("editor-error").hidden = true;
+    const request = ++latest;
+    try {
+      const data = await api("/points/" + id + "?limit=" + size + "&offset=" + ((number - 1) * size));
+      if (active() && request === latest) showPage(number, data);
+    } catch (error) {
+      if (!active() || request !== latest) return;
+      previous.disabled = !canGoBack; next.disabled = !canGoForward;
+      if (form.hidden) {
+        $("member-name").textContent = "会员信息读取失败，请关闭后重试。";
+        panel.setAttribute("aria-busy", "false");
+      }
+      showError("editor-error", error);
+    }
+  }
+  previous.onclick = () => turnPage(page - 1);
+  next.onclick = () => turnPage(page + 1);
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    busy($("points-submit"), async () => {
+      const change = Number($("points-change").value), reason = $("points-reason").value.trim();
+      if (!Number.isInteger(change) || !change) throw new Error("请填写非零整数，正数增加积分，负数扣减积分。");
+      if (!reason) throw new Error("请填写调整原因。");
+      if (!await confirmation("确认调整积分？", memberName + " 将" + (change > 0 ? "增加 " : "扣减 ") + Math.abs(change) + " 分。调整原因为“" + reason + "”。")) return;
+      if (!active()) return;
+      // 网络中断后，原表单以相同内容重试时沿用原请求编号。
+      if (lastRequest?.change !== change || lastRequest.reason !== reason) {
+        lastRequest = {change, reason, request_id: crypto.randomUUID()};
+      }
+      form.inert = true;
+      try {
+        const result = await api("/points/" + id + "/adjust", {method: "POST", body: lastRequest});
+        if (viewer !== state.user || state.view !== "points") return;
+        lastRequest = null;
+        form.reset();
+        toast(result.replayed ? "已核对原请求，未重复调整。" : "积分调整已记录。");
+        await Promise.all([active() && turnPage(1), loadList().catch((error) => showError("page-error", error))]);
+      } catch (error) {
+        if (active()) throw error;
+      } finally {
+        form.inert = false;
+      }
+    }, "editor-error");
+  };
+  await turnPage(1);
+}
 function handledLine(employeeNo, employeeName, timeLabel, time) {
   const parts = [employeeName ? "经办员工：" + employeeNo + " " + employeeName : "", time ? timeLabel + "：" + shortTime(time) : ""].filter(Boolean);
   return parts.length ? '<p class="helper order-handled">' + escapeHTML(parts.join(" · ")) + "</p>" : "";
@@ -305,7 +449,9 @@ function discountRule(order) {
   return r === null ? "此订单为第十周之前的历史订单，优惠为人工填写。" : "结算时实际折扣率 " + Math.round(r * 100) + "%。" + rule;
 }
 async function orderDetail(saleId, latest = null, notice = "") {
+  const viewer = state.user;
   const [order, catalog] = await Promise.all([latest || api("/orders/" + saleId), activeProducts()]);
+  if (!viewer || viewer !== state.user) return;
   state.detail = order; state.catalog = catalog;
   const customer = state.user.role === "CUSTOMER";
   const draft = order.status === "DRAFT";
@@ -318,7 +464,9 @@ async function orderDetail(saleId, latest = null, notice = "") {
     '<tr><td colspan="5" class="empty">' + (customer ? "购物车" : "草稿") + "暂时没有明细，请添加商品。</td></tr>";
   const selectedProducts = new Set(order.items.map((item) => item.product_id));
   const available = catalog.filter((product) => !selectedProducts.has(product.product_id));
-  openEditor("订单明细", '<div class="order-meta"><span>' + escapeHTML(order.sale_no) + "</span>" + badge(orderStatus(order), draft ? "amber" : order.status === "COMPLETED" ? "green" : "gray") + '</div>' + handledLine(order.employee_no, order.employee_name, "结算时间", order.settled_at) + '<div class="order-message">' + message + '</div>' + (notice ? '<div class="order-message order-notice" role="status">' + escapeHTML(notice) + "</div>" : "") + '<div class="order-items"><table><thead><tr><th>商品</th><th>成交单价</th><th>数量</th><th>小计</th><th>操作</th></tr></thead><tbody>' + lines + '</tbody></table></div><div class="order-sums"><p class="order-total">明细合计<strong>¥ ' + price(order.draft_amount) + '</strong></p><p class="order-discount">' + discountLabel(order) + '<strong>- ¥ ' + price(order.discount_amount) + '</strong></p><p class="order-payable">应付<strong>' + (payable(order) === null ? "—" : "¥ " + price(payable(order))) + "</strong></p></div>" + (order.status === "CANCELLED" ? "" : '<p class="helper discount-rule">' + discountRule(order) + "</p>") +
+  const points = order.status === "COMPLETED" && order.points_earned != null
+    ? '<p id="order-points">本单获得积分<strong>' + escapeHTML(order.points_earned) + ' 分</strong></p>' : "";
+  openEditor("订单明细", '<div class="order-meta"><span>' + escapeHTML(order.sale_no) + "</span>" + badge(orderStatus(order), draft ? "amber" : order.status === "COMPLETED" ? "green" : "gray") + '</div>' + handledLine(order.employee_no, order.employee_name, "结算时间", order.settled_at) + '<div class="order-message">' + message + '</div>' + (notice ? '<div class="order-message order-notice" role="status">' + escapeHTML(notice) + "</div>" : "") + '<div class="order-items"><table><thead><tr><th>商品</th><th>成交单价</th><th>数量</th><th>小计</th><th>操作</th></tr></thead><tbody>' + lines + '</tbody></table></div><div class="order-sums"><p class="order-total">明细合计<strong>¥ ' + price(order.draft_amount) + '</strong></p><p class="order-discount">' + discountLabel(order) + '<strong>- ¥ ' + price(order.discount_amount) + '</strong></p><p class="order-payable">应付<strong>' + (payable(order) === null ? "—" : "¥ " + price(payable(order))) + "</strong></p>" + points + "</div>" + (order.status === "CANCELLED" ? "" : '<p class="helper discount-rule">' + discountRule(order) + "</p>") +
     (editable ? '<form id="add-line-form" class="add-item-form"><div><label for="line-product">添加商品</label><select id="line-product" required><option value="">请选择商品</option>' + available.map((product) => '<option value="' + product.product_id + '">' + escapeHTML(product.product_name) + " · ¥" + price(product.sale_price) + "</option>").join("") + '</select></div><div><label for="line-quantity">数量</label><input id="line-quantity" type="number" min="1" max="1000000" value="1" required></div><button type="submit" class="secondary">' + (customer ? "加入购物车" : "加入草稿") + '</button></form><form id="order-info-form"><div class="form-grid"><div><label for="order-payment">支付方式</label><select id="order-payment">' + paymentOptions(order.payment_method) + '</select></div><div class="span-two"><label for="order-remark">备注</label><textarea id="order-remark" maxlength="255" rows="2">' + escapeHTML(order.remark || "") + '</textarea>    </div></div><div class="dialog-actions"><button id="cancel-draft" type="button" class="secondary">' + (customer ? "取消订单" : "取消这份草稿") + '</button><button type="submit" class="primary">' + (customer ? "保存信息" : "保存草稿信息") + "</button>" + (customer ? '<button id="submit-order" type="button" class="primary">提交订单</button>' : waiting ? "" : '<button id="settle-order" type="button" class="primary">确认收款并结算</button>') + '</div></form>' :
         '<p class="helper">备注：' + escapeHTML(order.remark || "暂无") + "</p>" + (submitted ? '<div class="dialog-actions"><button id="cancel-draft" type="button" class="secondary">取消订单</button></div>' : "")), true);
       if (submitted) $("cancel-draft").onclick = (event) => cancelDraft(event.currentTarget, saleId);
@@ -418,8 +566,7 @@ $("toggle-password").onclick = () => {
 };
 $("logout").onclick = (event) => busy(event.currentTarget, async () => {
   await api("/auth/logout", {method: "POST", body: {}});
-  listRequestId++;
-  state.user = null; $("workspace").hidden = true; $("login-screen").hidden = false; $("password").value = ""; $("login-error").hidden = true; toast("已安全退出。");
+  leaveWorkspace(); $("password").value = ""; $("login-error").hidden = true; toast("已安全退出。");
 });
 document.querySelectorAll("[data-view]").forEach((button) => button.onclick = () => busy(button, () => activate(button.dataset.view)));
 $("filter-form").onsubmit = (event) => {event.preventDefault(); state.page = 1; busy(event.submitter, loadList);};
@@ -439,6 +586,7 @@ $("table-body").onclick = (event) => {
     if (button.dataset.action === "edit-product") productEditor(row);
     if (button.dataset.action === "minimum") minimumEditor(row);
     if (button.dataset.action === "adjust") adjustEditor(row);
+    if (button.dataset.action === "member-points") await memberPoints(id);
     if (button.dataset.action === "logs") await inventoryLogs(row);
     if (button.dataset.action === "detail") await orderDetail(id);
     if (button.dataset.action === "purchase-detail") await purchaseDetail(id);

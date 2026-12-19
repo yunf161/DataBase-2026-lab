@@ -64,13 +64,14 @@ def run_script(connection, source, replace_database=None):
         cursor.close()
 
 
-# 第八至十二周的增量脚本，按依赖顺序执行；都可重复执行，tools/migrate_database.py 也用这份清单升级已有开发库。
+# 应用增量和会员积分脚本，按依赖顺序执行；都可重复执行，tools/migrate_database.py 也用这份清单升级已有开发库。
 INCREMENT_SCRIPTS = [
     "database/migrations/application/02_purchases.sql",
     "database/migrations/application/03_order_workflow.sql",
     "database/functions/function.sql",
     "database/procedures/procedure.sql",
     "database/triggers/trigger.sql",
+    "database/migrations/application/04_member_points.sql",
     "database/transactions/order_transaction.sql",
     "database/transactions/restock_transaction.sql",
     "database/queries/recursive_query.sql",

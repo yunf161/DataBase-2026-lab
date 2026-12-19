@@ -44,6 +44,7 @@
         <button data-view="products" class="nav-item active"><span class="nav-icon">▦</span><span id="products-nav-label">商品管理</span><span class="nav-arrow">›</span></button>
         <button data-view="inventory" class="nav-item" id="inventory-nav"><span class="nav-icon">▤</span>库存查询<span class="nav-arrow">›</span></button>
         <button data-view="orders" class="nav-item"><span class="nav-icon">▣</span><span id="orders-nav-label">销售订单</span><span class="nav-arrow">›</span></button>
+        <button data-view="points" id="points-nav" class="nav-item" hidden><span class="nav-icon" aria-hidden="true">☆</span><span id="points-nav-label">会员积分</span><span class="nav-arrow" aria-hidden="true">›</span></button>
         <button data-view="purchases" class="nav-item" id="purchases-nav"><span class="nav-icon">▥</span>采购入库<span class="nav-arrow">›</span></button>
         <button data-view="reports" class="nav-item" id="reports-nav"><span class="nav-icon">▨</span>经营统计<span class="nav-arrow">›</span></button>
       </nav>
@@ -58,6 +59,7 @@
         <section id="summary" class="summary" aria-label="当前列表概览"></section>
         <section class="content-card">
           <form id="filter-form" class="toolbar">
+            <strong id="points-ledger-heading" hidden>积分明细</strong>
             <div class="search-wrap"><span>⌕</span><input id="search" aria-label="搜索" placeholder="搜索商品名称或编号"></div>
             <select id="category-filter" aria-label="分类筛选" hidden></select>
             <select id="status-filter" aria-label="状态筛选"></select>

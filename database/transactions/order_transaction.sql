@@ -1,7 +1,7 @@
 /* 第十二周：订单完成事务。可重复执行。
    涉及的表：SaleOrder（订单头）、SaleItem（明细）、Inventory（库存）、InventoryLog（库存流水）、
             InventoryAudit（库存审计，由触发器写）、app.SaleOwner（判断是否会员订单）。
-   事务边界：由 dbo.usp_CompleteOrder 负责整个“完成订单”业务——检查、扣库存、写流水、算金额折扣、改状态，
+   事务边界：由 dbo.usp_CompleteOrder 负责整个“完成订单”业务——检查、扣库存、写流水、算金额折扣、改状态、为会员记积分，
             全部成功才提交，任何一步失败全部回滚。网页的 app.SettleSale 只做身份检查后调用它；
             触发器 tr_SaleOrder_CompleteRule 只检查、不扣库存，tr_Inventory_Audit 只记录。
             一次业务只有这一处扣减库存；已完成的订单再次调用会被拒绝（51731），不会重复扣减。
@@ -15,6 +15,8 @@ IF DB_NAME() NOT LIKE N'CampusStoreDB[_]W7[_]%'
     THROW 51700,N'第十至十二周对象只部署到独立 W7 应用数据库',1;
 IF OBJECT_ID(N'dbo.fn_DiscountAmount',N'FN') IS NULL OR OBJECT_ID(N'dbo.tr_SaleOrder_CompleteRule',N'TR') IS NULL
     THROW 51700,N'请先部署 sql/week10 和 sql/week11',1;
+IF OBJECT_ID(N'app.PostMemberPoints',N'P') IS NULL
+    THROW 52100,N'请先部署 04_member_points.sql',1;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_CompleteOrder
     @SaleID bigint, @EmployeeID bigint=NULL, @FailAfterStock bit=0, @Quiet bit=0
@@ -102,6 +104,9 @@ BEGIN
         WHERE SaleID=@SaleID;
         EXEC sys.sp_set_session_context @key=N'CampusStoreSaleComplete', @value=NULL;
         EXEC sys.sp_set_session_context @key=N'CampusStoreOperator', @value=NULL;
+
+        -- 7. 仅已完成的顾客订单按实付整数元记分。失败时订单、扣库、流水与积分整体回滚。
+        IF @isMember=1 EXEC app.PostMemberPoints @SaleID=@SaleID;
         IF @entryTranCount=0 COMMIT;
     END TRY
     BEGIN CATCH

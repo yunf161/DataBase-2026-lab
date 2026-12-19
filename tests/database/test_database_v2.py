@@ -680,6 +680,7 @@ def upgrade_state(connection):
         "SELECT SaleItemID,SaleID,ProductID,Quantity,UnitPrice FROM dbo.SaleItem ORDER BY SaleItemID;",
         "SELECT SaleID,UserID,SubmittedAt FROM app.SaleOwner ORDER BY SaleID;",
         "SELECT ProductID,Quantity FROM dbo.Inventory ORDER BY ProductID;",
+        "SELECT EntryID,UserID,Delta,BalanceAfter,SaleID FROM app.MemberPointEntry ORDER BY EntryID;",
         "SELECT LogID FROM dbo.InventoryLog ORDER BY LogID;")]
 
 
@@ -716,6 +717,7 @@ def test_upgrade_tool_upgrades_an_old_week7_database_in_place(app, settings):
         assert call("customer", "SELECT COUNT(*) AS total FROM app.v_CategoryScope;")[0]["total"] > 0
         assert call("admin", "SELECT COUNT(*) AS total FROM app.v_Suppliers;")[0]["total"] > 0
 
+        assert connection.execute("SELECT COUNT(*) FROM app.MemberPointEntry WHERE SaleID=?;", sale).fetchval() == 1
         before = upgrade_state(connection)
         second = run_upgrade(server, name)
         assert second.returncode == 0, second.stdout + second.stderr

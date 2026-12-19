@@ -1,6 +1,6 @@
 # 数据字典：应用架构与第三阶段增量
 
-当前实体及关系见[第三阶段 ER 图](er/final-er.svg)。第 7–9 周的关系演进见[应用层 ER 补充图](../coursework/phase2/design/application/app-er.md)。
+第三阶段实体见[原 ER 图](er/final-er.svg)，含积分的关系见[扩展关系图](architecture.md#新增关系)。第 7–9 周的关系演进见[应用层 ER 补充图](../coursework/phase2/design/application/app-er.md)。
 
 十张核心业务表的字段见[第二周关系模式](../coursework/phase1/design/week2-schema.md)和[v1.0 数据字典](../coursework/phase2/design/normalization/data-dictionary.md)，
 第三阶段新增的业务字段和审计表见下文。`app` 架构由 [database/migrations/application/01_accounts_orders.sql](../database/migrations/application/01_accounts_orders.sql) 创建，
@@ -99,3 +99,19 @@
 
 `WebAuthRole`、`WebAdminRole`、`WebStaffRole`、`WebCustomerRole` 分别包含同名去掉 `Role` 的无登录用户（`CREATE USER ... WITHOUT LOGIN`）。
 四个角色都不是 `db_owner`，也没有 `dbo.Inventory.Quantity` 的 `UPDATE` 权限。
+
+## 会员积分扩展
+
+[增量脚本](../database/migrations/application/04_member_points.sql)新增 `app.MemberPointEntry`。
+
+| 字段 | SQL Server 类型 | 含义 |
+| --- | --- | --- |
+| EntryID | bigint identity | 记账主键，同会员按此排序 |
+| UserID | bigint | 所属顾客，外键指向 AppUser |
+| Kind、Delta | varchar(8)、bigint | EARN 表示按实付取整，ADJUST 表示管理员非零调整 |
+| BalanceAfter | bigint | 变动后的余额，变动前后均限制在 0 到 9007199254740991，保证浏览器整数精度 |
+| SaleID | bigint，可空 | EARN 必填，外键指向 SaleOrder，非空值唯一 |
+| AdminID、RequestID | bigint、uniqueidentifier，可空 | ADJUST 必填，管理员外键指向 AppUser，非空请求号唯一 |
+| Reason、CreatedAt | nvarchar(100)、datetime2(3) | 会员可见的原因和数据库记账时间 |
+
+`app.v_PointMembers` 返回启用顾客及余额。`app.v_PointEntries` 仅显示积分有变动的记录。`app.v_OrderAccess.points_earned` 关联结算所得积分，空值表示没有结算奖励记录。

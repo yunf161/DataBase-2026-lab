@@ -34,9 +34,11 @@ SELECT so.SaleID AS sale_id,so.SaleNo AS sale_no,so.Status AS status,
  CASE WHEN USER_NAME() IN (N'WebAdmin',N'WebStaff') THEN e.EmployeeName END AS employee_name,
  CASE WHEN so.Status='DRAFT'
       THEN dbo.fn_DiscountRate(CASE WHEN ou.RoleName='CUSTOMER' THEN 1 ELSE 0 END,amt.Amount)
-      ELSE so.DiscountRate END AS discount_rate
+      ELSE so.DiscountRate END AS discount_rate,
+ points.Delta AS points_earned
 FROM dbo.SaleOrder so LEFT JOIN app.SaleOwner own ON own.SaleID=so.SaleID
 LEFT JOIN app.AppUser ou ON ou.UserID=own.UserID
+LEFT JOIN app.MemberPointEntry points ON points.SaleID=so.SaleID
 LEFT JOIN dbo.Employee e ON e.EmployeeID=so.EmployeeID
 CROSS APPLY (SELECT CONVERT(decimal(12,2),COALESCE(SUM(si.LineAmount),0)) AS Amount
              FROM dbo.SaleItem si WHERE si.SaleID=so.SaleID) amt

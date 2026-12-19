@@ -53,10 +53,16 @@ def integer(value, name, minimum=1, maximum=9223372036854775807):
     return value
 
 
-def query_integer(value, name, maximum=1000000):
+def query_integer(value, name, maximum=1000000, *, minimum=1):
     if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,18}", value):
         raise AppError("INVALID_INPUT", name + "格式不正确。")
-    return integer(int(value), name, maximum=maximum)
+    return integer(int(value), name, minimum, maximum)
+
+
+def point_page(query):
+    limit = query_integer(query.get("limit", "20"), "每页数量", 100)
+    offset = query_integer(query.get("offset", "0"), "起始位置", minimum=0)
+    return limit, offset
 
 
 def money(value, name, maximum="99999999.99"):
@@ -219,6 +225,42 @@ class StoreService:
             result = self.repository.inventory_logs(connection, product_id, limit, (page - 1) * limit)
         return {**result, "page": page, "page_size": limit}
 
+    def point_members(self, user, query):
+        require_role(user, "ADMIN")
+        limit, offset = point_page(query)
+        pattern = search_pattern(query.get("q", ""))
+        with self.repository.transaction(user) as connection:
+            return self.repository.point_members(connection, pattern, limit, offset)
+
+    def points(self, user, query, user_id=None):
+        if user_id is None:
+            require_role(user, "CUSTOMER")
+            user_id = user["user_id"]
+        else:
+            require_role(user, "ADMIN")
+        limit, offset = point_page(query)
+        with self.repository.transaction(user) as connection:
+            account = self.repository.points(connection, user_id, limit, offset)
+            if not account:
+                raise AppError("NOT_FOUND", "会员不存在或已停用。", 404)
+            return account
+
+    def adjust_points(self, user, user_id, data):
+        require_role(user, "ADMIN")
+        required = {"change", "reason", "request_id"}
+        fields(data, required, required)
+        change = integer(data["change"], "积分变动", -2147483647, 2147483647)
+        if not change:
+            raise AppError("INVALID_INPUT", "积分变动不能为零。")
+        reason = text(data["reason"], "调整原因", 100, True)
+        request_id = data["request_id"]
+        if not isinstance(request_id, str) or not re.fullmatch(
+            r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", request_id
+        ):
+            raise AppError("INVALID_INPUT", "请提供有效的积分调整请求编号。")
+        with self.repository.transaction(user) as connection:
+            return self.repository.adjust_points(connection, user_id, change, reason, request_id)
+
     def orders(self, user, query):
         require_role(user, "ADMIN", "STAFF", "CUSTOMER")
         status = query.get("status", "")
@@ -318,7 +360,7 @@ class StoreService:
             if data:
                 self.repository.update_order(connection, sale_id, self.payment_value(data["payment_method"]),
                                              None, keep_remark=True)
-            # 扣库存、写流水、计算折扣、完成订单都在 dbo.usp_CompleteOrder 一个事务里完成。
+            # dbo.usp_CompleteOrder 在同一事务内完成扣库存、写流水、计算折扣、结算与会员积分入账。
             self.repository.settle_sale(connection, sale_id)
             return self.repository.order(connection, sale_id)
 

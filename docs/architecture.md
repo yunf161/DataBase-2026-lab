@@ -25,11 +25,10 @@ repositories集中SQL，database管理连接及事务。SQL Server执行FK、CHE
 | CreatedAt | 默认时间 | 创建时间 |
 | SubmittedAt | datetime2(0)，可空（第九周新增） | 顾客提交订单的时间；空表示仍在购物车，非空表示待店员受理。由SubmitSale写入，顾客不能直接设置 |
 
-旧订单不猜测归属。新顾客草稿默认由配置E003受理，写入前检查员工启用及CASHIER/ADMIN职责；
-不新增会员积分、等级或真实支付功能。
+旧订单不猜测归属。新顾客草稿默认由配置 E003 受理，写入前检查员工启用及 CASHIER/ADMIN 职责。积分扩展直接沿用顾客账号和订单归属，未接入会员等级或真实支付。
 
 新增关系与原有员工、销售单的映射如下。原第六周ER图仍保存数据库重构时的十张核心表，
-本图补充第七周应用身份和归属，不覆盖旧图。
+下图补充应用身份、归属和会员积分。
 
 ```mermaid
 erDiagram
@@ -37,6 +36,18 @@ erDiagram
     EMPLOYEE ||--o{ SALE_ORDER : "经办"
     APP_USER ||--o{ SALE_OWNER : "创建归属"
     SALE_ORDER ||--o| SALE_OWNER : "新订单映射，旧单可无"
+    APP_USER ||--o{ MEMBER_POINT_ENTRY : "积分归属"
+    APP_USER o|--o{ MEMBER_POINT_ENTRY : "管理员调账"
+    SALE_ORDER o|--o| MEMBER_POINT_ENTRY : "消费积分"
+    MEMBER_POINT_ENTRY {
+        bigint EntryID PK
+        bigint UserID FK
+        bigint SaleID FK
+        bigint AdminID FK
+        bigint Delta
+        bigint BalanceAfter
+        uniqueidentifier RequestID
+    }
     APP_USER {
         bigint UserID PK
         varchar Username UK
@@ -90,6 +101,8 @@ stateDiagram-v2
 | 查看库存流水（app.v_InventoryLog） | 允许 | 拒绝 | 拒绝 |
 | 采购入库（供应商查询、采购单、确认入库、取消，见[采购脚本](../database/migrations/application/02_purchases.sql)） | 允许 | 拒绝 | 拒绝 |
 | 直接改实际库存Quantity | 拒绝 | 拒绝 | 拒绝 |
+| 积分余额与变动明细 | 全部启用会员 | 拒绝 | 仅本人 |
+| 积分调整 | 经受控过程 | 拒绝 | 拒绝 |
 | 销售订单查询 | 全店 | 全店 | 仅本人 |
 | 加入购物车 / 草稿与明细操作 / 取消 | 允许 | 允许 | 仅本人订单 |
 | 提交订单（SubmitSale） | 拒绝 | 拒绝 | 仅本人未提交的订单 |
@@ -104,7 +117,7 @@ stateDiagram-v2
 
 WebAuth仅供后端认证读取，没有业务写权限。原Campus*角色不变，新建四个独立受限应用角色。
 不把原Viewer可读全店销售统计的权限授给顾客。
-WebAdmin只获得商品INSERT/UPDATE、更新条件所需ProductID读取、库存MinQuantity更新、app.v_InventoryLog查询和受控过程执行
+WebAdmin获得积分视图查询和调账过程执行权，也有商品INSERT/UPDATE、更新条件所需ProductID读取、库存MinQuantity更新、app.v_InventoryLog查询和受控过程执行
 （含AdjustInventory、SettleSale）；WebStaff可执行SettleSale；WebCustomer可执行SubmitSale；
 三个业务身份对dbo.Inventory.Quantity都有DENY UPDATE，对app.AppUser都有DENY SELECT。
 店员/顾客无业务表直接DML权限。视图/过程通过同一dbo所有者的所有权链访问底层对象。
@@ -149,8 +162,16 @@ DAO只持有连接，过程不提前提交。
 | 创建订单 | SaleOrder、SaleOwner、全部SaleItem | 锁定收银员工行 | 整单回滚，不留订单头 |
 | 加入购物车 | 查找或新建当前草稿，新增或累加明细 | `sp_getapplock`（按 `cart:用户ID`，事务级排他，等待10秒）串行同一用户的并发加购 | 超时返回TRANSACTION_FAILED；商品无效时不留空草稿 |
 | 提交订单 | 校验归属和未提交、空单、停用商品/分类、库存提示；价格变化时刷新单价；写SubmittedAt | 订单头 `UPDLOCK,HOLDLOCK` | 校验失败回滚，SubmittedAt不变 |
-| 结算订单 | 可选地更新支付方式，由 app.SettleSale 调用 dbo.usp_CompleteOrder 核对商品、计算折扣、扣库存、写流水及完成单据 | 锁订单头、明细，按商品编号升序更新库存。同一订单重复结算只扣一次 | 库存不足时撤销整单操作，包括刚修改的支付方式 |
+| 结算订单 | 可选地更新支付方式，由 app.SettleSale 调用 dbo.usp_CompleteOrder 核对商品、计算折扣、扣库存、写流水、完成单据及记录会员所得积分 | 锁订单头、明细，按商品编号升序更新库存。同一订单重复结算只扣一次 | 库存不足时撤销整单操作，包括刚修改的支付方式 |
 | 调整库存 | 修改库存、写STOCKTAKE流水 | 库存行 `UPDLOCK,HOLDLOCK`；仅在过程内临时设置库存写入标记 | 失败回滚，标记在CATCH中清除 |
 | 取消订单 | 订单状态改为CANCELLED | 订单头锁定 | 非草稿拒绝 |
 
 结算与盘点并发时，两者都先锁库存行，因此流水的前后数量保持连续（`test_adjust_and_settle_race_keeps_log_chain`）。
+
+## 会员积分事务
+
+[积分扩展](../database/migrations/application/04_member_points.sql)使用追加式明细。每位会员的最新一条 `BalanceAfter` 是当前余额，无记录时为 0。通过 `(UserID, EntryID DESC)` 索引取最新记录。顾客视图再按连接的只读 `WebUserID` 过滤。店员只看经手业务所需的订单详情和本单积分，没有账户查询和管理入口。业务身份不能直接写表或执行内部记账过程。
+
+- 结算时，`dbo.usp_CompleteOrder` 完成金额及库存检查，更新订单后在同一事务内调用 `app.PostMemberPoints`。过程从完成订单读取折后实付和归属用户。订单唯一索引防止重复发分。
+- 调账时，`app.AdjustMemberPoints` 从会话核实在职管理员，验证目标会员、原因和调整量。相同请求编号和参数返回原始回执，换人或换参会被拒绝。只允许通过新流水冲正。
+- 两条入口都按会员编号取得事务级排他锁，再读当前余额并追加。因此同一顾客的两笔业务即使同时到达也按顺序入账。出现错误时回滚，余额不会小于零。验证见[业务测试](../tests/application/test_api_v2.py)和[数据库并发与权限测试](../tests/database/test_member_points.py)。

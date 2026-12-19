@@ -1,19 +1,22 @@
-"""提交、结算、购物车和库存调整接口：全部走真实 HTTP 响应，并核对数据库最终状态。"""
+"""提交、结算、购物车、积分和库存调整接口：通过 HTTP 响应核对数据库最终状态。"""
 import json
 import secrets
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
 
 import pytest
 from werkzeug.security import generate_password_hash
 
+from app.errors import AppError
 from test_application import result, scalar
 from tools.setup_database import DEMO_PASSWORD, administrative_connection
 
 LEAKS = ("SQL", "ODBC", "dbo.", "Traceback")
 ORDER_KEYS = {"sale_id", "sale_no", "status", "employee_id", "payment_method", "discount_amount",
               "total_amount", "payable_amount", "draft_amount", "remark", "created_at", "owner_user_id",
-              "submitted_at", "is_customer_order", "settled_at", "employee_no", "employee_name", "discount_rate", "items"}
+              "submitted_at", "is_customer_order", "settled_at", "employee_no", "employee_name", "discount_rate",
+              "points_earned", "items"}
 ITEM_KEYS = {"item_id", "sale_id", "product_id", "sku", "product_name", "quantity", "unit_price", "line_amount"}
 LOG_KEYS = {"log_id", "product_id", "sku", "product_name", "change_type", "change_quantity", "before_quantity",
             "after_quantity", "business_no", "employee_no", "remark", "created_at"}
@@ -83,6 +86,10 @@ ENDPOINTS = [
     ("POST", "/orders/1/submit", {}, "customer", {"admin", "staff"}),
     ("POST", "/orders/1/settle", {}, "staff", {"customer"}),
     ("POST", "/cart/items", {"product_id": 1, "quantity": 1}, "customer", set()),
+    ("GET", "/points", None, "customer", {"admin", "staff"}),
+    ("GET", "/points/members", None, "admin", {"staff", "customer"}),
+    ("GET", "/points/1", None, "admin", {"staff", "customer"}),
+    ("POST", "/points/1/adjust", {}, "admin", {"staff", "customer"}),
     ("PATCH", "/inventory/1/quantity", {"new_quantity": 5, "reason": "x"}, "admin", {"staff", "customer"}),
     ("GET", "/inventory/1/logs", None, "admin", {"staff", "customer"}),
 ]
@@ -179,6 +186,7 @@ def test_staff_settles_a_submitted_order_with_payment_and_member_discount(login,
     sale_id = submitted(customer, product_id, 2)
     preview = result(staff.get(f"/orders/{sale_id}"))
     assert (preview["discount_rate"], preview["discount_amount"]) == ("0.0500", "0.65")
+    assert preview["points_earned"] is None and result(customer.get("/points"))["total"] == 0
     response = staff.send("POST", f"/orders/{sale_id}/settle", {"payment_method": "ALIPAY"})
     order = result(response)
     assert response.json["message"] == "订单已结算，库存已扣减。"
@@ -192,9 +200,15 @@ def test_staff_settles_a_submitted_order_with_payment_and_member_discount(login,
     latest = logs(admin, product_id)["items"][0]
     assert latest["change_type"] == "SALE_OUT" and latest["change_quantity"] == -2
     assert latest["business_no"] == order["sale_no"] and latest["employee_no"] == "E003"
-    assert result(customer.get(f"/orders/{sale_id}"))["status"] == "COMPLETED"
+    mine = result(customer.get(f"/orders/{sale_id}"))
+    assert mine["status"] == "COMPLETED" and mine["points_earned"] == order["points_earned"] == 12
     failure(staff.send("POST", f"/orders/{sale_id}/settle"), 409, "BUSINESS_RULE")
     assert stock(settings, product_id) == 8
+    points = result(customer.get("/points"))
+    assert (points["balance"], points["total"]) == (12, 1)
+    [credit] = points["entries"]
+    assert credit["kind"] == "EARN" and credit["sale_no"] == order["sale_no"]
+    assert credit["change"] == credit["balance_after"] == 12 and credit["created_at"]
 
 
 def test_admin_settles_a_staff_order_without_changes(login, stocked, settings):
@@ -204,6 +218,7 @@ def test_admin_settles_a_staff_order_without_changes(login, stocked, settings):
     order = result(admin.send("POST", f"/orders/{sale_id}/settle", {}))
     assert order["status"] == "COMPLETED" and order["payment_method"] == "WECHAT" and order["discount_amount"] == "0.00"
     assert order["discount_rate"] == "0.0000"
+    assert order["points_earned"] is None
     assert stock(settings, product_id) == 7
 
 
@@ -254,7 +269,7 @@ def test_manual_discount_is_no_longer_accepted(login, stocked, settings):
     {"payment_method": "CHEQUE"}, {"payment_method": None}, {"payment_method": 1}, {"payment_method": ["CASH"]},
     {"discount_amount": "abc"}, {"discount_amount": "-1"}, {"discount_amount": "1.234"}, {"discount_amount": True},
     {"discount_amount": None}, {"discount_amount": "10000000000.00"},
-    {"remark": "x"}, {"status": "COMPLETED"}, {"total_amount": "0"}, {"unknown": 1},
+    {"remark": "x"}, {"status": "COMPLETED"}, {"total_amount": "0"}, {"unknown": 1}, {"points_earned": 999},
 ])
 def test_settle_rejects_bad_input_before_changing_anything(login, stocked, settings, data):
     staff, product_id = login("staff"), stocked(10)
@@ -269,6 +284,144 @@ def test_customer_and_missing_orders_cannot_be_settled(login, new_customer, stoc
     failure(other.send("POST", f"/orders/{sale_id}/settle"), 403, "FORBIDDEN")
     failure(customer.send("POST", f"/orders/{sale_id}/settle"), 403, "FORBIDDEN")
     failure(staff.send("POST", "/orders/999999999/settle"), 404, "NOT_FOUND")
+
+
+# ---------- 会员积分 ----------
+
+def adjustment(change, reason="积分更正"):
+    return {"change": change, "reason": reason, "request_id": str(uuid4())}
+
+
+def test_points_floor_each_discounted_order_without_carrying_fractions(login, new_customer, stocked):
+    customer, staff = new_customer(), login("staff")
+    # 第三单同时享受会员与满百优惠。每单单独取整，前两单的尾数不累计。
+    for price, payable, credit in [("1.04", "0.99", 0), ("1.05", "1.00", 1), ("104.00", "93.60", 93)]:
+        sale = submitted(customer, stocked(price=price))
+        done = result(staff.send("POST", f"/orders/{sale}/settle"))
+        assert (done["payable_amount"], done["points_earned"]) == (payable, credit)
+    points = result(customer.get("/points"))
+    assert (points["balance"], points["total"]) == (94, 2)
+    assert [(e["change"], e["balance_after"]) for e in points["entries"]] == [(93, 94), (1, 1)]
+
+
+def test_cancel_and_rolled_back_checkout_leave_no_points(app, monkeypatch, login, new_customer, stocked, settings):
+    customer, staff, product = new_customer(), login("staff"), stocked(3)
+    cancelled = submitted(customer, product)
+    result(customer.send("POST", f"/orders/{cancelled}/cancel"))
+    assert result(customer.get(f"/orders/{cancelled}"))["points_earned"] is None
+    sale = submitted(customer, product)
+    repository = app.extensions["store_service"].repository
+    settle = repository.settle_sale
+
+    def fail_after_settlement(connection, sale_id):
+        settle(connection, sale_id)
+        raise AppError("TRANSACTION_FAILED", "模拟结算后请求提交前失败。", 409)
+
+    with monkeypatch.context() as changes:
+        changes.setattr(repository, "settle_sale", fail_after_settlement)
+        failure(staff.send("POST", f"/orders/{sale}/settle"), 409, "TRANSACTION_FAILED")
+    draft = result(customer.get(f"/orders/{sale}"))
+    assert draft["status"] == "DRAFT" and draft["points_earned"] is None
+    assert stock(settings, product) == 3
+    before = result(customer.get("/points"))
+    assert (before["balance"], before["total"], before["entries"]) == (0, 0, [])
+    assert result(staff.send("POST", f"/orders/{sale}/settle"))["points_earned"] == 6
+    after = result(customer.get("/points"))
+    assert (after["balance"], after["total"], stock(settings, product)) == (6, 1, 2)
+
+
+def test_point_accounts_are_private_in_api_and_database_views(app, login, new_customer):
+    admin, owner, other = login("admin"), new_customer(), new_customer()
+    owner_id, other_id = owner.user["user_id"], other.user["user_id"]
+    path = f"/points/{owner_id}"
+    result(admin.send("POST", path + "/adjust", adjustment(7)))
+    assert result(admin.get(path)) == result(owner.get("/points"))
+    failure(other.get(path), 403, "FORBIDDEN")
+    mine = result(other.get("/points", query_string={"user_id": owner_id}))
+    assert (mine["user_id"], mine["balance"], mine["entries"]) == (other_id, 0, [])
+    # 即使漏写应用层的 WHERE，顾客视图也只能看到自己的账户与流水。
+    with app.extensions["database"].transaction("CUSTOMER", other_id) as connection:
+        assert [r[0] for r in connection.execute("SELECT user_id FROM app.v_PointMembers")] == [other_id]
+        assert connection.execute("SELECT COUNT(*) FROM app.v_PointEntries").fetchval() == 0
+    page = result(admin.get("/points/members", query_string={"q": owner.user["username"]}))
+    [member] = page["items"]
+    assert page["total"] == 1
+    assert member == {k: owner.user[k] for k in ("user_id", "username", "display_name")} | {"balance": 7}
+    for user_id in (admin.user["user_id"], 999999999):
+        failure(admin.get(f"/points/{user_id}"), 404, "NOT_FOUND")
+        failure(admin.send("POST", f"/points/{user_id}/adjust", adjustment(1)), 404, "NOT_FOUND")
+
+
+def test_adjustment_replay_returns_original_receipt_and_checks_payload(login, new_customer):
+    admin, owner = login("admin"), new_customer()
+    user_id = owner.user["user_id"]
+    path = f"/points/{user_id}/adjust"
+    credit = adjustment(9, "  更正漏记  ")
+    receipt = result(admin.send("POST", path, credit))
+    assert receipt["user_id"] == user_id and receipt["balance_after"] == 9 and not receipt["replayed"]
+    result(admin.send("POST", path, adjustment(-4, "重复登记冲正")))
+    assert result(admin.send("POST", path, credit)) == {**receipt, "replayed": True}
+    for conflict in ({"change": 10}, {"reason": "不同原因"}):
+        failure(admin.send("POST", path, {**credit, **conflict}), 409, "DUPLICATE_RECORD")
+    failure(admin.send("POST", path, adjustment(-6)), 409, "BUSINESS_RULE")
+    first = result(owner.get("/points", query_string={"limit": 1}))
+    second = result(owner.get("/points", query_string={"limit": 1, "offset": 1}))
+    assert first["balance"] == second["balance"] == 5 and first["total"] == second["total"] == 2
+    [debit], [original] = first["entries"], second["entries"]
+    assert debit["entry_id"] > original["entry_id"] == receipt["entry_id"]
+    assert (debit["change"], debit["balance_after"], original["reason"]) == (-4, 5, "更正漏记")
+    assert all(row["kind"] == "ADJUST" and row["sale_no"] is None for row in (debit, original))
+
+
+def test_adjustment_validation_and_query_limits(login, new_customer):
+    admin, owner = login("admin"), new_customer()
+    path = f"/points/{owner.user['user_id']}/adjust"
+    valid = adjustment(1)
+    invalid = [
+        {"change": 0}, {"change": True}, {"change": "1"}, {"change": 1.5},
+        {"change": 2147483648}, {"change": -2147483648}, {"reason": "  "},
+        {"reason": "😀" * 50 + "字"}, {"request_id": uuid4().hex}, {"request_id": None},
+        {"operator_id": admin.user["user_id"]}, {"balance_after": 99},
+    ]
+    for patch in invalid:
+        failure(admin.send("POST", path, {**valid, **patch}), 400, "INVALID_INPUT")
+    for key in valid:
+        failure(admin.send("POST", path, {k: v for k, v in valid.items() if k != key}), 400, "INVALID_INPUT")
+    assert result(owner.get("/points"))["total"] == 0
+    for query in ({"limit": 0}, {"limit": 101}, {"offset": -1}, {"offset": 1000001}):
+        failure(owner.get("/points", query_string=query), 400, "INVALID_INPUT")
+        failure(admin.get("/points/members", query_string=query), 400, "INVALID_INPUT")
+    result(admin.send("POST", path, adjustment(2147483647, "😀" * 50)))
+    assert result(owner.get("/points"))["entries"][0]["reason"] == "😀" * 50
+    assert result(admin.send("POST", path, adjustment(-2147483647)))["balance_after"] == 0
+
+
+def test_concurrent_adjustments_do_not_double_credit_or_overdraw(login, new_customer):
+    owner = new_customer()
+    path = f"/points/{owner.user['user_id']}/adjust"
+    sessions = [login("admin"), login("admin")]
+
+    def submit_pair(payloads):
+        start = threading.Barrier(2, timeout=10)
+
+        def post(session, payload):
+            start.wait()
+            return session.send("POST", path, payload)
+
+        with ThreadPoolExecutor(2) as workers:
+            return list(workers.map(post, sessions, payloads))
+
+    request = adjustment(10)
+    receipts = [result(response) for response in submit_pair([request, request])]
+    assert receipts[0]["entry_id"] == receipts[1]["entry_id"]
+    assert sorted(row["replayed"] for row in receipts) == [False, True]
+    # 两个不同请求都想扣 6 分，但可用余额仅够执行其中一次。
+    ok, refused = sorted(submit_pair([adjustment(-6), adjustment(-6)]), key=lambda r: r.status_code)
+    assert result(ok)["balance_after"] == 4
+    failure(refused, 409, "BUSINESS_RULE")
+    final = result(owner.get("/points"))
+    assert (final["balance"], final["total"]) == (4, 2)
+    assert [entry["change"] for entry in final["entries"]] == [-6, 10]
 
 
 # ---------- POST /cart/items ----------

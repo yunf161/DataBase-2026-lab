@@ -123,6 +123,31 @@ def inventory_logs(product_id):
     return reply(store().inventory_logs(g.user, product_id, request.args))
 
 
+@api.get("/points")
+@signed_in
+def my_points():
+    return reply(store().points(g.user, request.args))
+
+
+@api.get("/points/members")
+@signed_in
+def point_members():
+    return reply(store().point_members(g.user, request.args))
+
+
+@api.get("/points/<int:user_id>")
+@signed_in
+def member_points(user_id):
+    return reply(store().points(g.user, request.args, user_id))
+
+
+@api.post("/points/<int:user_id>/adjust")
+@signed_in
+def adjust_points(user_id):
+    result = store().adjust_points(g.user, user_id, body())
+    return reply(result, "该请求已处理，未重复调整积分。" if result["replayed"] else "会员积分已调整。")
+
+
 @api.get("/orders")
 @signed_in
 def orders():

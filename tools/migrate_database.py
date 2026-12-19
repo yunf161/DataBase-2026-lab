@@ -1,4 +1,4 @@
-"""把已有的第七周开发库升级到第八至十二周的增量（含第十至十二周的过程、函数、触发器和事务）；只执行可重复的脚本，不删除数据。"""
+"""升级已有应用库的程序对象、事务和积分功能；只执行可重复的脚本，不删除数据。"""
 import argparse
 import sys
 
@@ -26,7 +26,7 @@ def main():
     parser.add_argument("--driver", help="ODBC 驱动名称；默认使用已安装的最高版本")
     args = parser.parse_args()
     upgrade_database(args.server, args.database, args.driver)
-    print("已升级第八至十二周增量：" + args.database)
+    print("已升级应用与会员积分：" + args.database)
 
 
 if __name__ == "__main__":

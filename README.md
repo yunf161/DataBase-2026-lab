@@ -1,6 +1,6 @@
 # 校园小卖部进销存系统
 
-数据库系统实验课程 · v3.0 整合项目 · 第 1–17 周
+数据库系统实验课程 · 第 1–17 周 v3.0 整合项目及会员积分扩展
 
 ## 1. 项目范围
 
@@ -8,11 +8,11 @@
 
 | 角色 | 可完成的操作 |
 | --- | --- |
-| 顾客 | 浏览和筛选商品、维护购物车、提交或取消订单、查看自己的订单 |
+| 顾客 | 浏览和筛选商品、维护购物车、提交或取消订单、查看自己的订单、积分余额及明细 |
 | 店员 | 查看库存、开单、受理顾客订单、结算、查看销售统计 |
-| 管理员 | 管理商品、盘点库存、处理采购入库、按预警生成补货草稿、查询流水和采购统计 |
+| 管理员 | 管理商品、盘点库存、处理采购入库、按预警生成补货草稿、查询流水和采购统计、核对并调整会员积分 |
 
-顾客账号下单享会员折扣。现版本只记录支付方式，未接入真实支付和会员积分。销量预测和预测驱动的补货通过独立实验库运行。详细操作见[用户手册](docs/user-manual.md)，各周成果见[课程索引](coursework/README.md)。
+会员保留原折扣，每单折后实付满 1 元积 1 分，结算后到账，暂不参与抵扣。支付方式仅作记录。销量预测和预测驱动的补货通过独立实验库运行。详细操作见[用户手册](docs/user-manual.md)，各周成果见[课程索引](coursework/README.md)。
 
 ## 2. 运行环境
 
@@ -26,7 +26,7 @@
 
 ```text
 浏览器页面 → Flask 路由 → 业务校验 → 参数化查询与存储过程 → SQL Server
-  顾客提交订单 → 店员结算 → 核算折扣 → 扣库存、写流水、订单完成
+  顾客提交订单 → 店员结算 → 核算折扣 → 扣库存、写流水、完成订单并发放积分
   管理员建采购单或按预警补货 → 确认入库 → 加库存、写流水、采购单收货
 自然语言问题 + 表结构 → 两轮提示及 SQL → 复核 → 隔离库执行 → 参考结果比较
 合成订单 → 商品日销量 → 按时间切分 → 一元回归 → 预测与建议 → 采购入库 → 反馈与流水
@@ -55,7 +55,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m tools.doctor --server ".\SQLEXPRESS"
 ```
 
-初始化仅用于新库。它从冻结的 v0.1 SQL 建立独立副本，完成迁移并写入 `instance/settings.json`。如果同名库已存在，工具会拒绝覆盖。已有配置可跳过建库直接启动。新建第二个库请另选 `CampusStoreDB_W7_` 开头的库名，先保留原本机配置。部署顺序和旧库升级见[数据库说明](database/README.md)。
+初始化仅用于新库。它从冻结的 v0.1 SQL 建立独立副本，完成迁移并写入 `instance/settings.json`。如果同名库已存在，工具会拒绝覆盖。旧版 Web 库需按[升级步骤](database/README.md)先安装积分扩展，已升级的库可直接启动。新建第二个库请另选 `CampusStoreDB_W7_` 开头的库名，先保留原本机配置。部署顺序和旧库升级见[数据库说明](database/README.md)。
 
 ### 启动和体验
 
@@ -63,7 +63,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m app --port 5070
 ```
 
-打开 [本机应用](http://127.0.0.1:5070)。演示账号 `admin`、`staff`、`customer`、`customer2` 的本地实验密码均为 `Campus2026!`。先用 `customer` 加购并提交，再用 `staff` 对同一张待受理订单结算。最后用 `admin` 检查库存和流水，创建采购草稿并确认入库。
+打开 [本机应用](http://127.0.0.1:5070)。演示账号 `admin`、`staff`、`customer`、`customer2` 的本地实验密码均为 `Campus2026!`。先用 `customer` 加购并提交，再用 `staff` 对同一张待受理订单结算。回到 `customer` 的“我的积分”核对结算奖励。最后用 `admin` 在“会员积分”按账号查询或调账，详细演示见[积分操作手册](docs/user-manual.md#会员积分)。还可检查库存和流水，创建采购草稿并确认入库。
 
 ### 第四阶段实验
 
@@ -88,12 +88,12 @@ $py = ".\.venv\Scripts\python.exe"
 
 ### 验证和打包
 
-第 17 周验收、v3.0 整合打包和独立校验如下。打包使用 Git 暂存区的完整项目快照，排除本机配置、虚拟环境和输出目录。修改后请先暂存要交付的文件，有同名旧包时用 `--output` 指定新路径。
+第 17 周验收、含积分扩展的整合打包和独立校验如下。原始[第 17 周提交 b800075](https://github.com/yunf161/DataBase-2026-lab/commit/b80007538fb3607a79f3c617318fba7bb4584f68)保留了加入会员积分前的版本。打包使用 Git 暂存区的完整项目快照，排除本机配置、虚拟环境和输出目录。修改后请先暂存要交付的文件，有同名旧包时用 `--output` 指定新路径。
 
 ```powershell
 .\.venv\Scripts\python.exe -m tests.analytics.verify_restock --server ".\SQLEXPRESS"
-.\.venv\Scripts\python.exe -m tools.package_v3
-.\.venv\Scripts\python.exe -m tools.package_v3 --verify output/v3.0-week17.zip
+.\.venv\Scripts\python.exe -m tools.package_v3 --output output/v3.0-member-points.zip
+.\.venv\Scripts\python.exe -m tools.package_v3 --verify output/v3.0-member-points.zip
 ```
 
 以下命令用于前几阶段的应用验证及 v2.0 打包。另开 PowerShell 窗口。自动化验证使用独立临时库，结束后清理测试库。新结果写入 `output/`，历史记录保留在 `coursework/`。

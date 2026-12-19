@@ -31,6 +31,12 @@ ERROR_MAP = {
     51811: AppError("BUSINESS_RULE", "订单已提交，不能再修改，如需变更请先取消。", 409),
     51812: AppError("BUSINESS_RULE", "顾客尚未提交此订单，暂不能结算。", 409),
     51813: AppError("BUSINESS_RULE", "库存数量没有变化。", 409),
+    52101: AppError("NOT_FOUND", "会员不存在或已停用。", 404),
+    52102: AppError("INVALID_INPUT", "请检查积分变动、调整原因和请求编号。"),
+    52103: AppError("FORBIDDEN", "当前账号没有执行此操作的权限。", 403),
+    52104: AppError("BUSINESS_RULE", "积分余额不足或超出允许范围。", 409),
+    52105: AppError("DUPLICATE_RECORD", "此请求编号已用于其他积分调整，请刷新后核对流水。", 409),
+    52106: AppError("TRANSACTION_FAILED", "积分入账失败，本次操作已回滚，请刷新后重试。", 409),
 }
 ERROR_MAP.update({n: ERROR_MAP[1205] for n in (1222, 3960, 3930)})
 ERROR_MAP[51815] = AppError("INVALID_INPUT", "数量必须是1至1000000范围内的整数。", 400)

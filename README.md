@@ -1,6 +1,6 @@
 # 校园小卖部进销存系统
 
-数据库系统实验课程 · v2.0 应用及第 14–15 周数据分析实验
+数据库系统实验课程 · v2.0 应用及第 14–16 周数据分析实验
 
 ## 1. 项目范围
 
@@ -12,7 +12,7 @@
 | 店员 | 查看库存、开单、受理顾客订单、结算、查看销售统计 |
 | 管理员 | 管理商品、盘点库存、处理采购入库、按预警生成补货草稿、查询流水和采购统计 |
 
-顾客账号下单享会员折扣。现版本只记录支付方式，未接入真实支付、会员积分或销量预测。详细操作见[用户手册](docs/user-manual.md)，各周成果见[课程索引](coursework/README.md)。
+顾客账号下单享会员折扣。现版本只记录支付方式，未接入真实支付和会员积分。销量预测在独立实验库中运行。详细操作见[用户手册](docs/user-manual.md)，各周成果见[课程索引](coursework/README.md)。
 
 ## 2. 运行环境
 
@@ -36,7 +36,7 @@
 | --- | --- |
 | [app/](app/) | 页面、路由、业务逻辑、数据访问与异常处理 |
 | [database/](database/README.md) | 表结构、历史迁移、视图、角色、函数、过程、触发器与事务 |
-| [analytics/](analytics/) | 自然语言转 SQL 实验、合成历史订单、按日销量与时间切分 |
+| [analytics/](analytics/) | 自然语言转 SQL、合成历史订单、按日销量、一元线性回归与补货建议 |
 | [tools/](tools/) · [tests/](tests/) | 部署与打包工具、应用测试、数据库验证、双会话实验 |
 | [docs/](docs/) | 系统文档及 [ER 图](docs/er/final-er.png)（[可编辑源文件](docs/er/final-er.drawio)） |
 | [coursework/](coursework/README.md) | 各阶段的设计、报告、分工、AI 记录和验收证据 |
@@ -72,6 +72,13 @@ python -m venv .venv
 ```
 
 默认导出到 `output/week15/` 并清理副本。首次需要留库供后续预测使用时追加 `--keep-database`，生成 `CampusStoreDB_W7_Week15`，同名库已存在时不会覆盖。
+
+第 16 周从上述持久库按商品预测次日销量，写回运行批次、预测结果与补货建议。以下命令使用经验证的 CPython 3.14 环境。每次运行追加独立批次，结果导出到 `output/week16/`，不改变库存。详见[预测报告与验收命令](coursework/phase4/report/week16.md)。
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-forecast.txt
+.\.venv\Scripts\python.exe -m analytics.forecast.train_predict --server ".\SQLEXPRESS"
+```
 
 ### 验证和打包
 

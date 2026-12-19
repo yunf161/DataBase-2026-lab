@@ -1,0 +1,2 @@
+﻿RunID,StartedAt,FinishedAt,Status,ErrorMessage,ModelName,ModelVersion,FeatureSpec,DatasetVersion,DatasetSHA256,FirstDay,TrainEnd,LastDay,PredictionDate,DayIndex
+2,2026-12-19 14:31:49.513000,2026-12-19 14:31:49.585000,SUCCEEDED,,sklearn.linear_model.LinearRegression,1.8.0,"day_index_v1: holiday=0, weekend=1, workday=2",campus-20261219-v1,567050b501f00fe810324bccfd02db1b9cca2b45c6c1176a29e98d4b7fe0a6b3,2026-09-21,2026-12-01,2026-12-19,2026-12-20,1

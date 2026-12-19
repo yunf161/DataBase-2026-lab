@@ -1,5 +1,13 @@
 # 第四阶段 · 数据库数据调用与分析
 
+[学生任务分工](report/小组分工.md) · [课程索引](../README.md)
+
+## 第 16 周 · 次日销量预测与补货建议
+
+[模型说明与复现](report/week16.md) · [测试集实际值与预测](results/week16/test_predictions.csv) · [误差指标](results/week16/metrics.csv) · [次日结果](results/week16/prediction_result.csv) · [运行记录](results/week16/run_history.csv) · [AI 使用记录](ai_log/week16.md)
+
+[训练程序](../../analytics/forecast/train_predict.py)读取第 15 周独立库，分别对 6 个商品训练一元线性回归。测试集共 108 个商品日，平均绝对误差为 1.9531 件。2026 年 12 月 20 日建议补货 4 种商品共 28 件。批次与建议已写回，未执行补货。[查询脚本](../../analytics/forecast/check_prediction.sql)可核对结果和库存计算。
+
 ## 第 15 周 · 校园小卖部销量数据集
 
 [数据说明与复现步骤](report/week15.md) · [完整数据](results/week15/dataset.csv) · [训练集](results/week15/train.csv) · [测试集](results/week15/test.csv) · [质量记录](results/week15/quality.json) · [AI 使用记录](ai_log/week15.md)

@@ -13,3 +13,5 @@ coursework/phase4/results/**/report.md whitespace=cr-at-eol
 # Keep week 15 CSV checksums reproducible across Git clients.
 analytics/sales/** text eol=lf
 coursework/phase4/results/week15/** -text
+analytics/forecast/** text eol=lf
+coursework/phase4/results/week16/** -text

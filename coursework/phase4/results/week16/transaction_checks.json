@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "database": "isolated",
+  "repeat_equal": true,
+  "inventory_unchanged": true,
+  "runs": [
+    {
+      "RunID": 1,
+      "Status": "SUCCEEDED",
+      "ErrorMessage": null,
+      "ResultRows": 6,
+      "TestRows": 108
+    },
+    {
+      "RunID": 2,
+      "Status": "FAILED",
+      "ErrorMessage": "RuntimeError 验收注入：写入完成，提交前中断",
+      "ResultRows": 0,
+      "TestRows": 0
+    },
+    {
+      "RunID": 3,
+      "Status": "SUCCEEDED",
+      "ErrorMessage": null,
+      "ResultRows": 6,
+      "TestRows": 108
+    },
+    {
+      "RunID": 4,
+      "Status": "FAILED",
+      "ErrorMessage": "ValueError 销量快照与版本摘要不一致",
+      "ResultRows": 0,
+      "TestRows": 0
+    }
+  ]
+}

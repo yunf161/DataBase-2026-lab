@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:19+00:00",
+  "request_sha256": "23b90872a1b86f7803c62a91e7f1c414eb17851646c1322d1aad2c7c2f8ae0b9",
+  "model": "deepseek-flash",
+  "response_id": "b79f1c32-f8a7-4364-92ab-b4fa55304929",
+  "usage": {
+    "prompt_tokens": 1351,
+    "completion_tokens": 508,
+    "total_tokens": 1859,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 199
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH RankedOrders AS (\n    SELECT\n        u.UserID,\n        so.SaleID,\n        so.SaleTime,\n        ROW_NUMBER() OVER (\n            PARTITION BY u.UserID\n            ORDER BY so.SaleTime ASC, so.SaleID ASC\n        ) AS rn\n    FROM app.AppUser AS u\n    INNER JOIN app.SaleOwner AS o ON o.UserID = u.UserID\n    INNER JOIN dbo.SaleOrder AS so ON so.SaleID = o.SaleID\n    WHERE u.RoleName = 'CUSTOMER'\n      AND so.Status = 'COMPLETED'\n      AND so.SaleTime <= CAST('2026-12-19' AS datetime2(0)) + CAST('23:59:59' AS datetime2(0))\n)\nSELECT\n    u.UserID,\n    f.SaleID AS FirstSaleID,\n    f.SaleTime AS FirstSaleTime,\n    s.SaleID AS SecondSaleID,\n    s.SaleTime AS SecondSaleTime,\n    CASE\n        WHEN s.SaleID IS NOT NULL\n         AND DATEDIFF(SECOND, f.SaleTime, s.SaleTime) <= 168 * 3600\n        THEN 1\n        ELSE 0\n    END AS IsSevenDayRepeat\nFROM app.AppUser AS u\nLEFT JOIN RankedOrders AS f ON f.UserID = u.UserID AND f.rn = 1\nLEFT JOIN RankedOrders AS s ON s.UserID = u.UserID AND s.rn = 2\nWHERE u.RoleName = 'CUSTOMER'\nORDER BY u.UserID;\n```\n\n使用 app.AppUser 筛选 RoleName='CUSTOMER' 的顾客账号，通过 app.SaleOwner 关联 dbo.SaleOrder，仅取 Status='COMPLETED' 且 SaleTime 不晚于 2026-12-19 23:59:59 的成交订单；按 SaleTime、SaleID 排序用 ROW_NUMBER 取每账号第 1、2 张订单，左连接保留无购买（无首购、无次购）及仅有首购的顾客；用 DATEDIFF 按秒判断次购是否在首购后 168 小时内（含恰好 168 小时），满足为 1，否则 0（无次购也为 0）。",
+  "question_id": "Q08",
+  "explanation": "使用 app.AppUser 筛选 RoleName='CUSTOMER' 的顾客账号，通过 app.SaleOwner 关联 dbo.SaleOrder，仅取 Status='COMPLETED' 且 SaleTime 不晚于 2026-12-19 23:59:59 的成交订单；按 SaleTime、SaleID 排序用 ROW_NUMBER 取每账号第 1、2 张订单，左连接保留无购买（无首购、无次购）及仅有首购的顾客；用 DATEDIFF 按秒判断次购是否在首购后 168 小时内（含恰好 168 小时），满足为 1，否则 0（无次购也为 0）。",
+  "sql_sha256": "5bb86a7e870971b3721c283799945fda5f82c7f3d91340a4150a113834c21e11"
+}

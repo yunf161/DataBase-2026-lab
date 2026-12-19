@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:33:02+00:00",
+  "request_sha256": "83a1f2db2216005e7c8f9944f847359d4c18c81f0b9e7900cd9bf207bd87e3df",
+  "model": "deepseek-flash",
+  "response_id": "4d23991b-4a1e-47f3-a51c-d8b37e9e2f4e",
+  "usage": {
+    "prompt_tokens": 1050,
+    "completion_tokens": 600,
+    "total_tokens": 1650,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 282
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DailyPay AS (\n    SELECT CAST(SaleTime AS date) AS SaleDate,\n           PayableAmount\n    FROM dbo.SaleOrder\n    WHERE Status = 'COMPLETED'\n),\nMedians AS (\n    SELECT SaleDate,\n           1 AS SortKey,\n           CAST(\n               CASE\n                   WHEN UpCnt % 2 = 1 THEN MAX(CASE WHEN UpRank = (UpCnt + 1) / 2 THEN PayableAmount END)\n                   ELSE (MAX(CASE WHEN UpRank = UpCnt / 2 THEN PayableAmount END)\n                         + MAX(CASE WHEN UpRank = UpCnt / 2 + 1 THEN PayableAmount END)) / 2.0\n               END AS decimal(12,3)\n           ) AS MedianPayable\n    FROM (\n        SELECT SaleDate, PayableAmount,\n               ROW_NUMBER() OVER (PARTITION BY SaleDate ORDER BY PayableAmount) AS UpRank,\n               COUNT(*) OVER (PARTITION BY SaleDate) AS UpCnt\n        FROM DailyPay\n    ) t\n    GROUP BY SaleDate, UpCnt\n    UNION ALL\n    SELECT SaleDate, 2, NULL\n    FROM (SELECT DISTINCT SaleDate FROM DailyPay) d\n)\nSELECT SaleDate,\n       MedianPayable,\n       LAG(MedianPayable) OVER (ORDER BY SaleDate) AS PrevMedianPayable,\n       CntAbovePrevMedian\nFROM (\n    SELECT SaleDate,\n           MAX(MedianPayable) AS MedianPayable,\n           CASE\n               WHEN LAG(MedianPayable) OVER (ORDER BY SaleDate) IS NULL THEN 0\n               ELSE SUM(CASE WHEN PayableAmount > PrevMedian THEN 1 ELSE 0 END)\n           END AS CntAbovePrevMedian\n    FROM (\n        SELECT m.SaleDate,\n               m.MedianPayable,\n               dp.PayableAmount,\n               LAG(m.MedianPayable) OVER (ORDER BY m.SaleDate) AS PrevMedian\n        FROM Medians m\n        JOIN DailyPay dp ON dp.SaleDate = m.SaleDate\n        WHERE m.SortKey = 1\n    ) x\n    GROUP BY SaleDate, MedianPayable\n) y\nORDER BY SaleDate;\n```\n\n查询以dbo.SaleOrder的已完成订单为数据源，按CAST(SaleTime AS date)归属自然日；用ROW_NUMBER和COUNT计算每天实付金额的排序位置，进而取中位数（偶数笔取中间两笔均值）。再用LAG按日期升序取前一成交日的中位数，通过JOIN每日订单明细统计实付金额严格高于前一成交日中位数的订单笔数；首日无前值返回NULL且笔数为0。最终按日期升序输出结算日期、中位数、前一成交日中位数和高于前一中位数的笔数。",
+  "question_id": "Q12",
+  "explanation": "查询以dbo.SaleOrder的已完成订单为数据源，按CAST(SaleTime AS date)归属自然日；用ROW_NUMBER和COUNT计算每天实付金额的排序位置，进而取中位数（偶数笔取中间两笔均值）。再用LAG按日期升序取前一成交日的中位数，通过JOIN每日订单明细统计实付金额严格高于前一成交日中位数的订单笔数；首日无前值返回NULL且笔数为0。最终按日期升序输出结算日期、中位数、前一成交日中位数和高于前一中位数的笔数。",
+  "sql_sha256": "4dcd38b7a462fbb24ab2b2b5591187f18673aff7ac995492ae0494b7707634f3"
+}

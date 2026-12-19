@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:17+00:00",
+  "request_sha256": "989785914d20a31e09b70ad384e3a776eea40d8d1c69894126fbfdd8b6fd6eea",
+  "model": "deepseek-flash",
+  "response_id": "26b5a614-8b85-4158-8719-a46c25cef7a1",
+  "usage": {
+    "prompt_tokens": 987,
+    "completion_tokens": 105,
+    "total_tokens": 1092,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 219
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT p.ProductID, p.ProductName, p.CategoryID, c.CategoryName\nFROM dbo.Product AS p\nLEFT JOIN dbo.Category AS c ON c.CategoryID = p.CategoryID\nORDER BY p.ProductID;\n```\n使用 dbo.Product 与 dbo.Category，按 CategoryID 左连接以保留包括停用商品在内的所有商品，返回商品 ID、商品名称、直属分类 ID 和分类名称，并按 ProductID 升序排列。",
+  "question_id": "Q04",
+  "explanation": "使用 dbo.Product 与 dbo.Category，按 CategoryID 左连接以保留包括停用商品在内的所有商品，返回商品 ID、商品名称、直属分类 ID 和分类名称，并按 ProductID 升序排列。",
+  "sql_sha256": "9312340f20975ec0dfa64e0b314e2248d14ba5f429ddb625a74d4cf490f24c3e"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:39+00:00",
+  "request_sha256": "eb1c6ada87f51b982b1e1a1b717934543c3e8938bd9ff08afe9b35b846b5070c",
+  "model": "deepseek-flash",
+  "response_id": "a26d0a2c-7c3b-482f-b984-4752fc7d8666",
+  "usage": {
+    "prompt_tokens": 1279,
+    "completion_tokens": 552,
+    "total_tokens": 1831,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 255
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Days AS (\n    SELECT CAST('2026-12-13' AS date) AS DayDate\n    UNION ALL\n    SELECT DATEADD(day, 1, DayDate)\n    FROM Days\n    WHERE DayDate < '2026-12-19'\n),\nProducts AS (\n    SELECT ProductID FROM dbo.Product\n),\nDailySold AS (\n    SELECT DISTINCT si.ProductID, CAST(so.SaleTime AS date) AS SaleDate\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= '2026-12-13'\n      AND so.SaleTime < '2026-12-20'\n),\nZeroDays AS (\n    SELECT p.ProductID, d.DayDate\n    FROM Products p\n    CROSS JOIN Days d\n    LEFT JOIN DailySold ds ON ds.ProductID = p.ProductID AND ds.SaleDate = d.DayDate\n    WHERE ds.ProductID IS NULL\n),\nGrouped AS (\n    SELECT ProductID, DayDate,\n           DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY DayDate), DayDate) AS Grp\n    FROM ZeroDays\n),\nStreaks AS (\n    SELECT ProductID, MIN(DayDate) AS StartDate, MAX(DayDate) AS EndDate,\n           DATEDIFF(day, MIN(DayDate), MAX(DayDate)) + 1 AS ZeroDays\n    FROM Grouped\n    GROUP BY ProductID, Grp\n),\nBest AS (\n    SELECT ProductID, StartDate, EndDate, ZeroDays,\n           ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY ZeroDays DESC, StartDate ASC) AS rn\n    FROM Streaks\n)\nSELECT p.ProductID,\n       b.StartDate,\n       b.EndDate,\n       ISNULL(b.ZeroDays, 0) AS ZeroDays\nFROM Products p\nLEFT JOIN Best b ON b.ProductID = p.ProductID AND b.rn = 1\nORDER BY p.ProductID;\n```\n\n说明：以完整商品表（含停用商品）为左表，与 2026-12-13 至 2026-12-19 七个自然日做笛卡尔积，左连接仅含已完成订单明细的去重“有销量日期”，无匹配者即当日零销量；用日期减去行号分组得到连续区间，取最长一段（并列取开始最早），无零销量区间时起止日期为空、天数记 0。",
+  "question_id": "Q04",
+  "explanation": "说明：以完整商品表（含停用商品）为左表，与 2026-12-13 至 2026-12-19 七个自然日做笛卡尔积，左连接仅含已完成订单明细的去重“有销量日期”，无匹配者即当日零销量；用日期减去行号分组得到连续区间，取最长一段（并列取开始最早），无零销量区间时起止日期为空、天数记 0。",
+  "sql_sha256": "c0b1a736b7058e35e858f4eb4b3bc4565a4b5367e9181bccdef16205e6577831"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:36+00:00",
+  "request_sha256": "157acbfa775ad41f77278c2fb02ccdd8a6b8ca43718479cac5af79b2d272ed87",
+  "model": "deepseek-flash",
+  "response_id": "e2954e5b-a064-42ff-915d-b8b3d94ae0c0",
+  "usage": {
+    "prompt_tokens": 1265,
+    "completion_tokens": 432,
+    "total_tokens": 1697,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 241
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH ValidSales AS (\n    SELECT DISTINCT\n        si.ProductID,\n        CAST(so.SaleTime AS date) AS SaleDate\n    FROM dbo.SaleOrder AS so\n    INNER JOIN dbo.SaleItem AS si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime < '2026-12-20'\n),\nIslands AS (\n    SELECT\n        ProductID,\n        SaleDate,\n        DATEADD(day,\n            -ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY SaleDate),\n            SaleDate) AS Grp\n    FROM ValidSales\n),\nRuns AS (\n    SELECT\n        ProductID,\n        Grp,\n        MIN(SaleDate) AS StartDate,\n        MAX(SaleDate) AS EndDate,\n        COUNT(*) AS ConsecDays\n    FROM Islands\n    GROUP BY ProductID, Grp\n),\nRanked AS (\n    SELECT\n        ProductID,\n        StartDate,\n        EndDate,\n        ConsecDays,\n        ROW_NUMBER() OVER (\n            PARTITION BY ProductID\n            ORDER BY ConsecDays DESC, StartDate ASC\n        ) AS rn\n    FROM Runs\n)\nSELECT\n    p.ProductID,\n    r.StartDate,\n    r.EndDate,\n    ISNULL(r.ConsecDays, 0) AS ConsecDays\nFROM dbo.Product AS p\nLEFT JOIN Ranked AS r\n    ON r.ProductID = p.ProductID\n   AND r.rn = 1\nORDER BY p.ProductID ASC;\n```\n\n说明：以 `SaleOrder`（仅 `COMPLETED` 且 `SaleTime < '2026-12-20'`）关联 `SaleItem`，按商品与自然日去重后，用“日期减行号”分组识别连续成交区间，并取每商品最长区间（并列取最早开始）；从完整 `Product` 左连接该结果，保留无成交商品并补起止为空、天数为 0。",
+  "question_id": "Q02",
+  "explanation": "说明：以 `SaleOrder`（仅 `COMPLETED` 且 `SaleTime < '2026-12-20'`）关联 `SaleItem`，按商品与自然日去重后，用“日期减行号”分组识别连续成交区间，并取每商品最长区间（并列取最早开始）；从完整 `Product` 左连接该结果，保留无成交商品并补起止为空、天数为 0。",
+  "sql_sha256": "0f56e8bff75357a76baaa293dde2fc69df52d48c10a2795c87dc4a7f2a80a659"
+}

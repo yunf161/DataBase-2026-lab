@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:22+00:00",
+  "request_sha256": "8b42956254a45179dbcd499f0ee0582d052e0f44bde031f7e10e5e5a4ff48584",
+  "model": "deepseek-flash",
+  "response_id": "fee51ecb-8bf9-4538-8b1e-2b026cd21ec1",
+  "usage": {
+    "prompt_tokens": 993,
+    "completion_tokens": 215,
+    "total_tokens": 1208,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 225
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT DISTINCT\n    s.SupplierID,\n    s.SupplierName,\n    p.ProductID,\n    p.ProductName\nFROM dbo.Supplier s\nJOIN dbo.PurchaseOrder po ON po.SupplierID = s.SupplierID\nJOIN dbo.PurchaseItem pi ON pi.PurchaseID = po.PurchaseID\nJOIN dbo.Product p ON p.ProductID = pi.ProductID\nWHERE po.Status = 'RECEIVED'\nORDER BY s.SupplierID, p.ProductID;\n```\n\n查询使用 dbo.Supplier、dbo.PurchaseOrder、dbo.PurchaseItem 和 dbo.Product 四张表：以供应商 ID 关联采购单，以采购单 ID 关联采购明细，以商品 ID 关联商品表；筛选已入库（Status = 'RECEIVED'）的采购单；通过 DISTINCT 去除同一供应商重复交付相同商品的记录，最后按供应商 ID、商品 ID 排序返回供应商 ID、供应商名称、商品 ID 和商品名称。",
+  "question_id": "Q04",
+  "explanation": "查询使用 dbo.Supplier、dbo.PurchaseOrder、dbo.PurchaseItem 和 dbo.Product 四张表：以供应商 ID 关联采购单，以采购单 ID 关联采购明细，以商品 ID 关联商品表；筛选已入库（Status = 'RECEIVED'）的采购单；通过 DISTINCT 去除同一供应商重复交付相同商品的记录，最后按供应商 ID、商品 ID 排序返回供应商 ID、供应商名称、商品 ID 和商品名称。",
+  "sql_sha256": "7f3a73731da85e45aa49141f8c57d7ac2af6e6d66905dd8ff92f5f49b67f8b9b"
+}

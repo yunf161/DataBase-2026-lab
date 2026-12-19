@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:24+00:00",
+  "request_sha256": "bc719f9666b6b353fc4e3ca0cac0433f17cf42b126c72406004247978c7e9aa2",
+  "model": "deepseek-flash",
+  "response_id": "271d4a8a-1328-44e8-ad18-3a17711c22a3",
+  "usage": {
+    "prompt_tokens": 1352,
+    "completion_tokens": 728,
+    "total_tokens": 2080,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 200
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedItem AS\n(\n    SELECT\n        si.SaleID,\n        si.ProductID,\n        si.LineAmount,\n        so.TotalAmount,\n        so.DiscountAmount\n    FROM dbo.SaleItem AS si\n    INNER JOIN dbo.SaleOrder AS so\n        ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nItemShare AS\n(\n    SELECT\n        SaleID,\n        ProductID,\n        LineAmount,\n        TotalAmount,\n        DiscountAmount,\n        CASE\n            WHEN TotalAmount = 0 THEN CAST(0.00 AS decimal(12,2))\n            ELSE CAST(ROUND(DiscountAmount * LineAmount / TotalAmount, 2) AS decimal(12,2))\n        END AS RoundedDiscount\n    FROM CompletedItem\n),\nOrderAdjust AS\n(\n    SELECT\n        SaleID,\n        DiscountAmount,\n        SUM(RoundedDiscount) AS SumRoundedDiscount,\n        ROW_NUMBER() OVER (\n            PARTITION BY SaleID\n            ORDER BY LineAmount DESC, ProductID ASC\n        ) AS RowNum\n    FROM ItemShare\n    GROUP BY SaleID, DiscountAmount\n),\nOrderRow AS\n(\n    SELECT\n        s.SaleID,\n        s.ProductID,\n        s.LineAmount,\n        s.RoundedDiscount,\n        ROW_NUMBER() OVER (\n            PARTITION BY s.SaleID\n            ORDER BY s.LineAmount DESC, s.ProductID ASC\n        ) AS PickRowNum,\n        o.DiscountAmount - o.SumRoundedDiscount AS Residual\n    FROM ItemShare AS s\n    INNER JOIN OrderAdjust AS o\n        ON o.SaleID = s.SaleID\n),\nAllocated AS\n(\n    SELECT\n        ProductID,\n        SaleID,\n        LineAmount,\n        RoundedDiscount + CASE\n            WHEN PickRowNum = 1 THEN Residual\n            ELSE CAST(0.00 AS decimal(12,2))\n        END AS AllocatedDiscount\n    FROM OrderRow\n),\nPerProduct AS\n(\n    SELECT\n        ProductID,\n        SUM(AllocatedDiscount) AS TotalDiscount,\n        SUM(LineAmount - AllocatedDiscount) AS TotalNetReceipt\n    FROM Allocated\n    GROUP BY ProductID\n)\nSELECT\n    p.ProductID,\n    CAST(ISNULL(pp.TotalDiscount, 0.00) AS decimal(18,2)) AS TotalAllocatedDiscount,\n    CAST(ISNULL(pp.TotalNetReceipt, 0.00) AS decimal(18,2)) AS TotalNetReceipt\nFROM dbo.Product AS p\nLEFT JOIN PerProduct AS pp\n    ON pp.ProductID = p.ProductID\nORDER BY p.ProductID ASC;\n```\n\n用到 dbo.Product、dbo.SaleOrder、dbo.SaleItem。仅取 Status = COMPLETED 的销售单及其明细；按每行折前金额占整单 TotalAmount 的比例分摊 DiscountAmount，用 ROUND 到分，TotalAmount 为 0 时该行分摊为 0。按 SaleID 计算整单优惠减去各行已舍入分摊之和的差额，以 LineAmount 降序、ProductID 升序确定唯一行并加其分摊。最后按 ProductID 汇总分摊优惠和折后实收（行折前金额减该行分摊），左连接全部商品，未成交商品记 0，按商品 ID 升序输出。",
+  "question_id": "Q10",
+  "explanation": "用到 dbo.Product、dbo.SaleOrder、dbo.SaleItem。仅取 Status = COMPLETED 的销售单及其明细；按每行折前金额占整单 TotalAmount 的比例分摊 DiscountAmount，用 ROUND 到分，TotalAmount 为 0 时该行分摊为 0。按 SaleID 计算整单优惠减去各行已舍入分摊之和的差额，以 LineAmount 降序、ProductID 升序确定唯一行并加其分摊。最后按 ProductID 汇总分摊优惠和折后实收（行折前金额减该行分摊），左连接全部商品，未成交商品记 0，按商品 ID 升序输出。",
+  "sql_sha256": "93b43f241bcc942549bbd27d8c2cd792358010436be76ebb95aa3d64bd1829bc"
+}

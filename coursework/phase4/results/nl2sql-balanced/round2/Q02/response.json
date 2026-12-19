@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:12+00:00",
+  "request_sha256": "bbebae4c31b120a26e2bf965383fa90be8538980d2ff2a09f69f023cb695f4aa",
+  "model": "deepseek-flash",
+  "response_id": "4d12c5df-4eff-450c-ac7c-3bc0cc7e3f79",
+  "usage": {
+    "prompt_tokens": 1241,
+    "completion_tokens": 120,
+    "total_tokens": 1361,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 217
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT\n    p.ProductID,\n    i.Quantity,\n    i.MinQuantity\nFROM dbo.Inventory AS i\nINNER JOIN dbo.Product AS p\n    ON p.ProductID = i.ProductID\nWHERE i.Quantity < i.MinQuantity\nORDER BY p.ProductID;\n```\n\n查询使用 `dbo.Inventory` 和 `dbo.Product`，通过 `ProductID` 连接。筛选条件为现存量严格小于库存预警下限，因此包含库存为零且低于下限的商品；返回商品 ID、库存量和预警下限，并按商品 ID 排序。",
+  "question_id": "Q02",
+  "explanation": "查询使用 `dbo.Inventory` 和 `dbo.Product`，通过 `ProductID` 连接。筛选条件为现存量严格小于库存预警下限，因此包含库存为零且低于下限的商品；返回商品 ID、库存量和预警下限，并按商品 ID 排序。",
+  "sql_sha256": "57dfcfe812eaa9d34b6e5d9bc40139dd30067a31bf327107bbac3c0767b6e78d"
+}

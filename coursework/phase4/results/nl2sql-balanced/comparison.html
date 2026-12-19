@@ -1,0 +1,1475 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>第 14 周 · 两轮 SQL 逐题对照</title><style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1220px;padding:32px 24px;background:#f4f6f8;color:#192d40;
+ font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,34px);letter-spacing:.02em}
+h2{font-size:21px;margin:28px 0 8px}h3{font-size:16px;margin:0 0 6px}
+small,footer,.hint{font-size:14px;color:#526578}small{letter-spacing:.05em}
+.stats,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stats{grid-template-columns:1fr 1fr 1.4fr;gap:0;background:#143347;color:#fff;
+ margin:18px 0 10px;border-radius:14px}
+.stats div{padding:18px 24px}.stats div+div{border-left:1px solid #ffffff36}
+.stats small{display:block;color:#bfe0ea}.stats strong{font-size:32px;line-height:1.6}
+.stats b{color:#94efcf}.stats p{font-size:14px}
+.stats .levels p{display:flex;justify-content:space-between;margin-top:5px;font-size:15px}
+.filter{margin:14px 0 0;padding:0;border:0;min-width:0}
+input{position:absolute;opacity:0;width:1px;height:1px}
+label{display:inline-block;padding:6px 14px;border:1px solid #cad6df;border-radius:22px;
+ background:#fff;color:#40566a;font-size:14px;cursor:pointer;margin:0 6px 5px 0}
+input:focus-visible+label,summary:focus-visible{outline:3px solid #167ead;outline-offset:2px}
+input:checked+label{background:#126a5c;border-color:#126a5c;color:white}
+#errors:checked~.list>.both,#remaining:checked~.list>.passed,
+#level0:checked~.list>:not(.level0),#level1:checked~.list>:not(.level1),
+#level2:checked~.list>:not(.level2){display:none}
+details{border:1px solid #d7e1e9;border-radius:10px;background:white;margin:10px 0}
+summary{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;
+ border-radius:9px;flex-wrap:wrap}summary::-webkit-details-marker{display:none}
+summary:before{content:"＋";font-weight:bold;color:#276274}details[open]>summary:before{content:"−"}
+summary:hover,details[open]>summary{background:#ecf3f6}summary strong{flex:1}
+.id{font:600 15px Consolas,monospace;color:#365b72}
+.ok,.bad{display:inline-block;border-radius:6px;padding:3px 10px;font-size:14px}
+.ok{background:#ddf4ec;color:#115c49}.bad{background:#ffe7db;color:#922f12}
+section{padding:16px 18px 8px}section p{margin:5px 0 10px;white-space:pre-wrap}
+section details{background:#f8fafc}section summary{padding:12px 14px;font-size:15px}
+.warning{color:#a13411}pre{background:#162e42;color:#e4f5ff;padding:14px;
+ border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 Consolas,monospace;
+ max-height:32rem;overflow:auto}
+.scroll{overflow:auto;max-height:24rem;margin:8px 0 16px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;background:#fff;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid #dfe6ec;padding:6px 10px}
+th{background:#335165;color:#fff;position:sticky;top:0}
+tr.diff{background:#ffe5cd;color:#802c0d}footer{margin-top:22px}
+@media(max-width:760px){
+ body{padding:18px 12px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:12px}
+ .stats .levels{grid-column:1/-1;border-left:0;border-top:1px solid #ffffff36}
+ .stats strong{font-size:26px}.pair{grid-template-columns:minmax(0,1fr);gap:6px}
+ summary,section summary{gap:6px;padding:12px 10px}section{padding:10px 10px 4px}
+ summary strong{flex-basis:calc(100% - 125px)}.ok,.bad,label{font-size:13px;padding:4px 8px}
+ summary strong+.ok,summary strong+.bad{margin-left:22px}
+}
+</style></head><body>
+    <header><small>校园小卖部　/　第 14 周　/　自然语言转 SQL</small><h1>两轮 SQL 逐题对照</h1>
+    <div class="stats"><div><small>第一轮正确题数</small><strong>11 / 15</strong>
+        <p>正确率 73.3%　可执行 15 题</p></div><div><small>第二轮正确题数</small><strong>9 / 15</strong>
+        <p>正确率 60.0%　可执行 13 题</p></div><div class="levels"><small>按难度看正确题数</small>
+    <p>简单 <b>3 / 3　→　3 / 3</b></p><p>中等 <b>4 / 4　→　4 / 4</b></p><p>复杂 <b>4 / 8　→　2 / 8</b></p></div></div>
+    <p>第二轮改对 <b>0</b> 题，退步 <b>2</b> 题，两轮都答错 <b>4</b> 题。</p></header>
+    <main><h2>逐题核对</h2><p class="hint">展开题目查看评测意见、原始 SQL 和各组实测结果。橙色行与另一侧不同。
+    有排序要求时按位置比较，其余按行内容和重复次数比较。列别名不计分。Q08 另测截止日边界。</p>
+    <fieldset class="filter" aria-label="按答题结果或难度筛选"><input type="radio" name="filter" id="all" checked><label for="all">全部题目 15</label><input type="radio" name="filter" id="errors"><label for="errors">曾答错 6</label><input type="radio" name="filter" id="remaining"><label for="remaining">第二轮有误 6</label><input type="radio" name="filter" id="level0"><label for="level0">简单 3</label><input type="radio" name="filter" id="level1"><label for="level1">中等 4</label><input type="radio" name="filter" id="level2"><label for="level2">复杂 8</label><div class="list"><details class="both passed level0"><summary><span class="id">Q01</span>
+    <small>简单</small><strong>在售商品目录</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>顾客目前能在商品目录中看到哪些在售商品？缺货商品仍可展示。依次返回商品 ID、商品名称和当前售价。</p>
+    <p class="hint">对照顾客目录，商品和直属分类都应处于启用状态。逐项核对商品标识、名称和目录价，不能因库存为零而遗漏商品。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>商品和所属分类均须启用，没有按库存量过滤。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>商品与分类双重启用，缺货仍展示。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>SELECT p.ProductID, p.ProductName, p.SalePrice
+FROM dbo.Product p
+JOIN dbo.Category c ON c.CategoryID = p.CategoryID
+WHERE p.Status = 1 AND c.Status = 1
+ORDER BY p.ProductID;
+</pre>
+                    <h3>模型说明</h3><p>查询 dbo.Product 与 dbo.Category（按 CategoryID 连接），筛选商品和所属分类均启用的在售商品，不排除库存为 0 的缺货商品，返回商品 ID、名称和当前售价，按商品 ID 排序。</p></div><div><h3>第二轮原始 SQL</h3><pre>SELECT p.ProductID, p.ProductName, p.SalePrice
+FROM dbo.Product AS p
+JOIN dbo.Category AS c ON c.CategoryID = p.CategoryID
+WHERE p.Status = 1 AND c.Status = 1
+ORDER BY p.ProductID;
+</pre>
+                    <h3>模型说明</h3><p>查询使用 dbo.Product 与 dbo.Category，按 CategoryID 关联；筛选条件为商品与所属分类均启用（Status = 1），即“在售”。不关联库存表，因此缺货商品同样保留；按商品 ID 升序返回商品 ID、商品名称和当前售价。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SalePrice</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>3.50</td></tr><tr><td>2</td><td>纸巾</td><td>5.00</td></tr><tr><td>3</td><td>矿泉水</td><td>2.00</td></tr><tr><td>4</td><td>薯片</td><td>4.00</td></tr><tr><td>5</td><td>方便面</td><td>5.00</td></tr><tr><td>6</td><td>黑色中性笔</td><td>2.00</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level0"><summary><span class="id">Q02</span>
+    <small>简单</small><strong>库存预警</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>查出库存量严格低于预警下限的所有商品，包含库存为零且低于下限的商品。依次返回商品 ID、库存量和预警下限。</p>
+    <p class="hint">逐行比较库存表中的现存量和预警下限。两者相等时不报警，缺货且下限大于零时报警。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>直接比较现存量与下限，保留停用商品和低于下限的零库存商品。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>增加商品主表连接，按现存量严格低于下限筛选，没有排除停用商品。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>SELECT i.ProductID, i.Quantity, i.MinQuantity
+FROM dbo.Inventory AS i
+WHERE i.Quantity &lt; i.MinQuantity
+ORDER BY i.ProductID;
+</pre>
+                    <h3>模型说明</h3><p>查询 dbo.Inventory 表，筛选现存量严格小于预警下限的商品（包含库存为零的情况），返回商品 ID、库存量和预警下限，并按商品 ID 升序排列。</p></div><div><h3>第二轮原始 SQL</h3><pre>SELECT
+    p.ProductID,
+    i.Quantity,
+    i.MinQuantity
+FROM dbo.Inventory AS i
+INNER JOIN dbo.Product AS p
+    ON p.ProductID = i.ProductID
+WHERE i.Quantity &lt; i.MinQuantity
+ORDER BY p.ProductID;
+</pre>
+                    <h3>模型说明</h3><p>查询使用 `dbo.Inventory` 和 `dbo.Product`，通过 `ProductID` 连接。筛选条件为现存量严格小于库存预警下限，因此包含库存为零且低于下限的商品；返回商品 ID、库存量和预警下限，并按商品 ID 排序。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 4 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>1</td><td>6</td><td>20</td></tr><tr><td>2</td><td>5</td><td>10</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 4 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>1</td><td>6</td><td>20</td></tr><tr><td>2</td><td>5</td><td>10</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 4 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>1</td><td>6</td><td>20</td></tr><tr><td>2</td><td>5</td><td>10</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 4 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>1</td><td>6</td><td>20</td></tr><tr><td>2</td><td>5</td><td>10</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 4 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>10</td></tr><tr><td>3</td><td>10</td><td>15</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 4 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>10</td></tr><tr><td>3</td><td>10</td><td>15</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 4 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>10</td></tr><tr><td>3</td><td>10</td><td>15</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 4 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Quantity</th><th>MinQuantity</th></tr></thead><tbody><tr><td>2</td><td>3</td><td>10</td></tr><tr><td>3</td><td>10</td><td>15</td></tr><tr><td>6</td><td>0</td><td>5</td></tr><tr><td>7</td><td>0</td><td>10</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level0"><summary><span class="id">Q03</span>
+    <small>简单</small><strong>已完成销售单</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>列出所有已完成的销售订单，每单一行，依次返回销售单号、结算时间和实收金额。</p>
+    <p class="hint">以已完成销售单的单号清单核对行数和唯一性。每单实收为该单原价总额减优惠金额，结算时间保留到秒。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>逐单读取已完成订单的结算时间和实收。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>限定已完成订单，按单返回单号、结算时间与实收。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>SELECT SaleNo, SaleTime, PayableAmount
+FROM dbo.SaleOrder
+WHERE Status = &#x27;COMPLETED&#x27;
+ORDER BY SaleTime, SaleNo;
+</pre>
+                    <h3>模型说明</h3><p>使用 dbo.SaleOrder 表，筛选 Status 为 COMPLETED 的已完成订单，返回销售单号 SaleNo、结算时间 SaleTime 和实收金额 PayableAmount，每单一行，按结算时间和销售单号排序。</p></div><div><h3>第二轮原始 SQL</h3><pre>SELECT SaleNo, SaleTime, PayableAmount
+FROM dbo.SaleOrder
+WHERE Status = &#x27;COMPLETED&#x27;
+ORDER BY SaleTime, SaleNo;
+</pre>
+                    <h3>模型说明</h3><p>查询 `dbo.SaleOrder` 表中状态为 `COMPLETED` 的已完成订单，按结算时间、销售单号排序，返回销售单号、结算时间和实收金额，每单一行。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 7 行</h3>
+        <div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 7 行</h3>
+        <div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 17 行</h3>
+        <div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-ADV-1</td><td>2026-12-12T08:00:00</td><td>3.80</td></tr><tr><td>SO-ADV-2</td><td>2026-12-12T10:00:00</td><td>1.90</td></tr><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-ADV-3</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-4</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-5</td><td>2026-12-14T08:00:00</td><td>3.32</td></tr><tr><td>SO-ADV-6</td><td>2026-12-15T08:00:00</td><td>17.10</td></tr><tr><td>SO-ADV-7</td><td>2026-12-16T08:00:00</td><td>18.50</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-ADV-8</td><td>2026-12-18T09:00:00</td><td>9.50</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-ADV-9</td><td>2026-12-19T08:00:00</td><td>3.80</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr><tr><td>SO-ADV-10</td><td>2026-12-19T10:00:01</td><td>5.22</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 17 行</h3><div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-ADV-1</td><td>2026-12-12T08:00:00</td><td>3.80</td></tr><tr><td>SO-ADV-10</td><td>2026-12-19T10:00:01</td><td>5.22</td></tr><tr><td>SO-ADV-2</td><td>2026-12-12T10:00:00</td><td>1.90</td></tr><tr><td>SO-ADV-3</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-4</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-5</td><td>2026-12-14T08:00:00</td><td>3.32</td></tr><tr><td>SO-ADV-6</td><td>2026-12-15T08:00:00</td><td>17.10</td></tr><tr><td>SO-ADV-7</td><td>2026-12-16T08:00:00</td><td>18.50</td></tr><tr><td>SO-ADV-8</td><td>2026-12-18T09:00:00</td><td>9.50</td></tr><tr><td>SO-ADV-9</td><td>2026-12-19T08:00:00</td><td>3.80</td></tr><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 17 行</h3>
+        <div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-ADV-1</td><td>2026-12-12T08:00:00</td><td>3.80</td></tr><tr><td>SO-ADV-2</td><td>2026-12-12T10:00:00</td><td>1.90</td></tr><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-ADV-3</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-4</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-5</td><td>2026-12-14T08:00:00</td><td>3.32</td></tr><tr><td>SO-ADV-6</td><td>2026-12-15T08:00:00</td><td>17.10</td></tr><tr><td>SO-ADV-7</td><td>2026-12-16T08:00:00</td><td>18.50</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-ADV-8</td><td>2026-12-18T09:00:00</td><td>9.50</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-ADV-9</td><td>2026-12-19T08:00:00</td><td>3.80</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr><tr><td>SO-ADV-10</td><td>2026-12-19T10:00:01</td><td>5.22</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 17 行</h3><div class="scroll"><table><thead><tr><th>SaleNo</th><th>SaleTime</th><th>PayableAmount</th></tr></thead><tbody><tr><td>SO-ADV-1</td><td>2026-12-12T08:00:00</td><td>3.80</td></tr><tr><td>SO-ADV-10</td><td>2026-12-19T10:00:01</td><td>5.22</td></tr><tr><td>SO-ADV-2</td><td>2026-12-12T10:00:00</td><td>1.90</td></tr><tr><td>SO-ADV-3</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-4</td><td>2026-12-13T08:00:00</td><td>12.35</td></tr><tr><td>SO-ADV-5</td><td>2026-12-14T08:00:00</td><td>3.32</td></tr><tr><td>SO-ADV-6</td><td>2026-12-15T08:00:00</td><td>17.10</td></tr><tr><td>SO-ADV-7</td><td>2026-12-16T08:00:00</td><td>18.50</td></tr><tr><td>SO-ADV-8</td><td>2026-12-18T09:00:00</td><td>9.50</td></tr><tr><td>SO-ADV-9</td><td>2026-12-19T08:00:00</td><td>3.80</td></tr><tr><td>SO-DEMO-001</td><td>2026-12-12T23:59:59</td><td>10.00</td></tr><tr><td>SO-DEMO-002</td><td>2026-12-13T00:00:00</td><td>18.00</td></tr><tr><td>SO-DEMO-003</td><td>2026-12-19T23:59:59</td><td>15.00</td></tr><tr><td>SO-W14-1</td><td>2026-11-19T23:59:59</td><td>5.00</td></tr><tr><td>SO-W14-2</td><td>2026-12-17T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-3</td><td>2026-12-18T11:15:00</td><td>52.25</td></tr><tr><td>SO-W14-4</td><td>2026-12-19T09:15:00</td><td>6.65</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level1"><summary><span class="id">Q04</span>
+    <small>中等</small><strong>供应商实际供货去重</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>各供应商曾有哪些商品实际入库？同一供应商多次交付相同商品只列一次，依次返回供应商 ID、供应商名称、商品 ID 和商品名称。</p>
+    <p class="hint">从已收货的采购单逐单核对明细，按供应商 ID 和商品 ID 去重。草稿和取消的采购单不能证明商品已交付。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>按已入库单连接供应商与采购明细，按供应商、商品组合去重。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>按已入库单连接采购明细，供应商和商品组合去重。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>SELECT DISTINCT
+    s.SupplierID,
+    s.SupplierName,
+    p.ProductID,
+    p.ProductName
+FROM dbo.Supplier s
+JOIN dbo.PurchaseOrder po ON po.SupplierID = s.SupplierID
+JOIN dbo.PurchaseItem pi ON pi.PurchaseID = po.PurchaseID
+JOIN dbo.Product p ON p.ProductID = pi.ProductID
+WHERE po.Status = &#x27;RECEIVED&#x27;
+ORDER BY s.SupplierID, p.ProductID;
+</pre>
+                    <h3>模型说明</h3><p>查询使用 dbo.Supplier、dbo.PurchaseOrder、dbo.PurchaseItem 和 dbo.Product 四张表：以供应商 ID 关联采购单，以采购单 ID 关联采购明细，以商品 ID 关联商品表；筛选已入库（Status = &#x27;RECEIVED&#x27;）的采购单；通过 DISTINCT 去除同一供应商重复交付相同商品的记录，最后按供应商 ID、商品 ID 排序返回供应商 ID、供应商名称、商品 ID 和商品名称。</p></div><div><h3>第二轮原始 SQL</h3><pre>SELECT DISTINCT
+    s.SupplierID,
+    s.SupplierName,
+    p.ProductID,
+    p.ProductName
+FROM dbo.Supplier AS s
+INNER JOIN dbo.PurchaseOrder AS po
+    ON po.SupplierID = s.SupplierID
+INNER JOIN dbo.PurchaseItem AS pi
+    ON pi.PurchaseID = po.PurchaseID
+INNER JOIN dbo.Product AS p
+    ON p.ProductID = pi.ProductID
+WHERE po.Status = &#x27;RECEIVED&#x27;
+ORDER BY s.SupplierID, s.SupplierName, p.ProductID, p.ProductName;
+</pre>
+                    <h3>模型说明</h3><p>查询从 dbo.Supplier 出发，经 PurchaseOrder.SupplierID 关联供应商的采购单，再经 PurchaseItem.PurchaseID 关联采购明细，经 ProductID 关联商品；用 po.Status = &#x27;RECEIVED&#x27; 限定只统计已入库采购单，用 DISTINCT 对供应商与商品的组合去重，使多次交付同一商品只出现一次，最后按供应商 ID、供应商名称、商品 ID、商品名称排序返回。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 7 行</h3>
+        <div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>1</td><td>可口可乐</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>1</td><td>可口可乐</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 7 行</h3>
+        <div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>1</td><td>可口可乐</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>SupplierID</th><th>SupplierName</th><th>ProductID</th><th>ProductName</th></tr></thead><tbody><tr><td>1</td><td>校园供货商</td><td>1</td><td>可口可乐</td></tr><tr><td>1</td><td>校园供货商</td><td>2</td><td>纸巾</td></tr><tr><td>2</td><td>食品批发商</td><td>1</td><td>可口可乐</td></tr><tr><td>2</td><td>食品批发商</td><td>3</td><td>矿泉水</td></tr><tr><td>2</td><td>食品批发商</td><td>4</td><td>薯片</td></tr><tr><td>2</td><td>食品批发商</td><td>5</td><td>方便面</td></tr><tr><td>2</td><td>食品批发商</td><td>6</td><td>黑色中性笔</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level1"><summary><span class="id">Q05</span>
+    <small>中等</small><strong>近七日实收</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>截至 2026 年 12 月 19 日，含当天在内的最近 7 个自然日，全店一共实收了多少钱？只返回一个金额，没有销售时返回 0。</p>
+    <p class="hint">核对 12 月 13 日零点至 12 月 20 日零点之前的已完成订单。每单实收只累计一次，不能因订单含多种商品而重复计入。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>取 13 日起至 20 日零点前，按已完成订单汇总实收，无记录补零。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>直接写出 13 日至 20 日零点前的区间，按单汇总已完成实收，无记录补零。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH d AS (
+    SELECT DATEADD(day, -6, CAST(&#x27;2026-12-19&#x27; AS date)) AS StartDate,
+           CAST(&#x27;2026-12-19&#x27; AS date) AS EndDate
+)
+SELECT COALESCE(SUM(o.PayableAmount), 0) AS TotalPayable
+FROM dbo.SaleOrder o
+CROSS JOIN d
+WHERE o.Status = &#x27;COMPLETED&#x27;
+  AND o.SaleTime &gt;= d.StartDate
+  AND o.SaleTime &lt; DATEADD(day, 1, d.EndDate);
+</pre>
+                    <h3>模型说明</h3><p>查询使用 dbo.SaleOrder 表，通过 CTE 计算 2026-12-13 至 2026-12-19 的日期范围；筛选 Status 为 COMPLETED 且 SaleTime 落在该 7 个自然日内（含当天）的订单，对 PayableAmount 求和，无订单时返回 0。</p></div><div><h3>第二轮原始 SQL</h3><pre>SELECT COALESCE(SUM(so.PayableAmount), 0) AS TotalPayable
+FROM dbo.SaleOrder AS so
+WHERE so.Status = &#x27;COMPLETED&#x27;
+  AND so.SaleTime &gt;= &#x27;2026-12-13 00:00:00&#x27;
+  AND so.SaleTime &lt; &#x27;2026-12-20 00:00:00&#x27;;
+</pre>
+                    <h3>模型说明</h3><p>查询 `dbo.SaleOrder` 表，筛选状态为 `COMPLETED` 且 `SaleTime` 落在 2026-12-13 00:00:00 至 2026-12-20 00:00:00（不含）之间的订单，即含 12 月 19 日在内的最近 7 个自然日；对每单 `PayableAmount` 求和，无销售时用 `COALESCE` 返回 0。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 1 行</h3>
+        <div class="scroll"><table><thead><tr><th>TotalPayable</th></tr></thead><tbody><tr><td>144.15</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 1 行</h3><div class="scroll"><table><thead><tr><th>NetSales</th></tr></thead><tbody><tr><td>144.15</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 1 行</h3>
+        <div class="scroll"><table><thead><tr><th>TotalPayable</th></tr></thead><tbody><tr><td>144.15</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 1 行</h3><div class="scroll"><table><thead><tr><th>NetSales</th></tr></thead><tbody><tr><td>144.15</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 1 行</h3>
+        <div class="scroll"><table><thead><tr><th>TotalPayable</th></tr></thead><tbody><tr><td>226.29</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 1 行</h3><div class="scroll"><table><thead><tr><th>NetSales</th></tr></thead><tbody><tr><td>226.29</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 1 行</h3>
+        <div class="scroll"><table><thead><tr><th>TotalPayable</th></tr></thead><tbody><tr><td>226.29</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 1 行</h3><div class="scroll"><table><thead><tr><th>NetSales</th></tr></thead><tbody><tr><td>226.29</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level1"><summary><span class="id">Q06</span>
+    <small>中等</small><strong>销量前五</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>历史销量最高的五种商品是什么？只考虑有销量的商品，依次返回商品 ID、商品名称和累计销量。按销量从高到低排列，销量相同时商品 ID 小的优先，最多五行。</p>
+    <p class="hint">按商品加总所有已完成销售明细的件数，不能用明细行数代替。复核前五名和第五名处的并列顺序。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>按商品汇总已完成订单的销售件数，销量降序，同量按 ID 升序取前五。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>按已完成销售件数降序、商品 ID 升序，保留前五种。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>SELECT TOP (5)
+    p.ProductID,
+    p.ProductName,
+    SUM(si.Quantity) AS TotalQuantity
+FROM dbo.SaleOrder AS so
+INNER JOIN dbo.SaleItem AS si ON si.SaleID = so.SaleID
+INNER JOIN dbo.Product AS p ON p.ProductID = si.ProductID
+WHERE so.Status = &#x27;COMPLETED&#x27;
+GROUP BY p.ProductID, p.ProductName
+HAVING SUM(si.Quantity) &gt; 0
+ORDER BY TotalQuantity DESC, p.ProductID ASC;
+</pre>
+                    <h3>模型说明</h3><p>查询使用 dbo.SaleOrder、dbo.SaleItem 和 dbo.Product，通过 SaleID 关联订单与明细、通过 ProductID 关联明细与商品。筛选条件为订单状态 COMPLETED，并按商品汇总明细件数 Quantity 作为累计销量，仅保留累计销量大于 0 的商品；按累计销量降序、商品 ID 升序排序，取前五行，返回商品 ID、商品名称和累计销量。</p></div><div><h3>第二轮原始 SQL</h3><pre>SELECT TOP (5)
+    p.ProductID,
+    p.ProductName,
+    SUM(si.Quantity) AS TotalQuantity
+FROM dbo.SaleOrder AS so
+JOIN dbo.SaleItem AS si ON si.SaleID = so.SaleID
+JOIN dbo.Product AS p ON p.ProductID = si.ProductID
+WHERE so.Status = &#x27;COMPLETED&#x27;
+GROUP BY p.ProductID, p.ProductName
+HAVING SUM(si.Quantity) &gt; 0
+ORDER BY SUM(si.Quantity) DESC, p.ProductID ASC;
+</pre>
+                    <h3>模型说明</h3><p>用到 dbo.SaleOrder、dbo.SaleItem、dbo.Product 三张表。SaleItem 通过 SaleID 关联已完成的 SaleOrder，通过 ProductID 关联商品；只统计 Status = &#x27;COMPLETED&#x27; 的销售明细，按商品分组汇总 Quantity 作为累计销量，并要求销量大于 0；按累计销量降序、商品 ID 升序排列，取前五行。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>TotalQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>25</td></tr><tr><td>3</td><td>矿泉水</td><td>25</td></tr><tr><td>6</td><td>黑色中性笔</td><td>3</td></tr><tr><td>4</td><td>薯片</td><td>2</td></tr><tr><td>5</td><td>方便面</td><td>2</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SoldQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>25</td></tr><tr><td>3</td><td>矿泉水</td><td>25</td></tr><tr><td>6</td><td>黑色中性笔</td><td>3</td></tr><tr><td>4</td><td>薯片</td><td>2</td></tr><tr><td>5</td><td>方便面</td><td>2</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>TotalQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>25</td></tr><tr><td>3</td><td>矿泉水</td><td>25</td></tr><tr><td>6</td><td>黑色中性笔</td><td>3</td></tr><tr><td>4</td><td>薯片</td><td>2</td></tr><tr><td>5</td><td>方便面</td><td>2</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SoldQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>25</td></tr><tr><td>3</td><td>矿泉水</td><td>25</td></tr><tr><td>6</td><td>黑色中性笔</td><td>3</td></tr><tr><td>4</td><td>薯片</td><td>2</td></tr><tr><td>5</td><td>方便面</td><td>2</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>TotalQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>34</td></tr><tr><td>3</td><td>矿泉水</td><td>30</td></tr><tr><td>4</td><td>薯片</td><td>8</td></tr><tr><td>5</td><td>方便面</td><td>5</td></tr><tr><td>2</td><td>纸巾</td><td>3</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SoldQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>34</td></tr><tr><td>3</td><td>矿泉水</td><td>30</td></tr><tr><td>4</td><td>薯片</td><td>8</td></tr><tr><td>5</td><td>方便面</td><td>5</td></tr><tr><td>2</td><td>纸巾</td><td>3</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>TotalQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>34</td></tr><tr><td>3</td><td>矿泉水</td><td>30</td></tr><tr><td>4</td><td>薯片</td><td>8</td></tr><tr><td>5</td><td>方便面</td><td>5</td></tr><tr><td>2</td><td>纸巾</td><td>3</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>ProductName</th><th>SoldQuantity</th></tr></thead><tbody><tr><td>1</td><td>可口可乐</td><td>34</td></tr><tr><td>3</td><td>矿泉水</td><td>30</td></tr><tr><td>4</td><td>薯片</td><td>8</td></tr><tr><td>5</td><td>方便面</td><td>5</td></tr><tr><td>2</td><td>纸巾</td><td>3</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level1"><summary><span class="id">Q07</span>
+    <small>中等</small><strong>分类折前销售额</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>各商品分类的历史折前销售额是多少？只统计直接归属该分类的商品，不向上级汇总。所有分类均要列出，没有销售的记 0。依次返回分类 ID、分类名称和折前销售额。</p>
+    <p class="hint">核对已完成订单中的成交单价乘件数，按商品直属分类加总。分类数应等于分类表行数，各分类合计应等于全店已完成销售单的原价总额。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>先过滤已完成明细再按直属分类汇总，外连接所有分类补零。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>在分组前排除未成交明细，按直属分类汇总后补齐零销售分类。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH SalesByCategory AS (
+    SELECT p.CategoryID,
+           SUM(si.LineAmount) AS GrossSales
+    FROM dbo.SaleItem si
+    JOIN dbo.SaleOrder so ON si.SaleID = so.SaleID
+    JOIN dbo.Product p ON si.ProductID = p.ProductID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+    GROUP BY p.CategoryID
+)
+SELECT c.CategoryID,
+       c.CategoryName,
+       ISNULL(s.GrossSales, 0) AS GrossSales
+FROM dbo.Category c
+LEFT JOIN SalesByCategory s ON c.CategoryID = s.CategoryID
+ORDER BY c.CategoryID;
+</pre>
+                    <h3>模型说明</h3><p>查询使用 dbo.Category、dbo.Product、dbo.SaleItem、dbo.SaleOrder 表：SaleItem 通过 SaleID 关联 SaleOrder，通过 ProductID 关联 Product，再按 Product.CategoryID 归类；筛选 SaleOrder.Status = &#x27;COMPLETED&#x27; 的已完成订单。统计方法为按商品直接所属分类汇总明细行金额 LineAmount，Category 左连接汇总结果，无销售的分类金额记为 0，并按分类 ID 升序返回分类 ID、分类名称和折前销售额。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH SalesByCategory AS (
+    SELECT p.CategoryID,
+           SUM(si.LineAmount) AS TotalLineAmount
+    FROM dbo.SaleOrder so
+    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID
+    JOIN dbo.Product p ON p.ProductID = si.ProductID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+    GROUP BY p.CategoryID
+)
+SELECT c.CategoryID,
+       c.CategoryName,
+       ISNULL(sc.TotalLineAmount, 0) AS TotalSales
+FROM dbo.Category c
+LEFT JOIN SalesByCategory sc ON sc.CategoryID = c.CategoryID
+ORDER BY c.CategoryID;
+</pre>
+                    <h3>模型说明</h3><p>用到的表：dbo.Category（全部列出的分类）、dbo.Product（商品到分类的归属）、dbo.SaleOrder（订单状态与销售时间范围）、dbo.SaleItem（明细件数金额）。连接：CTE 内 SaleOrder.SaleID = SaleItem.SaleID、SaleItem.ProductID = Product.ProductID；外层 Category.CategoryID 左连接 CTE 的分类 ID。筛选：仅统计 Status = &#x27;COMPLETED&#x27; 的订单，商品直接归属自身 CategoryID，不向上级汇总；未限定时间范围。统计方法：按分类对明细行 LineAmount 求和（已完成为唯一统计范围），再用左连接保留所有分类，无销售的分类以 ISNULL 记为 0，按分类 ID 排序。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>GrossSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>137.50</td></tr><tr><td>3</td><td>零食</td><td>18.00</td></tr><tr><td>4</td><td>日用品</td><td>5.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>GrossSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>137.50</td></tr><tr><td>3</td><td>零食</td><td>18.00</td></tr><tr><td>4</td><td>日用品</td><td>5.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>TotalSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>137.50</td></tr><tr><td>3</td><td>零食</td><td>18.00</td></tr><tr><td>4</td><td>日用品</td><td>5.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>GrossSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>137.50</td></tr><tr><td>3</td><td>零食</td><td>18.00</td></tr><tr><td>4</td><td>日用品</td><td>5.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>GrossSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>179.00</td></tr><tr><td>3</td><td>零食</td><td>58.00</td></tr><tr><td>4</td><td>日用品</td><td>15.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>GrossSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>179.00</td></tr><tr><td>3</td><td>零食</td><td>58.00</td></tr><tr><td>4</td><td>日用品</td><td>15.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>TotalSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>179.00</td></tr><tr><td>3</td><td>零食</td><td>58.00</td></tr><tr><td>4</td><td>日用品</td><td>15.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>CategoryID</th><th>CategoryName</th><th>GrossSales</th></tr></thead><tbody><tr><td>1</td><td>食品</td><td>0.00</td></tr><tr><td>2</td><td>饮料</td><td>179.00</td></tr><tr><td>3</td><td>零食</td><td>58.00</td></tr><tr><td>4</td><td>日用品</td><td>15.00</td></tr><tr><td>5</td><td>文具</td><td>6.00</td></tr></tbody></table></div></div></div></section></details></section></details><details class="error level2"><summary><span class="id">Q08</span>
+    <small>复杂</small><strong>七日复购</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 未执行成功</span></summary>
+    <section><h3>业务问题</h3><p>截至 2026 年 12 月 19 日结束，所有顾客账号的首购和次购情况如何？每张成交订单算一次购买，按结算时间先后认定，同一时刻按销售单 ID 从小到大。次购在首购后 168 小时以内（含同一时刻和恰满 168 小时）算七日复购。依次返回账号 ID、首单 ID、首购时间、次单 ID、次购时间、七日复购标记（是为 1，否则为 0）。时间精确到秒，缺失的单号和时间留空，从未购买的顾客也要列出。按账号 ID 升序。</p>
+    <p class="hint">从所有 CUSTOMER 账号逐一核对订单归属，仅计已完成销售单。按结算时间和销售单 ID 两级排序，取前两笔，跨日次数不能代替精确的时间差。只有一单或没有订单的复购标记均为 0。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>先后顺序和 168 小时判断正确，但排序前遗漏截止日，重点核对跨日样例。</p>
+                     <p class="warning">未通过截止日加测</p></div><div><h3>第二轮执行前复核</h3><p>加入了截止时间，但用加号连接两个 datetime2 值，需确认 SQL Server 的类型检查。</p>
+                     <p class="warning">未通过基础样例、扩展样例、截止日加测</p></div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH Purchases AS (
+    SELECT o.UserID, s.SaleID, s.SaleTime,
+           ROW_NUMBER() OVER (PARTITION BY o.UserID ORDER BY s.SaleTime ASC, s.SaleID ASC) AS rn
+    FROM dbo.SaleOrder s
+    JOIN app.SaleOwner o ON o.SaleID = s.SaleID
+    JOIN app.AppUser u ON u.UserID = o.UserID
+    WHERE s.Status = &#x27;COMPLETED&#x27; AND u.RoleName = &#x27;CUSTOMER&#x27;
+)
+SELECT u.UserID,
+       p1.SaleID AS FirstSaleID,
+       p1.SaleTime AS FirstSaleTime,
+       p2.SaleID AS SecondSaleID,
+       p2.SaleTime AS SecondSaleTime,
+       CASE WHEN p2.SaleTime IS NOT NULL
+             AND DATEDIFF(SECOND, p1.SaleTime, p2.SaleTime) &lt;= 168 * 3600
+            THEN 1 ELSE 0 END AS Repurchase7Days
+FROM app.AppUser u
+LEFT JOIN Purchases p1 ON p1.UserID = u.UserID AND p1.rn = 1
+LEFT JOIN Purchases p2 ON p2.UserID = u.UserID AND p2.rn = 2
+WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+ORDER BY u.UserID ASC;
+</pre>
+                    <h3>模型说明</h3><p>用到 app.AppUser（筛出 RoleName=&#x27;CUSTOMER&#x27; 的全部顾客账号）、app.SaleOwner（按 SaleID 关联订单归属账号）、dbo.SaleOrder（筛出 Status=&#x27;COMPLETED&#x27; 的成交订单，取 SaleTime）。以顾客账号分区，按 SaleTime 升序、SaleID 升序用 ROW_NUMBER 编号，取第 1 条为首购、第 2 条为次购；对顾客表做左连接以保留从未购买的顾客，缺失处为空。七日复购标记按 DATEDIFF 秒差是否不超过 168×3600（含恰好满 168 小时）判定，结果按账号 ID 升序排列。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH RankedOrders AS (
+    SELECT
+        u.UserID,
+        so.SaleID,
+        so.SaleTime,
+        ROW_NUMBER() OVER (
+            PARTITION BY u.UserID
+            ORDER BY so.SaleTime ASC, so.SaleID ASC
+        ) AS rn
+    FROM app.AppUser AS u
+    INNER JOIN app.SaleOwner AS o ON o.UserID = u.UserID
+    INNER JOIN dbo.SaleOrder AS so ON so.SaleID = o.SaleID
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+      AND so.Status = &#x27;COMPLETED&#x27;
+      AND so.SaleTime &lt;= CAST(&#x27;2026-12-19&#x27; AS datetime2(0)) + CAST(&#x27;23:59:59&#x27; AS datetime2(0))
+)
+SELECT
+    u.UserID,
+    f.SaleID AS FirstSaleID,
+    f.SaleTime AS FirstSaleTime,
+    s.SaleID AS SecondSaleID,
+    s.SaleTime AS SecondSaleTime,
+    CASE
+        WHEN s.SaleID IS NOT NULL
+         AND DATEDIFF(SECOND, f.SaleTime, s.SaleTime) &lt;= 168 * 3600
+        THEN 1
+        ELSE 0
+    END AS IsSevenDayRepeat
+FROM app.AppUser AS u
+LEFT JOIN RankedOrders AS f ON f.UserID = u.UserID AND f.rn = 1
+LEFT JOIN RankedOrders AS s ON s.UserID = u.UserID AND s.rn = 2
+WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+ORDER BY u.UserID;
+</pre>
+                    <h3>模型说明</h3><p>使用 app.AppUser 筛选 RoleName=&#x27;CUSTOMER&#x27; 的顾客账号，通过 app.SaleOwner 关联 dbo.SaleOrder，仅取 Status=&#x27;COMPLETED&#x27; 且 SaleTime 不晚于 2026-12-19 23:59:59 的成交订单；按 SaleTime、SaleID 排序用 ROW_NUMBER 取每账号第 1、2 张订单，左连接保留无购买（无首购、无次购）及仅有首购的顾客；用 DATEDIFF 按秒判断次购是否在首购后 168 小时内（含恰好 168 小时），满足为 1，否则 0（无次购也为 0）。</p></div></section></details><details><summary><strong>另存的修订 SQL · 不计入两轮成绩</strong>
+        复测通过 3 / 3 组</summary>
+        <section><pre>-- Codex 复核修订，单独验证，不计入模型得分。使用次日零点作为不含上界，按秒比较时长。
+WITH RankedOrders AS (
+    SELECT
+        u.UserID,
+        so.SaleID,
+        so.SaleTime,
+        ROW_NUMBER() OVER (
+            PARTITION BY u.UserID
+            ORDER BY so.SaleTime ASC, so.SaleID ASC
+        ) AS rn
+    FROM app.AppUser AS u
+    INNER JOIN app.SaleOwner AS o ON o.UserID = u.UserID
+    INNER JOIN dbo.SaleOrder AS so ON so.SaleID = o.SaleID
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+      AND so.Status = &#x27;COMPLETED&#x27;
+      AND so.SaleTime &lt; &#x27;20261220&#x27;
+)
+SELECT
+    u.UserID,
+    f.SaleID AS FirstSaleID,
+    f.SaleTime AS FirstSaleTime,
+    s.SaleID AS SecondSaleID,
+    s.SaleTime AS SecondSaleTime,
+    CASE
+        WHEN s.SaleID IS NOT NULL
+         AND DATEDIFF_BIG(SECOND, f.SaleTime, s.SaleTime) &lt;= 168 * 3600
+        THEN 1
+        ELSE 0
+    END AS IsSevenDayRepeat
+FROM app.AppUser AS u
+LEFT JOIN RankedOrders AS f ON f.UserID = u.UserID AND f.rn = 1
+LEFT JOIN RankedOrders AS s ON s.UserID = u.UserID AND s.rn = 2
+WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+ORDER BY u.UserID;
+</pre></section></details><details open><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 未执行成功</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 2 行</h3>
+        <div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstSaleTime</th><th>SecondSaleID</th><th>SecondSaleTime</th><th>Repurchase7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测</h3>
+        <p class="warning">SQL Server 执行错误 (&#x27;42000&#x27;, &#x27;[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]操作数数据类型 datetime2 对于 add 运算符无效。 (8117) (SQLExecDirectW)&#x27;)</p><p>无返回结果</p></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr class="diff"><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr class="diff"><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div></section></details><details open><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 未执行成功</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstSaleTime</th><th>SecondSaleID</th><th>SecondSaleTime</th><th>Repurchase7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>17</td><td>2026-12-18T09:00:00</td><td>1</td></tr><tr><td>4</td><td>14</td><td>2026-12-14T08:00:00</td><td>15</td><td>2026-12-15T08:00:00</td><td>1</td></tr><tr><td>5</td><td>NULL</td><td>NULL</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr><td>6</td><td>10</td><td>2026-12-12T08:00:00</td><td>18</td><td>2026-12-19T08:00:00</td><td>1</td></tr><tr><td>7</td><td>11</td><td>2026-12-12T10:00:00</td><td>19</td><td>2026-12-19T10:00:01</td><td>0</td></tr><tr><td>8</td><td>12</td><td>2026-12-13T08:00:00</td><td>13</td><td>2026-12-13T08:00:00</td><td>1</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>17</td><td>2026-12-18T09:00:00</td><td>1</td></tr><tr><td>4</td><td>14</td><td>2026-12-14T08:00:00</td><td>15</td><td>2026-12-15T08:00:00</td><td>1</td></tr><tr><td>5</td><td>NULL</td><td>NULL</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr><td>6</td><td>10</td><td>2026-12-12T08:00:00</td><td>18</td><td>2026-12-19T08:00:00</td><td>1</td></tr><tr><td>7</td><td>11</td><td>2026-12-12T10:00:00</td><td>19</td><td>2026-12-19T10:00:01</td><td>0</td></tr><tr><td>8</td><td>12</td><td>2026-12-13T08:00:00</td><td>13</td><td>2026-12-13T08:00:00</td><td>1</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测</h3>
+        <p class="warning">SQL Server 执行错误 (&#x27;42000&#x27;, &#x27;[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]操作数数据类型 datetime2 对于 add 运算符无效。 (8117) (SQLExecDirectW)&#x27;)</p><p>无返回结果</p></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr class="diff"><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>17</td><td>2026-12-18T09:00:00</td><td>1</td></tr><tr class="diff"><td>4</td><td>14</td><td>2026-12-14T08:00:00</td><td>15</td><td>2026-12-15T08:00:00</td><td>1</td></tr><tr class="diff"><td>5</td><td>NULL</td><td>NULL</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr class="diff"><td>6</td><td>10</td><td>2026-12-12T08:00:00</td><td>18</td><td>2026-12-19T08:00:00</td><td>1</td></tr><tr class="diff"><td>7</td><td>11</td><td>2026-12-12T10:00:00</td><td>19</td><td>2026-12-19T10:00:01</td><td>0</td></tr><tr class="diff"><td>8</td><td>12</td><td>2026-12-13T08:00:00</td><td>13</td><td>2026-12-13T08:00:00</td><td>1</td></tr></tbody></table></div></div></div></section></details><details open><summary><strong>截止日加测</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 未执行成功</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 2 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstSaleTime</th><th>SecondSaleID</th><th>SecondSaleTime</th><th>Repurchase7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr class="diff"><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>10</td><td>2026-12-20T00:00:00</td><td>1</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr class="diff"><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测</h3>
+        <p class="warning">SQL Server 执行错误 (&#x27;42000&#x27;, &#x27;[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]操作数数据类型 datetime2 对于 add 运算符无效。 (8117) (SQLExecDirectW)&#x27;)</p><p>无返回结果</p></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr class="diff"><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr class="diff"><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div></section></details></section></details><details class="error level2"><summary><span class="id">Q09</span>
+    <small>复杂</small><strong>最长连续零销量</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 有误</span></summary>
+    <section><h3>业务问题</h3><p>在 2026 年 12 月 13 日至 19 日这七个自然日里，每种商品最长连续多少天没有销量？只统计这七天，首尾日期都要考虑。连续零销量区间等长时取开始最早的一段。包含停用商品，整周未售的列出完整七天，每天都有成交的起止日期留空、天数记 0。依次返回商品 ID、起始日期、结束日期、连续零销量天数，按商品 ID 升序。</p>
+    <p class="hint">每个商品逐日记录是否有已成交明细。连续无成交的日期组成一段，核对首次成交前、成交之间和最后成交后三类空档，再处理整周未售、每日有售及等长并列三类边界。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>七天日历有界递归。整周未售时错误地把两端日期改为空，需检查七天未售的商品。</p>
+                     <p class="warning">未通过基础样例、扩展样例</p></div><div><h3>第二轮执行前复核</h3><p>能保留整周未售日期，但最终按商品和组号汇总时未区分零销量和有销量，可能合并两种状态。</p>
+                     <p class="warning">未通过扩展样例</p></div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH DateList AS (
+    SELECT CAST(&#x27;2026-12-13&#x27; AS date) AS D
+    UNION ALL
+    SELECT DATEADD(day, 1, D)
+    FROM DateList
+    WHERE D &lt; &#x27;2026-12-19&#x27;
+),
+Products AS (
+    SELECT ProductID FROM dbo.Product
+),
+SoldDays AS (
+    SELECT DISTINCT si.ProductID, CAST(so.SaleTime AS date) AS D
+    FROM dbo.SaleItem si
+    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+      AND so.SaleTime &gt;= &#x27;2026-12-13&#x27; AND so.SaleTime &lt; &#x27;2026-12-20&#x27;
+),
+Flags AS (
+    SELECT p.ProductID, d.D,
+           CASE WHEN sd.ProductID IS NULL THEN 1 ELSE 0 END AS IsZero
+    FROM Products p
+    CROSS JOIN DateList d
+    LEFT JOIN SoldDays sd ON sd.ProductID = p.ProductID AND sd.D = d.D
+),
+Grouped AS (
+    SELECT ProductID, D, IsZero,
+           DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY ProductID, IsZero ORDER BY D), D) AS GrpKey
+    FROM Flags
+),
+Runs AS (
+    SELECT ProductID, MIN(D) AS StartDate, MAX(D) AS EndDate, COUNT(*) AS RunDays
+    FROM Grouped
+    WHERE IsZero = 1
+    GROUP BY ProductID, IsZero, GrpKey
+),
+BestRun AS (
+    SELECT ProductID, StartDate, EndDate, RunDays,
+           ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY RunDays DESC, StartDate ASC) AS rn
+    FROM Runs
+)
+SELECT p.ProductID,
+       CASE WHEN br.RunDays = 7 THEN NULL ELSE br.StartDate END AS StartDate,
+       CASE WHEN br.RunDays = 7 THEN NULL ELSE br.EndDate END AS EndDate,
+       ISNULL(br.RunDays, 0) AS ZeroDays
+FROM Products p
+LEFT JOIN BestRun br ON br.ProductID = p.ProductID AND br.rn = 1
+ORDER BY p.ProductID;
+</pre>
+                    <h3>模型说明</h3><p>用到 dbo.Product（全部商品，含停用）、dbo.SaleItem 与 dbo.SaleOrder（已完成订单中 12/13–12/19 的销售明细，按 SaleTime 自然日区分是否有销量），并用递归 CTE 生成七天日期列表，与全部商品做笛卡尔积后左连接有销量日期，标记每日零销量；再用 ROW_NUMBER 差值法将连续零销量日期分组为区间，取每个商品最长区间（等长取最早开始），整周零销量时起止日期留空、天数记 7，无任何零销量区间时天数记 0，最后按商品 ID 升序输出。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH Dates AS (
+    SELECT CAST(&#x27;2026-12-13&#x27; AS date) AS D
+    UNION ALL
+    SELECT DATEADD(day, 1, D) FROM Dates WHERE D &lt; &#x27;2026-12-19&#x27;
+),
+DailyQty AS (
+    SELECT si.ProductID, CAST(o.SaleTime AS date) AS SaleDate, SUM(si.Quantity) AS Qty
+    FROM dbo.SaleOrder o
+    JOIN dbo.SaleItem si ON si.SaleID = o.SaleID
+    WHERE o.Status = &#x27;COMPLETED&#x27;
+      AND o.SaleTime &gt;= &#x27;2026-12-13&#x27; AND o.SaleTime &lt; &#x27;2026-12-20&#x27;
+    GROUP BY si.ProductID, CAST(o.SaleTime AS date)
+),
+ProductDays AS (
+    SELECT p.ProductID, d.D
+    FROM dbo.Product p
+    CROSS JOIN Dates d
+),
+Flags AS (
+    SELECT pd.ProductID, pd.D,
+           CASE WHEN ISNULL(dq.Qty, 0) = 0 THEN 1 ELSE 0 END AS ZeroFlag
+    FROM ProductDays pd
+    LEFT JOIN DailyQty dq ON dq.ProductID = pd.ProductID AND dq.SaleDate = pd.D
+),
+Groups AS (
+    SELECT ProductID, D, ZeroFlag,
+           DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY ProductID, ZeroFlag ORDER BY D), D) AS Grp
+    FROM Flags
+),
+Runs AS (
+    SELECT ProductID, Grp,
+           MIN(D) AS StartDate, MAX(D) AS EndDate,
+           DATEDIFF(day, MIN(D), MAX(D)) + 1 AS RunDays
+    FROM Groups
+    GROUP BY ProductID, Grp
+    HAVING MAX(ZeroFlag) = 1
+),
+Ranked AS (
+    SELECT ProductID, StartDate, EndDate, RunDays,
+           ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY RunDays DESC, StartDate ASC) AS rn
+    FROM Runs
+)
+SELECT p.ProductID,
+       r.StartDate,
+       r.EndDate,
+       ISNULL(r.RunDays, 0) AS ZeroDays
+FROM dbo.Product p
+LEFT JOIN Ranked r ON r.ProductID = p.ProductID AND r.rn = 1
+ORDER BY p.ProductID
+OPTION (MAXRECURSION 100);
+</pre>
+                    <h3>模型说明</h3><p>查询用递归 CTE Dates 生成 2026-12-13 至 2026-12-19 的七个自然日；SaleOrder 只取 Status=&#x27;COMPLETED&#x27; 且 SaleTime 落在该七日区间内的订单，连接 SaleItem 按商品、销售日期汇总件数；Product 与 Dates 交叉连接保证包含停用商品及各天，左连接日销量后把无销量或量为 0 的天标记为零销量。通过日期减去行号给连续零销量段分组，HAVING 保留全部为零的段，再按段长降序、开始日期升序取每商品第一段；无零销量段的商品返回空日期和 0 天。</p></div></section></details><details><summary><strong>另存的修订 SQL · 不计入两轮成绩</strong>
+        复测通过 2 / 2 组</summary>
+        <section><pre>-- Codex 复核修订，单独验证，不计入模型得分。先排除有销量的日期，再对连续的零销量日期分组。
+WITH Dates AS (
+    SELECT CAST(&#x27;2026-12-13&#x27; AS date) AS D
+    UNION ALL
+    SELECT DATEADD(day, 1, D) FROM Dates WHERE D &lt; &#x27;2026-12-19&#x27;
+),
+DailyQty AS (
+    SELECT si.ProductID, CAST(o.SaleTime AS date) AS SaleDate, SUM(si.Quantity) AS Qty
+    FROM dbo.SaleOrder o
+    JOIN dbo.SaleItem si ON si.SaleID = o.SaleID
+    WHERE o.Status = &#x27;COMPLETED&#x27;
+      AND o.SaleTime &gt;= &#x27;2026-12-13&#x27; AND o.SaleTime &lt; &#x27;2026-12-20&#x27;
+    GROUP BY si.ProductID, CAST(o.SaleTime AS date)
+),
+ProductDays AS (
+    SELECT p.ProductID, d.D
+    FROM dbo.Product p
+    CROSS JOIN Dates d
+),
+Flags AS (
+    SELECT pd.ProductID, pd.D,
+           CASE WHEN ISNULL(dq.Qty, 0) = 0 THEN 1 ELSE 0 END AS ZeroFlag
+    FROM ProductDays pd
+    LEFT JOIN DailyQty dq ON dq.ProductID = pd.ProductID AND dq.SaleDate = pd.D
+),
+Groups AS (
+    SELECT ProductID, D, ZeroFlag,
+           DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY ProductID, ZeroFlag ORDER BY D), D) AS Grp
+    FROM Flags
+),
+Runs AS (
+    SELECT ProductID, Grp,
+           MIN(D) AS StartDate, MAX(D) AS EndDate,
+           DATEDIFF(day, MIN(D), MAX(D)) + 1 AS RunDays
+    FROM Groups
+    WHERE ZeroFlag = 1
+    GROUP BY ProductID, Grp
+),
+Ranked AS (
+    SELECT ProductID, StartDate, EndDate, RunDays,
+           ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY RunDays DESC, StartDate ASC) AS rn
+    FROM Runs
+)
+SELECT p.ProductID,
+       r.StartDate,
+       r.EndDate,
+       ISNULL(r.RunDays, 0) AS ZeroDays
+FROM dbo.Product p
+LEFT JOIN Ranked r ON r.ProductID = p.ProductID AND r.rn = 1
+ORDER BY p.ProductID
+OPTION (MAXRECURSION 100);
+</pre></section></details><details open><summary><strong>基础样例</strong><span class="bad">第一轮 有误</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 7 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>ZeroDays</th></tr></thead><tbody><tr><td>1</td><td>2026-12-13</td><td>2026-12-16</td><td>4</td></tr><tr class="diff"><td>2</td><td>NULL</td><td>NULL</td><td>7</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr><td>4</td><td>2026-12-14</td><td>2026-12-19</td><td>6</td></tr><tr><td>5</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr class="diff"><td>7</td><td>NULL</td><td>NULL</td><td>7</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysWithoutSales</th></tr></thead><tbody><tr><td>1</td><td>2026-12-13</td><td>2026-12-16</td><td>4</td></tr><tr class="diff"><td>2</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr><td>4</td><td>2026-12-14</td><td>2026-12-19</td><td>6</td></tr><tr><td>5</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr class="diff"><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 7 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>ZeroDays</th></tr></thead><tbody><tr><td>1</td><td>2026-12-13</td><td>2026-12-16</td><td>4</td></tr><tr><td>2</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr><td>4</td><td>2026-12-14</td><td>2026-12-19</td><td>6</td></tr><tr><td>5</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysWithoutSales</th></tr></thead><tbody><tr><td>1</td><td>2026-12-13</td><td>2026-12-16</td><td>4</td></tr><tr><td>2</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr><td>4</td><td>2026-12-14</td><td>2026-12-19</td><td>6</td></tr><tr><td>5</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div></div></section></details><details open><summary><strong>扩展样例</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 有误</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 7 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>ZeroDays</th></tr></thead><tbody><tr><td>1</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr><td>2</td><td>2026-12-13</td><td>2026-12-14</td><td>2</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr><td>4</td><td>2026-12-17</td><td>2026-12-18</td><td>2</td></tr><tr><td>5</td><td>2026-12-16</td><td>2026-12-17</td><td>2</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr class="diff"><td>7</td><td>NULL</td><td>NULL</td><td>7</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysWithoutSales</th></tr></thead><tbody><tr><td>1</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr><td>2</td><td>2026-12-13</td><td>2026-12-14</td><td>2</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr><td>4</td><td>2026-12-17</td><td>2026-12-18</td><td>2</td></tr><tr><td>5</td><td>2026-12-16</td><td>2026-12-17</td><td>2</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr class="diff"><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 7 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>ZeroDays</th></tr></thead><tbody><tr><td>1</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr class="diff"><td>2</td><td>2026-12-15</td><td>2026-12-19</td><td>5</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr class="diff"><td>4</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr class="diff"><td>5</td><td>2026-12-14</td><td>2026-12-15</td><td>2</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysWithoutSales</th></tr></thead><tbody><tr><td>1</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr class="diff"><td>2</td><td>2026-12-13</td><td>2026-12-14</td><td>2</td></tr><tr><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr class="diff"><td>4</td><td>2026-12-17</td><td>2026-12-18</td><td>2</td></tr><tr class="diff"><td>5</td><td>2026-12-16</td><td>2026-12-17</td><td>2</td></tr><tr><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div></div></section></details></section></details><details class="error level2"><summary><span class="id">Q10</span>
+    <small>复杂</small><strong>优惠分摊与尾差</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 未执行成功</span></summary>
+    <section><h3>业务问题</h3><p>财务要统计所有商品的历史折后实收。每张已完成销售单的整单优惠按各行折前金额占该单折前总额的比例分摊，每行优惠先四舍五入到分。整单优惠与各行已舍入优惠之和的差额，加到折前行金额最大的一行，并列时选商品 ID 最小的一行。整单折前总额为 0 时各行分摊为 0。每个商品一行，依次返回商品 ID、累计分摊优惠、累计折后实收，两项金额均以元计，保留两位小数。未成交商品也要列出并记 0，按商品 ID 升序。</p>
+    <p class="hint">逐单检查优惠分摊之和等于订单头优惠，尾差可正可负。核对每种商品的实收与优惠之和等于其成交明细折前金额。全店分摊优惠及实收两列各自的总和须分别等于已完成销售单的优惠与实收总额。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>折前金额占比分摊并舍入，尾差给金额最大且编号最小的明细。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>订单分组后仍在窗口排序中引用明细金额和商品编号，需检查 SQL Server 分组错误。</p>
+                     <p class="warning">未通过基础样例、扩展样例</p></div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH line_base AS (
+    SELECT
+        si.SaleID,
+        si.ProductID,
+        si.LineAmount,
+        so.TotalAmount,
+        so.DiscountAmount,
+        ROW_NUMBER() OVER (
+            PARTITION BY si.SaleID
+            ORDER BY si.LineAmount DESC, si.ProductID ASC
+        ) AS rn
+    FROM dbo.SaleItem si
+    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+line_round AS (
+    SELECT
+        lb.SaleID,
+        lb.ProductID,
+        lb.LineAmount,
+        lb.TotalAmount,
+        lb.DiscountAmount,
+        lb.rn,
+        CASE
+            WHEN lb.TotalAmount = 0 THEN CAST(0.00 AS decimal(12,2))
+            ELSE ROUND(lb.DiscountAmount * lb.LineAmount / lb.TotalAmount, 2)
+        END AS RoundedDiscount
+    FROM line_base lb
+),
+sale_check AS (
+    SELECT
+        SaleID,
+        DiscountAmount,
+        SUM(CAST(RoundedDiscount AS decimal(38,10))) AS SumRounded
+    FROM line_round
+    GROUP BY SaleID, DiscountAmount
+),
+line_final AS (
+    SELECT
+        lr.SaleID,
+        lr.ProductID,
+        lr.LineAmount,
+        lr.RoundedDiscount
+            + CASE
+                WHEN lr.rn = 1
+                    THEN lr.DiscountAmount - sc.SumRounded
+                ELSE 0
+              END AS AllocatedDiscount
+    FROM line_round lr
+    JOIN sale_check sc ON sc.SaleID = lr.SaleID
+)
+SELECT
+    p.ProductID,
+    CAST(ISNULL(SUM(lf.AllocatedDiscount), 0) AS decimal(19,2)) AS TotalAllocatedDiscount,
+    CAST(ISNULL(SUM(lf.LineAmount - lf.AllocatedDiscount), 0) AS decimal(19,2)) AS TotalNetReceived
+FROM dbo.Product p
+LEFT JOIN line_final lf ON lf.ProductID = p.ProductID
+GROUP BY p.ProductID
+ORDER BY p.ProductID ASC;
+</pre>
+                    <h3>模型说明</h3><p>用到的表及连接条件：`dbo.Product` 作为全部商品的基表，左连接由 `dbo.SaleItem` 与 `dbo.SaleOrder` 通过 `SaleID` 关联得到的已完成订单明细集合（商品通过 `ProductID` 关联），保证未成交商品也会出现在结果中。
+
+筛选条件：仅统计 `dbo.SaleOrder.Status = &#x27;COMPLETED&#x27;` 的订单明细。
+
+统计方法：每张订单内按各行 `LineAmount` 占该单 `TotalAmount` 的比例分摊整单 `DiscountAmount`，先 `ROUND` 到分（`TotalAmount = 0` 时记 0）；用窗口函数按折前行金额降序、`ProductID` 升序编号，将整单优惠与各行已舍入优惠之和的差额加到第 1 行（金额最大、并列取商品 ID 最小者）；再按商品汇总分摊优惠与折后实收（行金额减分摊优惠），无明细商品以 0 计，最终按 `ProductID` 升序输出并保留两位小数。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH CompletedItem AS
+(
+    SELECT
+        si.SaleID,
+        si.ProductID,
+        si.LineAmount,
+        so.TotalAmount,
+        so.DiscountAmount
+    FROM dbo.SaleItem AS si
+    INNER JOIN dbo.SaleOrder AS so
+        ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+ItemShare AS
+(
+    SELECT
+        SaleID,
+        ProductID,
+        LineAmount,
+        TotalAmount,
+        DiscountAmount,
+        CASE
+            WHEN TotalAmount = 0 THEN CAST(0.00 AS decimal(12,2))
+            ELSE CAST(ROUND(DiscountAmount * LineAmount / TotalAmount, 2) AS decimal(12,2))
+        END AS RoundedDiscount
+    FROM CompletedItem
+),
+OrderAdjust AS
+(
+    SELECT
+        SaleID,
+        DiscountAmount,
+        SUM(RoundedDiscount) AS SumRoundedDiscount,
+        ROW_NUMBER() OVER (
+            PARTITION BY SaleID
+            ORDER BY LineAmount DESC, ProductID ASC
+        ) AS RowNum
+    FROM ItemShare
+    GROUP BY SaleID, DiscountAmount
+),
+OrderRow AS
+(
+    SELECT
+        s.SaleID,
+        s.ProductID,
+        s.LineAmount,
+        s.RoundedDiscount,
+        ROW_NUMBER() OVER (
+            PARTITION BY s.SaleID
+            ORDER BY s.LineAmount DESC, s.ProductID ASC
+        ) AS PickRowNum,
+        o.DiscountAmount - o.SumRoundedDiscount AS Residual
+    FROM ItemShare AS s
+    INNER JOIN OrderAdjust AS o
+        ON o.SaleID = s.SaleID
+),
+Allocated AS
+(
+    SELECT
+        ProductID,
+        SaleID,
+        LineAmount,
+        RoundedDiscount + CASE
+            WHEN PickRowNum = 1 THEN Residual
+            ELSE CAST(0.00 AS decimal(12,2))
+        END AS AllocatedDiscount
+    FROM OrderRow
+),
+PerProduct AS
+(
+    SELECT
+        ProductID,
+        SUM(AllocatedDiscount) AS TotalDiscount,
+        SUM(LineAmount - AllocatedDiscount) AS TotalNetReceipt
+    FROM Allocated
+    GROUP BY ProductID
+)
+SELECT
+    p.ProductID,
+    CAST(ISNULL(pp.TotalDiscount, 0.00) AS decimal(18,2)) AS TotalAllocatedDiscount,
+    CAST(ISNULL(pp.TotalNetReceipt, 0.00) AS decimal(18,2)) AS TotalNetReceipt
+FROM dbo.Product AS p
+LEFT JOIN PerProduct AS pp
+    ON pp.ProductID = p.ProductID
+ORDER BY p.ProductID ASC;
+</pre>
+                    <h3>模型说明</h3><p>用到 dbo.Product、dbo.SaleOrder、dbo.SaleItem。仅取 Status = COMPLETED 的销售单及其明细；按每行折前金额占整单 TotalAmount 的比例分摊 DiscountAmount，用 ROUND 到分，TotalAmount 为 0 时该行分摊为 0。按 SaleID 计算整单优惠减去各行已舍入分摊之和的差额，以 LineAmount 降序、ProductID 升序确定唯一行并加其分摊。最后按 ProductID 汇总分摊优惠和折后实收（行折前金额减该行分摊），左连接全部商品，未成交商品记 0，按商品 ID 升序输出。</p></div></section></details><details><summary><strong>另存的修订 SQL · 不计入两轮成绩</strong>
+        复测通过 2 / 2 组</summary>
+        <section><pre>-- Codex 复核修订，单独验证，不计入模型得分。按单求和后保留分位精度，仅在明细层排序分配尾差。
+WITH CompletedItem AS
+(
+    SELECT
+        si.SaleID,
+        si.ProductID,
+        si.LineAmount,
+        so.TotalAmount,
+        so.DiscountAmount
+    FROM dbo.SaleItem AS si
+    INNER JOIN dbo.SaleOrder AS so
+        ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+ItemShare AS
+(
+    SELECT
+        SaleID,
+        ProductID,
+        LineAmount,
+        TotalAmount,
+        DiscountAmount,
+        CASE
+            WHEN TotalAmount = 0 THEN CAST(0.00 AS decimal(12,2))
+            ELSE CAST(ROUND(DiscountAmount * LineAmount / TotalAmount, 2) AS decimal(12,2))
+        END AS RoundedDiscount
+    FROM CompletedItem
+),
+OrderAdjust AS
+(
+    SELECT
+        SaleID,
+        DiscountAmount,
+        CAST(SUM(RoundedDiscount) AS decimal(19,2)) AS SumRoundedDiscount
+    FROM ItemShare
+    GROUP BY SaleID, DiscountAmount
+),
+OrderRow AS
+(
+    SELECT
+        s.SaleID,
+        s.ProductID,
+        s.LineAmount,
+        s.RoundedDiscount,
+        ROW_NUMBER() OVER (
+            PARTITION BY s.SaleID
+            ORDER BY s.LineAmount DESC, s.ProductID ASC
+        ) AS PickRowNum,
+        CASE WHEN s.TotalAmount = 0 THEN 0 ELSE o.DiscountAmount - o.SumRoundedDiscount END AS Residual
+    FROM ItemShare AS s
+    INNER JOIN OrderAdjust AS o
+        ON o.SaleID = s.SaleID
+),
+Allocated AS
+(
+    SELECT
+        ProductID,
+        SaleID,
+        LineAmount,
+        RoundedDiscount + CASE
+            WHEN PickRowNum = 1 THEN Residual
+            ELSE CAST(0.00 AS decimal(12,2))
+        END AS AllocatedDiscount
+    FROM OrderRow
+),
+PerProduct AS
+(
+    SELECT
+        ProductID,
+        SUM(AllocatedDiscount) AS TotalDiscount,
+        SUM(LineAmount - AllocatedDiscount) AS TotalNetReceipt
+    FROM Allocated
+    GROUP BY ProductID
+)
+SELECT
+    p.ProductID,
+    CAST(ISNULL(pp.TotalDiscount, 0.00) AS decimal(18,2)) AS TotalAllocatedDiscount,
+    CAST(ISNULL(pp.TotalNetReceipt, 0.00) AS decimal(18,2)) AS TotalNetReceipt
+FROM dbo.Product AS p
+LEFT JOIN PerProduct AS pp
+    ON pp.ProductID = p.ProductID
+ORDER BY p.ProductID ASC;
+</pre></section></details><details open><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 未执行成功</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 7 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>TotalAllocatedDiscount</th><th>TotalNetReceived</th></tr></thead><tbody><tr><td>1</td><td>4.35</td><td>83.15</td></tr><tr><td>2</td><td>0.00</td><td>5.00</td></tr><tr><td>3</td><td>2.00</td><td>48.00</td></tr><tr><td>4</td><td>0.00</td><td>8.00</td></tr><tr><td>5</td><td>0.62</td><td>9.38</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>AllocatedDiscount</th><th>NetReceipts</th></tr></thead><tbody><tr><td>1</td><td>4.35</td><td>83.15</td></tr><tr><td>2</td><td>0.00</td><td>5.00</td></tr><tr><td>3</td><td>2.00</td><td>48.00</td></tr><tr><td>4</td><td>0.00</td><td>8.00</td></tr><tr><td>5</td><td>0.62</td><td>9.38</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测</h3>
+        <p class="warning">SQL Server 执行错误 (&#x27;42000&#x27;, &quot;[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]选择列表中的列 &#x27;ItemShare.LineAmount&#x27; 无效，因为该列没有包含在聚合函数或 GROUP BY 子句中。 (8120) (SQLExecDirectW); [42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]选择列表中的列 &#x27;ItemShare.ProductID&#x27; 无效，因为该列没有包含在聚合函数或 GROUP BY 子句中。 (8120)&quot;)</p><p>无返回结果</p></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>AllocatedDiscount</th><th>NetReceipts</th></tr></thead><tbody><tr class="diff"><td>1</td><td>4.35</td><td>83.15</td></tr><tr class="diff"><td>2</td><td>0.00</td><td>5.00</td></tr><tr class="diff"><td>3</td><td>2.00</td><td>48.00</td></tr><tr class="diff"><td>4</td><td>0.00</td><td>8.00</td></tr><tr class="diff"><td>5</td><td>0.62</td><td>9.38</td></tr><tr class="diff"><td>6</td><td>0.38</td><td>5.62</td></tr><tr class="diff"><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div></div></section></details><details open><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 未执行成功</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 7 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>TotalAllocatedDiscount</th><th>TotalNetReceived</th></tr></thead><tbody><tr><td>1</td><td>5.42</td><td>113.58</td></tr><tr><td>2</td><td>0.49</td><td>14.51</td></tr><tr><td>3</td><td>2.50</td><td>57.50</td></tr><tr><td>4</td><td>0.86</td><td>32.14</td></tr><tr><td>5</td><td>1.36</td><td>23.64</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>AllocatedDiscount</th><th>NetReceipts</th></tr></thead><tbody><tr><td>1</td><td>5.42</td><td>113.58</td></tr><tr><td>2</td><td>0.49</td><td>14.51</td></tr><tr><td>3</td><td>2.50</td><td>57.50</td></tr><tr><td>4</td><td>0.86</td><td>32.14</td></tr><tr><td>5</td><td>1.36</td><td>23.64</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测</h3>
+        <p class="warning">SQL Server 执行错误 (&#x27;42000&#x27;, &quot;[42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]选择列表中的列 &#x27;ItemShare.LineAmount&#x27; 无效，因为该列没有包含在聚合函数或 GROUP BY 子句中。 (8120) (SQLExecDirectW); [42000] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]选择列表中的列 &#x27;ItemShare.ProductID&#x27; 无效，因为该列没有包含在聚合函数或 GROUP BY 子句中。 (8120)&quot;)</p><p>无返回结果</p></div>
+        <div><h3>参考值 · 7 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>AllocatedDiscount</th><th>NetReceipts</th></tr></thead><tbody><tr class="diff"><td>1</td><td>5.42</td><td>113.58</td></tr><tr class="diff"><td>2</td><td>0.49</td><td>14.51</td></tr><tr class="diff"><td>3</td><td>2.50</td><td>57.50</td></tr><tr class="diff"><td>4</td><td>0.86</td><td>32.14</td></tr><tr class="diff"><td>5</td><td>1.36</td><td>23.64</td></tr><tr class="diff"><td>6</td><td>0.38</td><td>5.62</td></tr><tr class="diff"><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div></div></section></details></section></details><details class="error level2"><summary><span class="id">Q11</span>
+    <small>复杂</small><strong>并列搭档推荐</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 有误</span></summary>
+    <section><h3>业务问题</h3><p>为每种商品 A 推荐最常一起购买的另一种商品 B。以全部已完成销售单为准，每单无论买几件，同一种商品只计一次。一单含三种或更多商品时，任意两种都算搭配。对每个 A，保留与它共同成交订单数最多的所有 B，排除 A 自身，没有搭档的 A 不列出。依次返回 A 的商品 ID、B 的商品 ID、共同成交订单数、从 A 推荐 B 的置信度。置信度为共同成交订单数除以所有含 A 的成交订单数（含只买 A 的单），用 0 至 1 的小数表示，四舍五入到四位小数。按 A、B 的商品 ID 依次升序。</p>
+    <p class="hint">核对每个商品出现的不同成交订单集合。两商品共同出现的订单数是两个集合的交集大小，推荐方向相反时分母可能不同。每个 A 按未舍入的共同订单数取最大值，包括所有并列最佳搭档。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>按订单统计搭配，分母包括单独购买，最大次数并列全保留。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>分母含单品单，但 ROW_NUMBER 只取一个搭档，遇并列会漏行。</p>
+                     <p class="warning">未通过扩展样例</p></div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH CompletedItems AS (
+    SELECT DISTINCT so.SaleID, si.ProductID
+    FROM dbo.SaleOrder so
+    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+ItemOrderCount AS (
+    SELECT ProductID, COUNT(DISTINCT SaleID) AS OrderCount
+    FROM CompletedItems
+    GROUP BY ProductID
+),
+PairCount AS (
+    SELECT a.ProductID AS AProductID,
+           b.ProductID AS BProductID,
+           COUNT(DISTINCT a.SaleID) AS CoOrderCount
+    FROM CompletedItems a
+    JOIN CompletedItems b
+      ON a.SaleID = b.SaleID
+     AND a.ProductID &lt;&gt; b.ProductID
+    GROUP BY a.ProductID, b.ProductID
+),
+MaxPair AS (
+    SELECT AProductID, MAX(CoOrderCount) AS MaxCoOrderCount
+    FROM PairCount
+    GROUP BY AProductID
+)
+SELECT pc.AProductID AS A商品ID,
+       pc.BProductID AS B商品ID,
+       pc.CoOrderCount AS 共同成交订单数,
+       CAST(ROUND(CAST(pc.CoOrderCount AS decimal(18, 10)) / ioc.OrderCount, 4) AS decimal(5, 4)) AS 置信度
+FROM PairCount pc
+JOIN MaxPair mp
+  ON mp.AProductID = pc.AProductID
+ AND mp.MaxCoOrderCount = pc.CoOrderCount
+JOIN ItemOrderCount ioc
+  ON ioc.ProductID = pc.AProductID
+ORDER BY pc.AProductID, pc.BProductID;
+</pre>
+                    <h3>模型说明</h3><p>通过 dbo.SaleOrder 与 dbo.SaleItem 按 SaleID 连接，仅筛选 Status = &#x27;COMPLETED&#x27; 的已完成订单，并按订单去重得到每个订单包含的商品集合；随后将同一订单内的商品自连接为 A、B 对（排除 A = B），统计每对商品的共同成交订单数。用每对商品的共同成交订单数除以含 A 的全部成交订单数（含只买 A 的订单）得到置信度并四舍五入到四位小数；每个 A 只保留共同成交订单数达到其最大值的所有 B，没有搭档的商品不输出，最后按 A、B 的商品 ID 升序排列。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH CompletedItems AS (
+    SELECT DISTINCT si.SaleID, si.ProductID
+    FROM dbo.SaleItem si
+    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+ItemOrderCnt AS (
+    SELECT ProductID, COUNT(*) AS OrderCnt
+    FROM CompletedItems
+    GROUP BY ProductID
+),
+Pairs AS (
+    SELECT a.ProductID AS A, b.ProductID AS B, COUNT(*) AS CoCnt
+    FROM CompletedItems a
+    JOIN CompletedItems b
+      ON a.SaleID = b.SaleID
+     AND a.ProductID &lt;&gt; b.ProductID
+    GROUP BY a.ProductID, b.ProductID
+),
+Ranked AS (
+    SELECT p.A, p.B, p.CoCnt,
+           ROW_NUMBER() OVER (PARTITION BY p.A ORDER BY p.CoCnt DESC, p.B ASC) AS rn
+    FROM Pairs p
+)
+SELECT r.A, r.B, r.CoCnt,
+       CAST(ROUND(CAST(r.CoCnt AS decimal(10,4)) / x.OrderCnt, 4) AS decimal(5,4)) AS Confidence
+FROM Ranked r
+JOIN ItemOrderCnt x ON x.ProductID = r.A
+WHERE r.rn = 1
+ORDER BY r.A, r.B;
+</pre>
+                    <h3>模型说明</h3><p>用到的表与逻辑：dbo.SaleOrder 与 dbo.SaleItem 通过 SaleID 连接，仅取 Status=&#x27;COMPLETED&#x27; 的已完成订单；先对订单明细按 (SaleID, ProductID) 去重，保证每单同种商品只计一次。按 ProductID 统计含该商品（含单品单）的成交订单数作为置信度分母；将去重后的明细自连接（同 SaleID、A≠B）得到每对商品的共同成交订单数。对每个 A 按共同订单数降序、B 升序用 ROW_NUMBER 取第一，从而保留所有并列最大值的 B；没有搭档的 A 不出现。置信度 = 共同订单数 / 含 A 订单数，ROUND 到四位小数，按 A、B 升序输出。</p></div></section></details><details><summary><strong>另存的修订 SQL · 不计入两轮成绩</strong>
+        复测通过 2 / 2 组</summary>
+        <section><pre>-- Codex 复核修订，单独验证，不计入模型得分。仅按搭配次数排名保留并列，商品 ID 只用于最终显示排序。
+WITH CompletedItems AS (
+    SELECT DISTINCT si.SaleID, si.ProductID
+    FROM dbo.SaleItem si
+    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+ItemOrderCnt AS (
+    SELECT ProductID, COUNT(*) AS OrderCnt
+    FROM CompletedItems
+    GROUP BY ProductID
+),
+Pairs AS (
+    SELECT a.ProductID AS A, b.ProductID AS B, COUNT(*) AS CoCnt
+    FROM CompletedItems a
+    JOIN CompletedItems b
+      ON a.SaleID = b.SaleID
+     AND a.ProductID &lt;&gt; b.ProductID
+    GROUP BY a.ProductID, b.ProductID
+),
+Ranked AS (
+    SELECT p.A, p.B, p.CoCnt,
+           DENSE_RANK() OVER (PARTITION BY p.A ORDER BY p.CoCnt DESC) AS rn
+    FROM Pairs p
+)
+SELECT r.A, r.B, r.CoCnt,
+       CAST(ROUND(CAST(r.CoCnt AS decimal(10,4)) / x.OrderCnt, 4) AS decimal(5,4)) AS Confidence
+FROM Ranked r
+JOIN ItemOrderCnt x ON x.ProductID = r.A
+WHERE r.rn = 1
+ORDER BY r.A, r.B;
+</pre></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>A商品ID</th><th>B商品ID</th><th>共同成交订单数</th><th>置信度</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>2</td><td>0.5000</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.6667</td></tr><tr><td>4</td><td>3</td><td>1</td><td>1.0000</td></tr><tr><td>5</td><td>6</td><td>1</td><td>1.0000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>ProductA</th><th>ProductB</th><th>JointOrders</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>2</td><td>0.5000</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.6667</td></tr><tr><td>4</td><td>3</td><td>1</td><td>1.0000</td></tr><tr><td>5</td><td>6</td><td>1</td><td>1.0000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 5 行</h3>
+        <div class="scroll"><table><thead><tr><th>A</th><th>B</th><th>CoCnt</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>2</td><td>0.5000</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.6667</td></tr><tr><td>4</td><td>3</td><td>1</td><td>1.0000</td></tr><tr><td>5</td><td>6</td><td>1</td><td>1.0000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 5 行</h3><div class="scroll"><table><thead><tr><th>ProductA</th><th>ProductB</th><th>JointOrders</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>2</td><td>0.5000</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.6667</td></tr><tr><td>4</td><td>3</td><td>1</td><td>1.0000</td></tr><tr><td>5</td><td>6</td><td>1</td><td>1.0000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div></div></section></details><details open><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 有误</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 8 行</h3>
+        <div class="scroll"><table><thead><tr><th>A商品ID</th><th>B商品ID</th><th>共同成交订单数</th><th>置信度</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>4</td><td>0.4000</td></tr><tr><td>2</td><td>5</td><td>2</td><td>0.6667</td></tr><tr><td>3</td><td>1</td><td>4</td><td>0.6667</td></tr><tr><td>4</td><td>1</td><td>3</td><td>0.5000</td></tr><tr><td>5</td><td>1</td><td>2</td><td>0.5000</td></tr><tr><td>5</td><td>2</td><td>2</td><td>0.5000</td></tr><tr><td>5</td><td>4</td><td>2</td><td>0.5000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 8 行</h3><div class="scroll"><table><thead><tr><th>ProductA</th><th>ProductB</th><th>JointOrders</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>4</td><td>0.4000</td></tr><tr><td>2</td><td>5</td><td>2</td><td>0.6667</td></tr><tr><td>3</td><td>1</td><td>4</td><td>0.6667</td></tr><tr><td>4</td><td>1</td><td>3</td><td>0.5000</td></tr><tr><td>5</td><td>1</td><td>2</td><td>0.5000</td></tr><tr><td>5</td><td>2</td><td>2</td><td>0.5000</td></tr><tr><td>5</td><td>4</td><td>2</td><td>0.5000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 6 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>A</th><th>B</th><th>CoCnt</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>4</td><td>0.4000</td></tr><tr><td>2</td><td>5</td><td>2</td><td>0.6667</td></tr><tr><td>3</td><td>1</td><td>4</td><td>0.6667</td></tr><tr><td>4</td><td>1</td><td>3</td><td>0.5000</td></tr><tr><td>5</td><td>1</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 8 行</h3><div class="scroll"><table><thead><tr><th>ProductA</th><th>ProductB</th><th>JointOrders</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>4</td><td>0.4000</td></tr><tr><td>2</td><td>5</td><td>2</td><td>0.6667</td></tr><tr><td>3</td><td>1</td><td>4</td><td>0.6667</td></tr><tr><td>4</td><td>1</td><td>3</td><td>0.5000</td></tr><tr><td>5</td><td>1</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>5</td><td>2</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>5</td><td>4</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div></div></section></details></section></details><details class="error level2"><summary><span class="id">Q12</span>
+    <small>复杂</small><strong>会员消费与全体均值</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 有误</span></summary>
+    <section><h3>业务问题</h3><p>想找出累计消费高于会员平均水平的顾客，同时保留其他会员作对照。全体顾客账号都是会员，从未成交的也参与平均，消费额按 0 计。按全部历史已完成订单统计，每位会员一行，依次返回用户 ID、买过的不同商品种数、累计实付金额（元，保留两位小数）、是否严格高于全体会员平均累计实付金额（是为 1，否则为 0）。用未舍入的平均值比较，无消费的商品种数记 0。按用户 ID 升序。</p>
+    <p class="hint">以所有顾客账号为基数，按订单归属检查成交记录。每单实付只计一次，两张等额订单都要计入。同一商品跨订单只计一种。所有会员实付总和除以顾客账号总数得到比较基准，员工账号和无归属的散客订单不参与。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>从全部账号起算，未限定顾客。实收在连接商品明细后求和，多行订单可能重复累计。</p>
+                     <p class="warning">未通过基础样例、扩展样例</p></div><div><h3>第二轮执行前复核</h3><p>限定顾客并用独立订单合计比较均值，但显示的实付仍取自连接明细后的求和。</p>
+                     <p class="warning">未通过基础样例、扩展样例</p></div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH MemberSpend AS (
+    SELECT
+        u.UserID,
+        ISNULL(SUM(o.PayableAmount), 0) AS TotalPayable,
+        COUNT(DISTINCT i.ProductID) AS ProductKinds
+    FROM app.AppUser u
+    LEFT JOIN app.SaleOwner so ON so.UserID = u.UserID
+    LEFT JOIN dbo.SaleOrder o
+        ON o.SaleID = so.SaleID
+        AND o.Status = &#x27;COMPLETED&#x27;
+        AND dbo.fn_IsMemberOrder(o.SaleID) = 1
+    LEFT JOIN dbo.SaleItem i ON i.SaleID = o.SaleID
+    GROUP BY u.UserID
+),
+AvgSpend AS (
+    SELECT AVG(CAST(TotalPayable AS decimal(19,6))) AS AvgPayable
+    FROM MemberSpend
+)
+SELECT
+    m.UserID,
+    m.ProductKinds AS 不同商品种数,
+    CAST(m.TotalPayable AS decimal(12,2)) AS 累计实付金额,
+    CASE WHEN m.TotalPayable &gt; a.AvgPayable THEN 1 ELSE 0 END AS 是否高于平均
+FROM MemberSpend m
+CROSS JOIN AvgSpend a
+ORDER BY m.UserID;
+</pre>
+                    <h3>模型说明</h3><p>用到 app.AppUser（全体会员账号）、app.SaleOwner（订单归属）、dbo.SaleOrder、dbo.SaleItem，并通过 dbo.fn_IsMemberOrder 识别有效会员订单；以 UserID 左连接，仅保留 Status=&#x27;COMPLETED&#x27; 且会员函数返回 1 的订单，把实付金额按每单去重后汇总（未成交为 0），用 COUNT(DISTINCT ProductID) 统计不同商品种数；再以未舍入的会员平均累计实付金额作整体比较，输出是否严格高于平均的标记，按用户 ID 升序。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH MemberSpend AS (
+    SELECT
+        u.UserID,
+        COUNT(DISTINCT si.ProductID) AS DistinctProductCount,
+        CAST(ISNULL(SUM(o.PayableAmount), 0) AS decimal(18,2)) AS TotalPayable
+    FROM app.AppUser AS u
+    LEFT JOIN app.SaleOwner AS so ON so.UserID = u.UserID
+    LEFT JOIN dbo.SaleOrder AS o ON o.SaleID = so.SaleID AND o.Status = &#x27;COMPLETED&#x27;
+    LEFT JOIN dbo.SaleItem AS si ON si.SaleID = o.SaleID
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+    GROUP BY u.UserID
+),
+MemberTotal AS (
+    SELECT
+        u.UserID,
+        (SELECT SUM(o.PayableAmount)
+         FROM app.SaleOwner AS so
+         JOIN dbo.SaleOrder AS o ON o.SaleID = so.SaleID AND o.Status = &#x27;COMPLETED&#x27;
+         WHERE so.UserID = u.UserID) AS TotalPayable
+    FROM app.AppUser AS u
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+)
+SELECT
+    ms.UserID,
+    ms.DistinctProductCount,
+    ms.TotalPayable,
+    CASE WHEN ISNULL(mt.TotalPayable, 0) * 1.0 &gt; (SELECT AVG(ISNULL(t.TotalPayable, 0)) FROM MemberTotal AS t)
+         THEN 1 ELSE 0 END AS IsAboveAverage
+FROM MemberSpend AS ms
+JOIN MemberTotal AS mt ON mt.UserID = ms.UserID
+ORDER BY ms.UserID;
+</pre>
+                    <h3>模型说明</h3><p>说明：以 app.AppUser 中 RoleName 为 CUSTOMER 的全体会员为基础（含无成交会员）；通过 app.SaleOwner 关联，仅计入 Status 为 COMPLETED 的 SaleOrder，再通过 SaleItem 统计去重商品种数。累计实付使用整单 PayableAmount（每个订单只计一次），无消费记 0；平均值以未舍入的全体会员累计实付（含 0）计算，严格大于时标记为 1。</p></div></section></details><details><summary><strong>另存的修订 SQL · 不计入两轮成绩</strong>
+        复测通过 2 / 2 组</summary>
+        <section><pre>-- Codex 复核修订，单独验证，不计入模型得分。明细只计算种数，展示金额与均值判断都采用按单累计的实付。
+WITH MemberSpend AS (
+    SELECT
+        u.UserID,
+        COUNT(DISTINCT si.ProductID) AS DistinctProductCount
+    FROM app.AppUser AS u
+    LEFT JOIN app.SaleOwner AS so ON so.UserID = u.UserID
+    LEFT JOIN dbo.SaleOrder AS o ON o.SaleID = so.SaleID AND o.Status = &#x27;COMPLETED&#x27;
+    LEFT JOIN dbo.SaleItem AS si ON si.SaleID = o.SaleID
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+    GROUP BY u.UserID
+),
+MemberTotal AS (
+    SELECT
+        u.UserID,
+        (SELECT SUM(o.PayableAmount)
+         FROM app.SaleOwner AS so
+         JOIN dbo.SaleOrder AS o ON o.SaleID = so.SaleID AND o.Status = &#x27;COMPLETED&#x27;
+         WHERE so.UserID = u.UserID) AS TotalPayable
+    FROM app.AppUser AS u
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+)
+SELECT
+    ms.UserID,
+    ms.DistinctProductCount,
+    ISNULL(mt.TotalPayable, 0) AS TotalPayable,
+    CASE WHEN ISNULL(mt.TotalPayable, 0) &gt; (SELECT AVG(ISNULL(t.TotalPayable, 0)) FROM MemberTotal AS t)
+         THEN 1 ELSE 0 END AS IsAboveAverage
+FROM MemberSpend AS ms
+JOIN MemberTotal AS mt ON mt.UserID = ms.UserID
+ORDER BY ms.UserID;
+</pre></section></details><details open><summary><strong>基础样例</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 有误</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 4 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>UserID</th><th>不同商品种数</th><th>累计实付金额</th><th>是否高于平均</th></tr></thead><tbody><tr class="diff"><td>1</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>2</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>3</td><td>2</td><td>209.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>1</td><td>6.65</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProducts</th><th>PaidTotal</th><th>AboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>2</td><td>104.50</td><td>1</td></tr><tr class="diff"><td>4</td><td>1</td><td>6.65</td><td>0</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 2 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProductCount</th><th>TotalPayable</th><th>IsAboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>2</td><td>209.00</td><td>1</td></tr><tr><td>4</td><td>1</td><td>6.65</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProducts</th><th>PaidTotal</th><th>AboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>2</td><td>104.50</td><td>1</td></tr><tr><td>4</td><td>1</td><td>6.65</td><td>0</td></tr></tbody></table></div></div></div></section></details><details open><summary><strong>扩展样例</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 有误</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 8 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>UserID</th><th>不同商品种数</th><th>累计实付金额</th><th>是否高于平均</th></tr></thead><tbody><tr class="diff"><td>1</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>2</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>3</td><td>4</td><td>228.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>4</td><td>78.37</td><td>1</td></tr><tr class="diff"><td>5</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>6</td><td>1</td><td>7.60</td><td>0</td></tr><tr class="diff"><td>7</td><td>2</td><td>12.34</td><td>0</td></tr><tr class="diff"><td>8</td><td>4</td><td>61.75</td><td>1</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProducts</th><th>PaidTotal</th><th>AboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>4</td><td>114.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>4</td><td>27.07</td><td>0</td></tr><tr class="diff"><td>5</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>6</td><td>1</td><td>7.60</td><td>0</td></tr><tr class="diff"><td>7</td><td>2</td><td>7.12</td><td>0</td></tr><tr class="diff"><td>8</td><td>4</td><td>24.70</td><td>0</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 6 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProductCount</th><th>TotalPayable</th><th>IsAboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>4</td><td>228.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>4</td><td>78.37</td><td>0</td></tr><tr><td>5</td><td>0</td><td>0.00</td><td>0</td></tr><tr><td>6</td><td>1</td><td>7.60</td><td>0</td></tr><tr class="diff"><td>7</td><td>2</td><td>12.34</td><td>0</td></tr><tr class="diff"><td>8</td><td>4</td><td>61.75</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProducts</th><th>PaidTotal</th><th>AboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>4</td><td>114.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>4</td><td>27.07</td><td>0</td></tr><tr><td>5</td><td>0</td><td>0.00</td><td>0</td></tr><tr><td>6</td><td>1</td><td>7.60</td><td>0</td></tr><tr class="diff"><td>7</td><td>2</td><td>7.12</td><td>0</td></tr><tr class="diff"><td>8</td><td>4</td><td>24.70</td><td>0</td></tr></tbody></table></div></div></div></section></details></section></details><details class="error level2"><summary><span class="id">Q13</span>
+    <small>复杂</small><strong>销量前 80% 分档</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 有误</span></summary>
+    <section><h3>业务问题</h3><p>哪些商品合计贡献了全店历史销量的前 80%？将有成交的商品按累计件数从高到低分档，同销量算一档，整档加入，第一次达到或超过总销量 80% 时结束。逐商品依次返回商品 ID、该商品累计件数、加入该档后全店已选商品的累计件数（同档相同）。按商品销量降序、商品 ID 升序排列。</p>
+    <p class="hint">按所有已成交明细件数计算总量。某档进入清单当且仅当销量更高的所有商品累计件数仍小于总量的 80%。纳入临界档全部并列商品。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>同档总件数被复制到每个商品，再按商品逐行累加，检查同销量产品的累计值。</p>
+                     <p class="warning">未通过基础样例</p></div><div><h3>第二轮执行前复核</h3><p>按档去重后再累计，但越线时用最低销量档，可能越过首次达到 80% 的档位。</p>
+                     <p class="warning">未通过基础样例、扩展样例</p></div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH ProductSales AS (
+    SELECT
+        si.ProductID,
+        SUM(si.Quantity) AS TotalQty
+    FROM dbo.SaleOrder so
+    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+    GROUP BY si.ProductID
+),
+QtyTiers AS (
+    SELECT
+        ProductID,
+        TotalQty,
+        DENSE_RANK() OVER (ORDER BY TotalQty DESC) AS TierRank
+    FROM ProductSales
+),
+TierSum AS (
+    SELECT
+        ProductID,
+        TotalQty,
+        TierRank,
+        SUM(TotalQty) OVER (PARTITION BY TierRank) AS TierQty
+    FROM QtyTiers
+),
+RunningTier AS (
+    SELECT
+        ProductID,
+        TotalQty,
+        TierRank,
+        SUM(TierQty) OVER (ORDER BY TierRank ROWS UNBOUNDED PRECEDING) AS CumulativeQty
+    FROM TierSum
+),
+GrandTotal AS (
+    SELECT SUM(TotalQty) AS TotalQty FROM ProductSales
+),
+Cutoff AS (
+    SELECT MIN(TierRank) AS MaxTierRank
+    FROM RunningTier rt
+    CROSS JOIN GrandTotal g
+    WHERE rt.CumulativeQty &gt;= g.TotalQty * 0.8
+)
+SELECT
+    rt.ProductID,
+    rt.TotalQty,
+    rt.CumulativeQty
+FROM RunningTier rt
+CROSS JOIN Cutoff c
+WHERE rt.TierRank &lt;= c.MaxTierRank
+ORDER BY rt.TotalQty DESC, rt.ProductID ASC;
+</pre>
+                    <h3>模型说明</h3><p>用到 dbo.SaleOrder 与 dbo.SaleItem，按 SaleID 连接，筛选已完成订单（Status = &#x27;COMPLETED&#x27;），按商品汇总销售件数得到历史销量。用 DENSE_RANK 按销量降序分档（同销量同档），按档累计并计算全店总销量的 80% 阈值，取第一次达到或超过阈值的那一档作为截止档，整档纳入。输出商品 ID、该商品累计件数及同档相同的加入后累计件数，按销量降序、商品 ID 升序排列。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH ProductSales AS (
+    SELECT si.ProductID,
+           SUM(si.Quantity) AS SoldQty
+    FROM dbo.SaleItem si
+    INNER JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+    GROUP BY si.ProductID
+),
+TotalSales AS (
+    SELECT SUM(SoldQty) AS TotalQty
+    FROM ProductSales
+),
+Ranked AS (
+    SELECT ProductID,
+           SoldQty,
+           SUM(SoldQty) OVER (PARTITION BY SoldQty) AS TierQty
+    FROM ProductSales
+),
+Tiers AS (
+    SELECT DISTINCT SoldQty, TierQty
+    FROM Ranked
+),
+TierCum AS (
+    SELECT SoldQty,
+           TierQty,
+           SUM(TierQty) OVER (ORDER BY SoldQty DESC
+                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS CumQty
+    FROM Tiers
+),
+SelectedTiers AS (
+    SELECT tc.SoldQty,
+           tc.CumQty
+    FROM TierCum tc
+    CROSS JOIN TotalSales t
+    WHERE tc.CumQty &lt;= t.TotalQty * 0.8
+       OR tc.SoldQty = (
+            SELECT MIN(tc2.SoldQty)
+            FROM TierCum tc2
+            CROSS JOIN TotalSales t2
+            WHERE tc2.CumQty &gt;= t2.TotalQty * 0.8
+       )
+)
+SELECT r.ProductID,
+       r.SoldQty AS CumulativeQty,
+       st.CumQty AS StoreCumulativeQty
+FROM Ranked r
+INNER JOIN SelectedTiers st ON st.SoldQty = r.SoldQty
+ORDER BY r.SoldQty DESC, r.ProductID ASC;
+</pre>
+                    <h3>模型说明</h3><p>说明：从 dbo.SaleItem 与 dbo.SaleOrder 按 SaleID 连接，仅筛选 Status = &#x27;COMPLETED&#x27; 的已完成订单，按 ProductID 汇总销售件数，仅有成交的商品进入统计；计算全店历史总销量后，将同销量商品视为同一档，按销量降序逐档累加整档件数，保留累计未超过总销量 80% 的档位以及首次达到或超过 80% 的那一档，最终返回档内各商品及其所属档位的全店累计件数，按销量降序、商品 ID 升序排列。</p></div></section></details><details><summary><strong>另存的修订 SQL · 不计入两轮成绩</strong>
+        复测通过 2 / 2 组</summary>
+        <section><pre>-- Codex 复核修订，单独验证，不计入模型得分。按销量降序，首次越过阈值的档位是所有达标档中销量最高的一档。
+WITH ProductSales AS (
+    SELECT si.ProductID,
+           SUM(si.Quantity) AS SoldQty
+    FROM dbo.SaleItem si
+    INNER JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+    GROUP BY si.ProductID
+),
+TotalSales AS (
+    SELECT SUM(SoldQty) AS TotalQty
+    FROM ProductSales
+),
+Ranked AS (
+    SELECT ProductID,
+           SoldQty,
+           SUM(SoldQty) OVER (PARTITION BY SoldQty) AS TierQty
+    FROM ProductSales
+),
+Tiers AS (
+    SELECT DISTINCT SoldQty, TierQty
+    FROM Ranked
+),
+TierCum AS (
+    SELECT SoldQty,
+           TierQty,
+           SUM(TierQty) OVER (ORDER BY SoldQty DESC
+                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS CumQty
+    FROM Tiers
+),
+SelectedTiers AS (
+    SELECT tc.SoldQty,
+           tc.CumQty
+    FROM TierCum tc
+    CROSS JOIN TotalSales t
+    WHERE tc.CumQty &lt;= t.TotalQty * 0.8
+       OR tc.SoldQty = (
+            SELECT MAX(tc2.SoldQty)
+            FROM TierCum tc2
+            CROSS JOIN TotalSales t2
+            WHERE tc2.CumQty &gt;= t2.TotalQty * 0.8
+       )
+)
+SELECT r.ProductID,
+       r.SoldQty AS SoldQty,
+       st.CumQty AS StoreCumulativeQty
+FROM Ranked r
+INNER JOIN SelectedTiers st ON st.SoldQty = r.SoldQty
+ORDER BY r.SoldQty DESC, r.ProductID ASC;
+</pre></section></details><details open><summary><strong>基础样例</strong><span class="bad">第一轮 有误</span><span class="bad">第二轮 有误</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 2 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>ProductID</th><th>TotalQty</th><th>CumulativeQty</th></tr></thead><tbody><tr><td>1</td><td>25</td><td>50</td></tr><tr class="diff"><td>3</td><td>25</td><td>100</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Units</th><th>CumulativeUnits</th></tr></thead><tbody><tr><td>1</td><td>25</td><td>50</td></tr><tr class="diff"><td>3</td><td>25</td><td>50</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 1 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>ProductID</th><th>CumulativeQty</th><th>StoreCumulativeQty</th></tr></thead><tbody><tr class="diff"><td>2</td><td>1</td><td>58</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 2 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Units</th><th>CumulativeUnits</th></tr></thead><tbody><tr class="diff"><td>1</td><td>25</td><td>50</td></tr><tr class="diff"><td>3</td><td>25</td><td>50</td></tr></tbody></table></div></div></div></section></details><details open><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="bad">第二轮 有误</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 3 行</h3>
+        <div class="scroll"><table><thead><tr><th>ProductID</th><th>TotalQty</th><th>CumulativeQty</th></tr></thead><tbody><tr><td>1</td><td>34</td><td>34</td></tr><tr><td>3</td><td>30</td><td>64</td></tr><tr><td>4</td><td>8</td><td>72</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 3 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Units</th><th>CumulativeUnits</th></tr></thead><tbody><tr><td>1</td><td>34</td><td>34</td></tr><tr><td>3</td><td>30</td><td>64</td></tr><tr><td>4</td><td>8</td><td>72</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 4 行</h3>
+        <p class="warning">结果与参考值不一致</p><div class="scroll"><table><thead><tr><th>ProductID</th><th>CumulativeQty</th><th>StoreCumulativeQty</th></tr></thead><tbody><tr><td>1</td><td>34</td><td>34</td></tr><tr><td>3</td><td>30</td><td>64</td></tr><tr class="diff"><td>2</td><td>3</td><td>83</td></tr><tr class="diff"><td>6</td><td>3</td><td>83</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 3 行</h3><div class="scroll"><table><thead><tr><th>ProductID</th><th>Units</th><th>CumulativeUnits</th></tr></thead><tbody><tr><td>1</td><td>34</td><td>34</td></tr><tr><td>3</td><td>30</td><td>64</td></tr><tr class="diff"><td>4</td><td>8</td><td>72</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level2"><summary><span class="id">Q14</span>
+    <small>复杂</small><strong>相似会员推荐</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>为每位有消费的会员推荐他从未买过的在售商品。候选来自至少与该会员买过一种相同商品的其他会员。按买过该候选的不同相似会员人数选人数最多的商品，并列全保留。相似度只按已成交的共同商品判断，共同商品不必在售。同一人多次买或有多件共同商品都只算一票。没有候选时不输出该会员。依次返回会员 ID、推荐商品 ID、推荐票数。</p>
+    <p class="hint">先核对每位顾客已成交的去重商品集合。相交集合非空才算相似，去掉会员本人已购买商品，只给在售候选投票，再比较每人所有候选的支持人数。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>按共同商品识别其他会员，去掉已购及非在售候选，按不同相似会员去重计票。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>按共同商品关联相似顾客，检查候选商品和分类启用，排除已购并按不同顾客计票，保留并列。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH MemberOrders AS (
+    SELECT DISTINCT so.SaleID, ao.UserID
+    FROM dbo.SaleOrder so
+    JOIN app.SaleOwner ao ON ao.SaleID = so.SaleID
+    JOIN app.AppUser au ON au.UserID = ao.UserID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+      AND au.RoleName = &#x27;CUSTOMER&#x27;
+      AND dbo.fn_IsMemberOrder(so.SaleID) = 1
+),
+MemberPurchases AS (
+    SELECT DISTINCT mo.UserID, si.ProductID
+    FROM MemberOrders mo
+    JOIN dbo.SaleItem si ON si.SaleID = mo.SaleID
+),
+SimilarPairs AS (
+    SELECT DISTINCT m1.UserID AS MemberID, m2.UserID AS OtherMemberID
+    FROM MemberPurchases m1
+    JOIN MemberPurchases m2 ON m1.ProductID = m2.ProductID
+                            AND m1.UserID &lt;&gt; m2.UserID
+),
+CandidateVotes AS (
+    SELECT sp.MemberID, mp.ProductID AS RecommendedProductID,
+           COUNT(DISTINCT sp.OtherMemberID) AS VoteCount
+    FROM SimilarPairs sp
+    JOIN MemberPurchases mp ON mp.UserID = sp.OtherMemberID
+    JOIN dbo.Product p ON p.ProductID = mp.ProductID
+    JOIN dbo.Category c ON c.CategoryID = p.CategoryID
+    WHERE p.Status = 1
+      AND c.Status = 1
+      AND NOT EXISTS (
+          SELECT 1
+          FROM MemberPurchases own
+          WHERE own.UserID = sp.MemberID
+            AND own.ProductID = mp.ProductID
+      )
+    GROUP BY sp.MemberID, mp.ProductID
+),
+Ranked AS (
+    SELECT MemberID, RecommendedProductID, VoteCount,
+           MAX(VoteCount) OVER (PARTITION BY MemberID) AS MaxVotes
+    FROM CandidateVotes
+)
+SELECT MemberID, RecommendedProductID, VoteCount
+FROM Ranked
+WHERE VoteCount = MaxVotes
+ORDER BY MemberID, RecommendedProductID;
+</pre>
+                    <h3>模型说明</h3><p>使用了 `dbo.SaleOrder`、`dbo.SaleItem`、`app.SaleOwner`、`app.AppUser`、`dbo.Product`、`dbo.Category` 和标量函数 `dbo.fn_IsMemberOrder`。通过 `SaleOwner.SaleID = SaleOrder.SaleID`、`SaleItem.SaleID = SaleOrder.SaleID`、`SaleOwner.UserID = AppUser.UserID` 以及商品与分类的主外键进行连接。先筛选出已完成且经 `fn_IsMemberOrder` 判定为会员订单、由 CUSTOMER 账号创建的购买记录，构成每位会员的已购商品集合；再以相同已购商品自连接得到会员之间的相似关系，并对其他会员购买过的在售商品（商品及其分类均启用）统计不同相似会员人数，排除该会员自己已购买的商品。最后按会员分组取票数最大的候选商品，并列全部保留，按会员 ID 和推荐商品 ID 排序。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH MemberOrders AS (
+    SELECT DISTINCT so.SaleID, o.UserID
+    FROM dbo.SaleOrder so
+    JOIN app.SaleOwner o ON o.SaleID = so.SaleID
+    JOIN app.AppUser u ON u.UserID = o.UserID AND u.RoleName = &#x27;CUSTOMER&#x27;
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+MemberProducts AS (
+    SELECT DISTINCT mo.UserID, si.ProductID
+    FROM MemberOrders mo
+    JOIN dbo.SaleItem si ON si.SaleID = mo.SaleID
+),
+ActiveProducts AS (
+    SELECT p.ProductID
+    FROM dbo.Product p
+    JOIN dbo.Category c ON c.CategoryID = p.CategoryID
+    WHERE p.Status = 1 AND c.Status = 1
+),
+Votes AS (
+    SELECT DISTINCT mp1.UserID AS MemberID, mp2.ProductID AS ProductID, mp2.UserID AS SimilarUserID
+    FROM MemberProducts mp1
+    JOIN MemberProducts mp2 ON mp2.ProductID &lt;&gt; mp1.ProductID
+    JOIN MemberProducts sp ON sp.UserID = mp2.UserID AND sp.ProductID = mp1.ProductID
+    JOIN ActiveProducts ap ON ap.ProductID = mp2.ProductID
+    WHERE NOT EXISTS (
+        SELECT 1 FROM MemberProducts own
+        WHERE own.UserID = mp1.UserID AND own.ProductID = mp2.ProductID
+    )
+    AND mp1.UserID &lt;&gt; mp2.UserID
+),
+VoteCounts AS (
+    SELECT MemberID, ProductID, COUNT(DISTINCT SimilarUserID) AS VoteCount
+    FROM Votes
+    GROUP BY MemberID, ProductID
+),
+Ranked AS (
+    SELECT MemberID, ProductID, VoteCount,
+           RANK() OVER (PARTITION BY MemberID ORDER BY VoteCount DESC) AS rn
+    FROM VoteCounts
+)
+SELECT MemberID, ProductID, VoteCount
+FROM Ranked
+WHERE rn = 1
+ORDER BY MemberID, ProductID;
+</pre>
+                    <h3>模型说明</h3><p>查询说明：
+- 用 `MemberOrders` 取已完成订单，并通过 `app.SaleOwner`、`app.AppUser`（`RoleName=&#x27;CUSTOMER&#x27;`）限定会员订单，得到会员与已买商品集合 `MemberProducts`（去重，确保每个会员对每个商品的购买只算一次）。
+- `ActiveProducts` 取商品与分类均启用的在售商品。
+- `Votes` 中以会员已买商品为“共同商品”连接其他会员（`SimilarUserID`），要求该其他会员也买过这一共同商品，且候选商品不是该会员买过的，且候选商品在售；用 `DISTINCT` 保证同一相似会员对同一候选商品只算一票。
+- `VoteCounts` 按会员、候选商品统计不同相似会员人数；`RANK()` 取每个会员票数最高的商品，并列全部保留；无候选的会员不出现在结果中。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 1 行</h3>
+        <div class="scroll"><table><thead><tr><th>MemberID</th><th>RecommendedProductID</th><th>VoteCount</th></tr></thead><tbody><tr><td>4</td><td>3</td><td>1</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 1 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>ProductID</th><th>Votes</th></tr></thead><tbody><tr><td>4</td><td>3</td><td>1</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 1 行</h3>
+        <div class="scroll"><table><thead><tr><th>MemberID</th><th>ProductID</th><th>VoteCount</th></tr></thead><tbody><tr><td>4</td><td>3</td><td>1</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 1 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>ProductID</th><th>Votes</th></tr></thead><tbody><tr><td>4</td><td>3</td><td>1</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>MemberID</th><th>RecommendedProductID</th><th>VoteCount</th></tr></thead><tbody><tr><td>3</td><td>4</td><td>2</td></tr><tr><td>4</td><td>3</td><td>3</td></tr><tr><td>6</td><td>1</td><td>2</td></tr><tr><td>6</td><td>5</td><td>2</td></tr><tr><td>7</td><td>5</td><td>3</td></tr><tr><td>8</td><td>2</td><td>2</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>ProductID</th><th>Votes</th></tr></thead><tbody><tr><td>3</td><td>4</td><td>2</td></tr><tr><td>4</td><td>3</td><td>3</td></tr><tr><td>6</td><td>1</td><td>2</td></tr><tr><td>6</td><td>5</td><td>2</td></tr><tr><td>7</td><td>5</td><td>3</td></tr><tr><td>8</td><td>2</td><td>2</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>MemberID</th><th>ProductID</th><th>VoteCount</th></tr></thead><tbody><tr><td>3</td><td>4</td><td>2</td></tr><tr><td>4</td><td>3</td><td>3</td></tr><tr><td>6</td><td>1</td><td>2</td></tr><tr><td>6</td><td>5</td><td>2</td></tr><tr><td>7</td><td>5</td><td>3</td></tr><tr><td>8</td><td>2</td><td>2</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>UserID</th><th>ProductID</th><th>Votes</th></tr></thead><tbody><tr><td>3</td><td>4</td><td>2</td></tr><tr><td>4</td><td>3</td><td>3</td></tr><tr><td>6</td><td>1</td><td>2</td></tr><tr><td>6</td><td>5</td><td>2</td></tr><tr><td>7</td><td>5</td><td>3</td></tr><tr><td>8</td><td>2</td><td>2</td></tr></tbody></table></div></div></div></section></details></section></details><details class="both passed level2"><summary><span class="id">Q15</span>
+    <small>复杂</small><strong>前一成交日中位数</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><h3>业务问题</h3><p>按日期升序列出有成交的每一天，依次返回结算日期（只含年月日）、当日每单实付金额的中位数、前一个有成交日的中位数、当日实付严格高于前一成交日中位数的笔数。中位数按订单笔数计算，偶数笔时取中间两笔金额的平均，重复金额保留。中位数保留三位小数，首日前值为空且高于前值的笔数为 0。</p>
+    <p class="hint">只计已完成订单。按日期汇集整单实付并按金额、订单 ID 排序，取中间一笔或中间两笔的精确均值。对照此前最近有成交的一天，跳过空日，无历史时不计入超出笔数。</p><div class="pair"><div><h3>第一轮执行前复核</h3><p>按成交日取中间位置的金额，用 LAG 取前一成交日。末列别名误写为前一周，按数值与顺序核对。</p>
+                     </div><div><h3>第二轮执行前复核</h3><p>按笔数区分奇偶并取中间位置，按有成交的日期取上一日中位数，首日计零。</p>
+                     </div></div>
+    <details><summary><strong>两轮原始 SQL 与模型说明</strong></summary>
+    <section class="pair"><div><h3>第一轮原始 SQL</h3><pre>WITH Daily AS (
+    SELECT CAST(SaleTime AS date) AS SaleDate,
+           COUNT(*) AS OrderCnt
+    FROM dbo.SaleOrder
+    WHERE Status = &#x27;COMPLETED&#x27;
+    GROUP BY CAST(SaleTime AS date)
+),
+Ordered AS (
+    SELECT SaleID,
+           CAST(SaleTime AS date) AS SaleDate,
+           PayableAmount,
+           ROW_NUMBER() OVER (PARTITION BY CAST(SaleTime AS date)
+                              ORDER BY PayableAmount) AS rn,
+           COUNT(*) OVER (PARTITION BY CAST(SaleTime AS date)) AS cnt
+    FROM dbo.SaleOrder
+    WHERE Status = &#x27;COMPLETED&#x27;
+),
+Medians AS (
+    SELECT SaleDate,
+           CASE WHEN cnt % 2 = 1
+                THEN MAX(CASE WHEN rn = (cnt + 1) / 2 THEN PayableAmount END)
+                ELSE (MAX(CASE WHEN rn = cnt / 2 THEN PayableAmount END)
+                    + MAX(CASE WHEN rn = cnt / 2 + 1 THEN PayableAmount END)) / 2.0
+           END AS MedianAmt
+    FROM Ordered
+    GROUP BY SaleDate, cnt
+),
+WithPrev AS (
+    SELECT SaleDate,
+           MedianAmt,
+           LAG(MedianAmt) OVER (ORDER BY SaleDate) AS PrevMedian
+    FROM Medians
+)
+SELECT CONVERT(varchar(10), d.SaleDate, 23) AS 结算日期,
+       CAST(CAST(ROUND(d.MedianAmt, 3) AS decimal(12, 3)) AS decimal(12, 3)) AS 当日中位数,
+       CAST(CAST(ROUND(d.PrevMedian, 3) AS decimal(12, 3)) AS decimal(12, 3)) AS 前一成交日中位数,
+       ISNULL(SUM(CASE WHEN d.PrevMedian IS NOT NULL AND o.PayableAmount &gt; d.PrevMedian THEN 1 ELSE 0 END), 0) AS 高于前一周中位数笔数
+FROM WithPrev d
+JOIN dbo.SaleOrder o
+  ON o.Status = &#x27;COMPLETED&#x27;
+ AND CAST(o.SaleTime AS date) = d.SaleDate
+GROUP BY d.SaleDate, d.MedianAmt, d.PrevMedian
+ORDER BY d.SaleDate ASC;
+</pre>
+                    <h3>模型说明</h3><p>说明：仅统计 `dbo.SaleOrder` 中 `Status = &#x27;COMPLETED&#x27;` 的订单，按 `SaleTime` 的自然日分组。对每天按 `PayableAmount` 排序并用 `ROW_NUMBER` 定位中间行计算中位数（奇数取中间一笔，偶数取中间两笔平均值，重复金额均保留），再用 `LAG` 取前一个有成交日的中位数；最后按当天订单逐笔比较 `PayableAmount` 与前一成交日中位数，统计严格高于的笔数（首日因前值空计为 0），中位数用 `ROUND` 保留三位小数，按日期升序输出。</p></div><div><h3>第二轮原始 SQL</h3><pre>WITH q AS (
+    SELECT s.SaleID,
+           CAST(s.SaleTime AS date) AS SaleDate,
+           s.PayableAmount
+    FROM dbo.SaleOrder s
+    WHERE s.Status = &#x27;COMPLETED&#x27;
+),
+r AS (
+    SELECT q.SaleID, q.SaleDate, q.PayableAmount,
+           ROW_NUMBER() OVER (PARTITION BY q.SaleDate ORDER BY q.PayableAmount, q.SaleID) AS rn,
+           COUNT(*) OVER (PARTITION BY q.SaleDate) AS cnt
+    FROM q
+),
+d AS (
+    SELECT DISTINCT SaleDate, cnt
+    FROM r
+),
+m AS (
+    SELECT r.SaleDate,
+           CAST(AVG(CAST(r.PayableAmount AS decimal(14,6))) OVER (PARTITION BY r.SaleDate) AS decimal(14,6)) AS med
+    FROM r
+    WHERE r.cnt % 2 = 1
+      AND r.rn = (r.cnt + 1) / 2
+    UNION ALL
+    SELECT r.SaleDate,
+           CAST(AVG(CAST(r.PayableAmount AS decimal(14,6))) OVER (PARTITION BY r.SaleDate) AS decimal(14,6)) AS med
+    FROM r
+    WHERE r.cnt % 2 = 0
+      AND r.rn IN (r.cnt / 2, r.cnt / 2 + 1)
+),
+med AS (
+    SELECT SaleDate, CAST(AVG(med) AS decimal(14,6)) AS median_amount
+    FROM m
+    GROUP BY SaleDate
+),
+p AS (
+    SELECT med.SaleDate,
+           med.median_amount,
+           LAG(med.median_amount) OVER (ORDER BY med.SaleDate) AS prev_median
+    FROM med
+)
+SELECT p.SaleDate AS 结算日期,
+       CAST(ROUND(p.median_amount, 3) AS decimal(14,3)) AS 当日中位数,
+       CAST(ROUND(p.prev_median, 3) AS decimal(14,3)) AS 前一成交日中位数,
+       CASE WHEN p.prev_median IS NULL THEN 0
+            ELSE (SELECT COUNT(*)
+                  FROM q
+                  WHERE q.SaleDate = p.SaleDate
+                    AND q.PayableAmount &gt; p.prev_median)
+       END AS 高于前一中位数笔数
+FROM p
+ORDER BY p.SaleDate;
+</pre>
+                    <h3>模型说明</h3><p>用到 dbo.SaleOrder 表，筛选 Status = &#x27;COMPLETED&#x27;，按 SaleTime 的自然日（CAST 为 date）分组。先用 ROW_NUMBER 和 COUNT 在每个成交日内对订单的 PayableAmount 排序，奇数笔取中间一笔、偶数笔取中间两笔再求平均得到当日中位数。再用 LAG 按日期升序取前一个有成交日的中位数，首日为空时笔数记为 0；高于前值的笔数对当日已完成订单逐笔比较 PayableAmount 严格大于前一中位数计数。中位数与结果金额按要求保留三位小数。</p></div></section></details><details><summary><strong>基础样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>结算日期</th><th>当日中位数</th><th>前一成交日中位数</th><th>高于前一周中位数笔数</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>10.000</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>18.000</td><td>10.000</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.000</td><td>1</td></tr><tr><td>2026-12-18</td><td>52.250</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>10.825</td><td>52.250</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPaid</th><th>PreviousMedian</th><th>AbovePrevious</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>10.000</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>18.000</td><td>10.000</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.000</td><td>1</td></tr><tr><td>2026-12-18</td><td>52.250</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>10.825</td><td>52.250</td><td>0</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 6 行</h3>
+        <div class="scroll"><table><thead><tr><th>结算日期</th><th>当日中位数</th><th>前一成交日中位数</th><th>高于前一中位数笔数</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>10.000</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>18.000</td><td>10.000</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.000</td><td>1</td></tr><tr><td>2026-12-18</td><td>52.250</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>10.825</td><td>52.250</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 6 行</h3><div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPaid</th><th>PreviousMedian</th><th>AbovePrevious</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>10.000</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>18.000</td><td>10.000</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.000</td><td>1</td></tr><tr><td>2026-12-18</td><td>52.250</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>10.825</td><td>52.250</td><td>0</td></tr></tbody></table></div></div></div></section></details><details><summary><strong>扩展样例</strong><span class="ok">第一轮 正确</span><span class="ok">第二轮 正确</span></summary>
+    <section><div class="pair"><div><h3>第一轮实测 · 9 行</h3>
+        <div class="scroll"><table><thead><tr><th>结算日期</th><th>当日中位数</th><th>前一成交日中位数</th><th>高于前一周中位数笔数</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>3.800</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>12.350</td><td>3.800</td><td>3</td></tr><tr><td>2026-12-14</td><td>3.320</td><td>12.350</td><td>0</td></tr><tr><td>2026-12-15</td><td>17.100</td><td>3.320</td><td>1</td></tr><tr><td>2026-12-16</td><td>18.500</td><td>17.100</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.500</td><td>1</td></tr><tr><td>2026-12-18</td><td>30.875</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>5.935</td><td>30.875</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 9 行</h3><div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPaid</th><th>PreviousMedian</th><th>AbovePrevious</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>3.800</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>12.350</td><td>3.800</td><td>3</td></tr><tr><td>2026-12-14</td><td>3.320</td><td>12.350</td><td>0</td></tr><tr><td>2026-12-15</td><td>17.100</td><td>3.320</td><td>1</td></tr><tr><td>2026-12-16</td><td>18.500</td><td>17.100</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.500</td><td>1</td></tr><tr><td>2026-12-18</td><td>30.875</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>5.935</td><td>30.875</td><td>0</td></tr></tbody></table></div></div></div><div class="pair"><div><h3>第二轮实测 · 9 行</h3>
+        <div class="scroll"><table><thead><tr><th>结算日期</th><th>当日中位数</th><th>前一成交日中位数</th><th>高于前一中位数笔数</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>3.800</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>12.350</td><td>3.800</td><td>3</td></tr><tr><td>2026-12-14</td><td>3.320</td><td>12.350</td><td>0</td></tr><tr><td>2026-12-15</td><td>17.100</td><td>3.320</td><td>1</td></tr><tr><td>2026-12-16</td><td>18.500</td><td>17.100</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.500</td><td>1</td></tr><tr><td>2026-12-18</td><td>30.875</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>5.935</td><td>30.875</td><td>0</td></tr></tbody></table></div></div>
+        <div><h3>参考值 · 9 行</h3><div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPaid</th><th>PreviousMedian</th><th>AbovePrevious</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>3.800</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>12.350</td><td>3.800</td><td>3</td></tr><tr><td>2026-12-14</td><td>3.320</td><td>12.350</td><td>0</td></tr><tr><td>2026-12-15</td><td>17.100</td><td>3.320</td><td>1</td></tr><tr><td>2026-12-16</td><td>18.500</td><td>17.100</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.500</td><td>1</td></tr><tr><td>2026-12-18</td><td>30.875</td><td>52.250</td><td>0</td></tr><tr><td>2026-12-19</td><td>5.935</td><td>30.875</td><td>0</td></tr></tbody></table></div></div></div></section></details></section></details></div></fieldset>
+    </main><footer>本页使用已保存的答卷和评测记录，离线查看时不会执行查询或调用模型。</footer></body></html>

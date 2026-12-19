@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:37+00:00",
+  "request_sha256": "a6d580cb5e0260e96ad13a7f02ddd653579f7d34b2f5160d8c8366d91043bcd1",
+  "model": "deepseek-flash",
+  "response_id": "f003fd72-697a-41af-b34a-91d715001163",
+  "usage": {
+    "prompt_tokens": 1054,
+    "completion_tokens": 463,
+    "total_tokens": 1517,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 286
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DailySales AS (\n    SELECT DISTINCT\n        si.ProductID,\n        CAST(so.SaleTime AS date) AS SaleDate\n    FROM dbo.SaleItem si\n    INNER JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime < CAST('2026-12-20' AS datetime2(0))\n),\nDateGroups AS (\n    SELECT\n        ProductID,\n        SaleDate,\n        DATEADD(day, -DENSE_RANK() OVER (PARTITION BY ProductID ORDER BY SaleDate), SaleDate) AS GroupKey\n    FROM DailySales\n),\nStreaks AS (\n    SELECT\n        ProductID,\n        GroupKey,\n        MIN(SaleDate) AS StartDate,\n        MAX(SaleDate) AS EndDate,\n        COUNT(*) AS StreakDays\n    FROM DateGroups\n    GROUP BY ProductID, GroupKey\n),\nRanked AS (\n    SELECT\n        ProductID,\n        StartDate,\n        EndDate,\n        StreakDays,\n        ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY StreakDays DESC, StartDate ASC) AS rn\n    FROM Streaks\n)\nSELECT\n    p.ProductID,\n    r.StartDate,\n    r.EndDate,\n    ISNULL(r.StreakDays, 0) AS StreakDays\nFROM dbo.Product p\nLEFT JOIN Ranked r ON r.ProductID = p.ProductID AND r.rn = 1\nORDER BY p.ProductID;\n```\n\n用到 `dbo.SaleItem`、`dbo.SaleOrder`、`dbo.Product` 表。连接 `SaleItem.SaleID = SaleOrder.SaleID`，筛选已完成订单且销售时间在 2026-12-20 之前，对同一天多笔成交去重后按商品分组，用日期减去序号得到连续区间的分组键，统计各区间起止日期和天数，取每组最长且最早的一段；再以 `Product` 为左表保留停用和从未成交的商品，未成交的起止日期为空、天数记 0，按商品 ID 升序输出。",
+  "question_id": "Q02",
+  "explanation": "用到 `dbo.SaleItem`、`dbo.SaleOrder`、`dbo.Product` 表。连接 `SaleItem.SaleID = SaleOrder.SaleID`，筛选已完成订单且销售时间在 2026-12-20 之前，对同一天多笔成交去重后按商品分组，用日期减去序号得到连续区间的分组键，统计各区间起止日期和天数，取每组最长且最早的一段；再以 `Product` 为左表保留停用和从未成交的商品，未成交的起止日期为空、天数记 0，按商品 ID 升序输出。",
+  "sql_sha256": "4b93c81e7484bb3d7bd3ae1e9dfb63e13e4b96382877ebecd3ce5ae7946d494c"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:48+00:00",
+  "request_sha256": "671025fefd9fdf408f647d38ede396709a15bcd48e7a347badc3203a3101b095",
+  "model": "deepseek-flash",
+  "response_id": "c4d766e1-db18-479d-b868-498cdcf5d4df",
+  "usage": {
+    "prompt_tokens": 1201,
+    "completion_tokens": 110,
+    "total_tokens": 1311,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1201
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT p.ProductID, p.ProductName, p.SalePrice\nFROM dbo.Product AS p\nJOIN dbo.Category AS c ON c.CategoryID = p.CategoryID\nWHERE p.Status = 1 AND c.Status = 1\nORDER BY p.ProductID;\n```\n\n从 `dbo.Product` 出发关联 `dbo.Category`，筛选商品及所属分类均为启用（Status=1）的记录，不关联库存表，因此无库存或在低于下限/缺货的商品仍会返回。",
+  "question_id": "Q01",
+  "explanation": "从 `dbo.Product` 出发关联 `dbo.Category`，筛选商品及所属分类均为启用（Status=1）的记录，不关联库存表，因此无库存或在低于下限/缺货的商品仍会返回。",
+  "sql_sha256": "23fd719ac4d4df8bd79d850b1f1dfd486d1b2408d9ddbfca2b9c82f0dddc56b3"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:57+00:00",
+  "request_sha256": "9207607a309cef93a28ac0c11deb296f18c9a19a34ad4a56df7a4adb298ab01b",
+  "model": "deepseek-flash",
+  "response_id": "4e982fca-d50f-4897-bd51-a02609a96a96",
+  "usage": {
+    "prompt_tokens": 1223,
+    "completion_tokens": 289,
+    "total_tokens": 1512,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 199
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DateRange AS (\n    SELECT DATEADD(DAY, -29, CAST('2026-12-19' AS date)) AS StartDate,\n           CAST('2026-12-19' AS date) AS EndDate\n),\nSoldProducts AS (\n    SELECT DISTINCT si.ProductID\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    CROSS JOIN DateRange dr\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= dr.StartDate\n      AND so.SaleTime < DATEADD(DAY, 1, dr.EndDate)\n)\nSELECT p.ProductID, p.ProductName\nFROM dbo.Product p\nWHERE NOT EXISTS (\n    SELECT 1 FROM SoldProducts sp WHERE sp.ProductID = p.ProductID\n)\nORDER BY p.ProductID;\n```\n\n说明：以固定业务日 2026-12-19 为截止，取含当天在内的 30 个自然日（2026-11-20 至 2026-12-19，左闭右开至次日零点），仅统计 Status 为 COMPLETED 的销售单明细中出现的商品；从完整商品表出发，用 NOT EXISTS 保留该区间内无任何销售件数的商品（含从未卖出及停用商品），按商品 ID 排序。",
+  "question_id": "Q11",
+  "explanation": "说明：以固定业务日 2026-12-19 为截止，取含当天在内的 30 个自然日（2026-11-20 至 2026-12-19，左闭右开至次日零点），仅统计 Status 为 COMPLETED 的销售单明细中出现的商品；从完整商品表出发，用 NOT EXISTS 保留该区间内无任何销售件数的商品（含从未卖出及停用商品），按商品 ID 排序。",
+  "sql_sha256": "16aebdbda3b75aeb062cc198ef5d7b6bceee4fd356200e33f8ed36eb897f1fef"
+}

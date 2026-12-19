@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:27+00:00",
+  "request_sha256": "033a659741693483f10a747c3777c6f6a144c66440a2671153a322bbf972870c",
+  "model": "deepseek-flash",
+  "response_id": "eebe3208-5997-451f-b485-d69aff44073b",
+  "usage": {
+    "prompt_tokens": 1006,
+    "completion_tokens": 260,
+    "total_tokens": 1266,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 238
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH SalesByCategory AS (\n    SELECT p.CategoryID,\n           SUM(si.LineAmount) AS GrossSales\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON si.SaleID = so.SaleID\n    JOIN dbo.Product p ON si.ProductID = p.ProductID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY p.CategoryID\n)\nSELECT c.CategoryID,\n       c.CategoryName,\n       ISNULL(s.GrossSales, 0) AS GrossSales\nFROM dbo.Category c\nLEFT JOIN SalesByCategory s ON c.CategoryID = s.CategoryID\nORDER BY c.CategoryID;\n```\n\n查询使用 dbo.Category、dbo.Product、dbo.SaleItem、dbo.SaleOrder 表：SaleItem 通过 SaleID 关联 SaleOrder，通过 ProductID 关联 Product，再按 Product.CategoryID 归类；筛选 SaleOrder.Status = 'COMPLETED' 的已完成订单。统计方法为按商品直接所属分类汇总明细行金额 LineAmount，Category 左连接汇总结果，无销售的分类金额记为 0，并按分类 ID 升序返回分类 ID、分类名称和折前销售额。",
+  "question_id": "Q07",
+  "explanation": "查询使用 dbo.Category、dbo.Product、dbo.SaleItem、dbo.SaleOrder 表：SaleItem 通过 SaleID 关联 SaleOrder，通过 ProductID 关联 Product，再按 Product.CategoryID 归类；筛选 SaleOrder.Status = 'COMPLETED' 的已完成订单。统计方法为按商品直接所属分类汇总明细行金额 LineAmount，Category 左连接汇总结果，无销售的分类金额记为 0，并按分类 ID 升序返回分类 ID、分类名称和折前销售额。",
+  "sql_sha256": "7a565abbe80b3aafe96868b4317f35569e20c74a114b9e95dc72772278f632c2"
+}

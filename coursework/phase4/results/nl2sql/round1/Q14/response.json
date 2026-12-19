@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:27+00:00",
+  "request_sha256": "b8def00addc9242d6061ebfcb396bb26ca5327db287d9ed717c726c5a28df7cf",
+  "model": "deepseek-flash",
+  "response_id": "0c1ab4f0-5de4-4d93-8148-588b5d487a20",
+  "usage": {
+    "prompt_tokens": 1004,
+    "completion_tokens": 358,
+    "total_tokens": 1362,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 236
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedSales AS (\n    SELECT si.ProductID, si.Quantity\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nProductSales AS (\n    SELECT p.ProductID, p.ProductName, p.CategoryID, SUM(cs.Quantity) AS TotalQty\n    FROM dbo.Product p\n    JOIN CompletedSales cs ON cs.ProductID = p.ProductID\n    GROUP BY p.ProductID, p.ProductName, p.CategoryID\n),\nCategoryProducts AS (\n    SELECT ps.CategoryID, ps.ProductID, ps.ProductName, ps.TotalQty,\n           RANK() OVER (PARTITION BY ps.CategoryID ORDER BY ps.TotalQty DESC) AS rk\n    FROM ProductSales ps\n    JOIN dbo.Category c ON c.CategoryID = ps.CategoryID\n)\nSELECT CategoryID, ProductID, ProductName, TotalQty\nFROM CategoryProducts\nWHERE rk = 1\nORDER BY CategoryID, ProductID;\n```\n\n用到了 dbo.SaleOrder、dbo.SaleItem、dbo.Product、dbo.Category 四张表：SaleItem 与 SaleOrder 按 SaleID 连接，筛选 Status = 'COMPLETED' 的已完成订单并按商品汇总明细件数得到累计销量；再与 Product 按 ProductID 连接取得商品及其直属分类，并关联 Category 确认分类存在且有销售。使用 RANK() 按分类分区、按累计销量降序排名，仅保留每个分类排名第一（含并列）的商品，最后按分类 ID、商品 ID 排序输出。",
+  "question_id": "Q14",
+  "explanation": "用到了 dbo.SaleOrder、dbo.SaleItem、dbo.Product、dbo.Category 四张表：SaleItem 与 SaleOrder 按 SaleID 连接，筛选 Status = 'COMPLETED' 的已完成订单并按商品汇总明细件数得到累计销量；再与 Product 按 ProductID 连接取得商品及其直属分类，并关联 Category 确认分类存在且有销售。使用 RANK() 按分类分区、按累计销量降序排名，仅保留每个分类排名第一（含并列）的商品，最后按分类 ID、商品 ID 排序输出。",
+  "sql_sha256": "b75366587839a5ea665ad1cde4aec26d8e1668955adcd7e8d87b1264a4b45802"
+}

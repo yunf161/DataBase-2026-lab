@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:22+00:00",
+  "request_sha256": "868203cac994e4ee4c421ccc21ab7019623f365f6d32240ef3ff1ed2bc690696",
+  "model": "deepseek-flash",
+  "response_id": "afd1a98c-439b-4fcb-b5d5-8a9556ac90e8",
+  "usage": {
+    "prompt_tokens": 991,
+    "completion_tokens": 257,
+    "total_tokens": 1248,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 223
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberTotal AS (\n    SELECT o.UserID,\n           SUM(s.PayableAmount) AS TotalPayable\n    FROM app.SaleOwner o\n    JOIN app.AppUser u ON u.UserID = o.UserID AND u.RoleName = 'CUSTOMER'\n    JOIN dbo.SaleOrder s ON s.SaleID = o.SaleID AND s.Status = 'COMPLETED'\n    WHERE dbo.fn_IsMemberOrder(o.SaleID) = 1\n    GROUP BY o.UserID\n)\nSELECT UserID, TotalPayable\nFROM MemberTotal\nWHERE TotalPayable > 100\nORDER BY UserID;\n```\n\n用到 app.SaleOwner、app.AppUser、dbo.SaleOrder 三表：SaleOwner 通过 SaleID 关联 SaleOrder、通过 UserID 关联 AppUser，仅取 RoleName 为 CUSTOMER 的账号；筛选已完成订单且 `dbo.fn_IsMemberOrder(SaleID) = 1`（会员订单）；按用户汇总整单折后实收 PayableAmount，取累计严格超过 100 元的会员，每位会员一行，按用户 ID 升序返回用户 ID 与累计实付金额。",
+  "question_id": "Q09",
+  "explanation": "用到 app.SaleOwner、app.AppUser、dbo.SaleOrder 三表：SaleOwner 通过 SaleID 关联 SaleOrder、通过 UserID 关联 AppUser，仅取 RoleName 为 CUSTOMER 的账号；筛选已完成订单且 `dbo.fn_IsMemberOrder(SaleID) = 1`（会员订单）；按用户汇总整单折后实收 PayableAmount，取累计严格超过 100 元的会员，每位会员一行，按用户 ID 升序返回用户 ID 与累计实付金额。",
+  "sql_sha256": "447c7d60f66fe3e00c426b66419f30d1c1378f1575f3da29a3069895ef297a8f"
+}

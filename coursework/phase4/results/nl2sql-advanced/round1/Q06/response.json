@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:48+00:00",
+  "request_sha256": "5a871c9f97085af7a06ff337a6da0f16f1ef0e6e4b17de05df9294f4ffb9bc42",
+  "model": "deepseek-flash",
+  "response_id": "4e426163-1dcc-4aa8-a8c9-ba0f1ce3dfc6",
+  "usage": {
+    "prompt_tokens": 1099,
+    "completion_tokens": 662,
+    "total_tokens": 1761,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 331
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedItems AS (\n    SELECT\n        si.SaleID,\n        si.ProductID,\n        si.LineAmount,\n        so.TotalAmount,\n        so.DiscountAmount\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nRawAlloc AS (\n    SELECT\n        SaleID,\n        ProductID,\n        LineAmount,\n        TotalAmount,\n        DiscountAmount,\n        CASE\n            WHEN TotalAmount = 0 THEN CAST(0 AS decimal(12,2))\n            ELSE CAST(ROUND(DiscountAmount * LineAmount / TotalAmount, 2) AS decimal(12,2))\n        END AS RoundedAlloc\n    FROM CompletedItems\n),\nSaleTotals AS (\n    SELECT\n        SaleID,\n        MAX(TotalAmount) AS TotalAmount,\n        MAX(DiscountAmount) AS DiscountAmount,\n        SUM(RoundedAlloc) AS SumRounded\n    FROM RawAlloc\n    GROUP BY SaleID\n),\nMaxLine AS (\n    SELECT\n        SaleID,\n        ProductID,\n        ROW_NUMBER() OVER (PARTITION BY SaleID ORDER BY LineAmount DESC, ProductID ASC) AS rn\n    FROM RawAlloc\n),\nFinalAlloc AS (\n    SELECT\n        r.SaleID,\n        r.ProductID,\n        r.LineAmount,\n        CASE\n            WHEN m.rn = 1\n                THEN CAST(r.RoundedAlloc + (s.DiscountAmount - s.SumRounded) AS decimal(12,2))\n            ELSE r.RoundedAlloc\n        END AS AllocDiscount\n    FROM RawAlloc r\n    JOIN SaleTotals s ON s.SaleID = r.SaleID\n    JOIN MaxLine m ON m.SaleID = r.SaleID AND m.ProductID = r.ProductID\n)\nSELECT\n    p.ProductID,\n    CAST(ISNULL(SUM(f.AllocDiscount), 0) AS decimal(12,2)) AS TotalAllocDiscount,\n    CAST(ISNULL(SUM(f.LineAmount - f.AllocDiscount), 0) AS decimal(12,2)) AS TotalNetRevenue\nFROM dbo.Product p\nLEFT JOIN FinalAlloc f ON f.ProductID = p.ProductID\nGROUP BY p.ProductID\nORDER BY p.ProductID;\n```\n\n用到 `dbo.SaleItem` 与 `dbo.SaleOrder`（按 SaleID 连接，筛选 Status 为 COMPLETED）取已完成订单明细；在 `SaleTotals` 中按单汇总各行四舍五入后的分摊优惠，在 `MaxLine` 中按折前行金额降序、商品 ID 升序取每单第一行，把整单优惠与已舍入优惠之和的差额补到该行（整单折前总额为 0 时各行分摊为 0）；最后以 `dbo.Product` 左连接汇总结果，按商品 ID 分组累计分摊优惠与折后实收（行金额减分摊优惠），并列出所有商品，按商品 ID 升序排列。",
+  "question_id": "Q06",
+  "explanation": "用到 `dbo.SaleItem` 与 `dbo.SaleOrder`（按 SaleID 连接，筛选 Status 为 COMPLETED）取已完成订单明细；在 `SaleTotals` 中按单汇总各行四舍五入后的分摊优惠，在 `MaxLine` 中按折前行金额降序、商品 ID 升序取每单第一行，把整单优惠与已舍入优惠之和的差额补到该行（整单折前总额为 0 时各行分摊为 0）；最后以 `dbo.Product` 左连接汇总结果，按商品 ID 分组累计分摊优惠与折后实收（行金额减分摊优惠），并列出所有商品，按商品 ID 升序排列。",
+  "sql_sha256": "ceb3eb833e7ee1e0117456f6406231c49b31ccd18e70e1f292a619ff5bd8d2bb"
+}

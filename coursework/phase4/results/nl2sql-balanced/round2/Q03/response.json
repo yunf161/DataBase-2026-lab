@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:13+00:00",
+  "request_sha256": "f1a0fa65d7d7b1fe29feda958cd57a9fa169bf7b6545171585fa64ed1b87d738",
+  "model": "deepseek-flash",
+  "response_id": "472c7396-d91b-4b93-a5fc-88dec8103b41",
+  "usage": {
+    "prompt_tokens": 1236,
+    "completion_tokens": 83,
+    "total_tokens": 1319,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 212
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT SaleNo, SaleTime, PayableAmount\nFROM dbo.SaleOrder\nWHERE Status = 'COMPLETED'\nORDER BY SaleTime, SaleNo;\n```\n\n查询 `dbo.SaleOrder` 表中状态为 `COMPLETED` 的已完成订单，按结算时间、销售单号排序，返回销售单号、结算时间和实收金额，每单一行。",
+  "question_id": "Q03",
+  "explanation": "查询 `dbo.SaleOrder` 表中状态为 `COMPLETED` 的已完成订单，按结算时间、销售单号排序，返回销售单号、结算时间和实收金额，每单一行。",
+  "sql_sha256": "a3519b27d74bcf1e2511f0074fe709f7dc0bb0d558d4c979e8541e184c7cffc2"
+}

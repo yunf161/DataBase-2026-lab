@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:51+00:00",
+  "request_sha256": "b3064fde78937ab0763c3ac81503405795e28780fea9c1f8ff6ffcf81b18dacd",
+  "model": "deepseek-flash",
+  "response_id": "c477d29c-efac-405f-b6d4-043e29d0915a",
+  "usage": {
+    "prompt_tokens": 1204,
+    "completion_tokens": 189,
+    "total_tokens": 1393,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 180
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT DISTINCT\n    s.SupplierID,\n    s.SupplierName,\n    p.ProductID,\n    p.ProductName\nFROM dbo.Supplier AS s\nJOIN dbo.PurchaseOrder AS po\n    ON po.SupplierID = s.SupplierID\nJOIN dbo.PurchaseItem AS pi\n    ON pi.PurchaseID = po.PurchaseID\nJOIN dbo.Product AS p\n    ON p.ProductID = pi.ProductID\nWHERE po.Status = 'RECEIVED'\nORDER BY s.SupplierID, p.ProductID;\n```\n\n说明：从供应商表连接采购单、采购明细和商品表，仅保留采购单状态为 RECEIVED（已入库）的记录，用 DISTINCT 让同一供应商的同一商品只出现一次，按供应商 ID、商品 ID 升序返回供应商 ID、供应商名称、商品 ID 和商品名称。",
+  "question_id": "Q05",
+  "explanation": "说明：从供应商表连接采购单、采购明细和商品表，仅保留采购单状态为 RECEIVED（已入库）的记录，用 DISTINCT 让同一供应商的同一商品只出现一次，按供应商 ID、商品 ID 升序返回供应商 ID、供应商名称、商品 ID 和商品名称。",
+  "sql_sha256": "33ca1b9e88d06427e06eaa3ed7d3afdb127def932b0eab1a870b789cf6c833d2"
+}

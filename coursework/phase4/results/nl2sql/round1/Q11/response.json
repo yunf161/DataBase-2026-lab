@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:23+00:00",
+  "request_sha256": "dc221f0a3b5ae664bc58671d1a35388d887d550750b5823effdcea75b2b19143",
+  "model": "deepseek-flash",
+  "response_id": "21ed6dff-71ab-4d1d-b65b-f21f0868f4db",
+  "usage": {
+    "prompt_tokens": 1012,
+    "completion_tokens": 280,
+    "total_tokens": 1292,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 244
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH RecentSales AS (\n    SELECT DISTINCT si.ProductID\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= DATEADD(DAY, -29, CAST('2026-12-19' AS date))\n      AND so.SaleTime < DATEADD(DAY, 1, CAST('2026-12-19' AS date))\n)\nSELECT p.ProductID, p.ProductName\nFROM dbo.Product p\nLEFT JOIN RecentSales rs ON p.ProductID = rs.ProductID\nWHERE rs.ProductID IS NULL\nORDER BY p.ProductID;\n```\n\n查询使用 dbo.Product、dbo.SaleItem 和 dbo.SaleOrder 三张表：通过 SaleItem.SaleID 关联 SaleOrder，筛出状态为 COMPLETED 且 SaleTime 落在 2026-11-20 至 2026-12-19（含当天，共 30 个自然日）的订单，取销售明细中出现过的商品 ID 作为“近期有销售”的集合，再用 LEFT JOIN 找出未出现在该集合中的全部商品（包括从未销售和停用的商品），按 ProductID 升序返回商品 ID 和名称。",
+  "question_id": "Q11",
+  "explanation": "查询使用 dbo.Product、dbo.SaleItem 和 dbo.SaleOrder 三张表：通过 SaleItem.SaleID 关联 SaleOrder，筛出状态为 COMPLETED 且 SaleTime 落在 2026-11-20 至 2026-12-19（含当天，共 30 个自然日）的订单，取销售明细中出现过的商品 ID 作为“近期有销售”的集合，再用 LEFT JOIN 找出未出现在该集合中的全部商品（包括从未销售和停用的商品），按 ProductID 升序返回商品 ID 和名称。",
+  "sql_sha256": "692e123e3c5f51b9ea3dbb874f6e34dd60415c84fc98f018ebcf15a28cd09be8"
+}

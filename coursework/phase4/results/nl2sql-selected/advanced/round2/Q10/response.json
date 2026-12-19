@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:52+00:00",
+  "request_sha256": "54fe3c49fecfe3f038084578452cdc7fedbbba1028093808cc7164f24f2771e1",
+  "model": "deepseek-flash",
+  "response_id": "94cd4552-da22-4253-92de-118b2ec9f9c1",
+  "usage": {
+    "prompt_tokens": 1268,
+    "completion_tokens": 729,
+    "total_tokens": 1997,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 244
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH ValidItems AS (\n    SELECT so.SaleID, si.ProductID\n    FROM dbo.SaleOrder AS so\n    JOIN dbo.SaleItem AS si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nMemberItems AS (\n    SELECT DISTINCT v.UserID, v.ItemProductID\n    FROM (\n        SELECT su.UserID, vi.ProductID AS ItemProductID\n        FROM ValidItems AS vi\n        JOIN app.SaleOwner AS so2 ON so2.SaleID = vi.SaleID\n        JOIN app.AppUser AS su ON su.UserID = so2.UserID\n        WHERE su.RoleName = 'CUSTOMER'\n    ) AS v\n),\nBoughtProducts AS (\n    SELECT DISTINCT su.UserID, vi.ProductID\n    FROM ValidItems AS vi\n    JOIN app.SaleOwner AS so2 ON so2.SaleID = vi.SaleID\n    JOIN app.AppUser AS su ON su.UserID = so2.UserID\n    WHERE su.RoleName = 'CUSTOMER'\n),\nActiveProducts AS (\n    SELECT p.ProductID\n    FROM dbo.Product AS p\n    JOIN dbo.Category AS c ON c.CategoryID = p.CategoryID\n    WHERE p.Status = 1 AND c.Status = 1\n),\nVotes AS (\n    SELECT m.UserID AS MemberID, cand.ProductID, COUNT(DISTINCT sim.UserID) AS VoteCount\n    FROM MemberItems AS m\n    JOIN MemberItems AS sim\n      ON sim.ItemProductID = m.ItemProductID\n     AND sim.UserID <> m.UserID\n    JOIN BoughtProducts AS cand\n      ON cand.UserID = sim.UserID\n    JOIN ActiveProducts AS ap ON ap.ProductID = cand.ProductID\n    WHERE NOT EXISTS (\n        SELECT 1 FROM BoughtProducts AS own\n        WHERE own.UserID = m.UserID AND own.ProductID = cand.ProductID\n    )\n    GROUP BY m.UserID, cand.ProductID\n),\nMaxVotes AS (\n    SELECT MemberID, ProductID, VoteCount\n    FROM (\n        SELECT MemberID, ProductID, VoteCount,\n               RANK() OVER (PARTITION BY MemberID ORDER BY VoteCount DESC) AS rk\n        FROM Votes\n    ) AS t\n    WHERE rk = 1\n)\nSELECT m.MemberID, mv.ProductID AS RecommendedProductID, mv.VoteCount\nFROM MaxVotes AS mv\nJOIN (\n    SELECT DISTINCT su.UserID AS MemberID\n    FROM dbo.SaleOrder AS so\n    JOIN dbo.SaleItem AS si ON si.SaleID = so.SaleID\n    JOIN app.SaleOwner AS o ON o.SaleID = so.SaleID\n    JOIN app.AppUser AS su ON su.UserID = o.UserID\n    WHERE so.Status = 'COMPLETED' AND su.RoleName = 'CUSTOMER'\n) AS m ON m.MemberID = mv.MemberID\nORDER BY mv.MemberID, RecommendedProductID\n```\n\n以已完成订单的明细为基础识别每位顾客会员的已购商品，并让其他会员通过共同已购商品（不限是否在售）与其建立相似关系；候选为相似会员买过、该会员从未买过且当前在售的商品，按不同相似会员去重计票并用 RANK 保留并列最高票，未产生候选的会员不输出。",
+  "question_id": "Q10",
+  "explanation": "以已完成订单的明细为基础识别每位顾客会员的已购商品，并让其他会员通过共同已购商品（不限是否在售）与其建立相似关系；候选为相似会员买过、该会员从未买过且当前在售的商品，按不同相似会员去重计票并用 RANK 保留并列最高票，未产生候选的会员不输出。",
+  "sql_sha256": "bef3d473b9227c2a170ba65af0892e33bfc78cf7774ce1b0962ab2cf6d2f2a7e"
+}

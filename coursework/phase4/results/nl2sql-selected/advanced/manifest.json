@@ -1,0 +1,96 @@
+{
+  "dataset_sha256": "f2f390969b2288baa54c9990b31e619acd7d1431a9e953474af0e0cb82bcb6e3",
+  "table_counts": {
+    "dbo.Category": 5,
+    "dbo.Product": 7,
+    "dbo.Inventory": 7,
+    "dbo.Supplier": 2,
+    "dbo.PurchaseOrder": 5,
+    "dbo.PurchaseItem": 8,
+    "dbo.SaleOrder": 9,
+    "dbo.SaleItem": 14,
+    "app.SaleOwner": 5,
+    "app.AppUser": 4
+  },
+  "server_version": "17.0.1000.7",
+  "as_of": "2026-12-19",
+  "created_at": "2026-12-19T05:32:15+00:00",
+  "datasets": {
+    "base": {
+      "dataset_sha256": "f2f390969b2288baa54c9990b31e619acd7d1431a9e953474af0e0cb82bcb6e3",
+      "table_counts": {
+        "dbo.Category": 5,
+        "dbo.Product": 7,
+        "dbo.Inventory": 7,
+        "dbo.Supplier": 2,
+        "dbo.PurchaseOrder": 5,
+        "dbo.PurchaseItem": 8,
+        "dbo.SaleOrder": 9,
+        "dbo.SaleItem": 14,
+        "app.SaleOwner": 5,
+        "app.AppUser": 4
+      },
+      "server_version": "17.0.1000.7",
+      "as_of": "2026-12-19"
+    },
+    "extra": {
+      "dataset_sha256": "d94d54537aaa9ac97459417296089ed74efb2c415b6860a3962377e2f63f57d2",
+      "table_counts": {
+        "dbo.Category": 5,
+        "dbo.Product": 7,
+        "dbo.Inventory": 7,
+        "dbo.Supplier": 2,
+        "dbo.PurchaseOrder": 6,
+        "dbo.PurchaseItem": 9,
+        "dbo.SaleOrder": 19,
+        "dbo.SaleItem": 33,
+        "app.SaleOwner": 14,
+        "app.AppUser": 8
+      },
+      "server_version": "17.0.1000.7",
+      "as_of": "2026-12-19"
+    },
+    "cutoff": {
+      "dataset_sha256": "bd66f31bf5753eccfc2e9fb2dcde7d7336ccfd5950582490c42e7b3f5328aea9",
+      "table_counts": {
+        "dbo.Category": 5,
+        "dbo.Product": 7,
+        "dbo.Inventory": 7,
+        "dbo.Supplier": 2,
+        "dbo.PurchaseOrder": 5,
+        "dbo.PurchaseItem": 8,
+        "dbo.SaleOrder": 10,
+        "dbo.SaleItem": 15,
+        "app.SaleOwner": 6,
+        "app.AppUser": 4
+      },
+      "server_version": "17.0.1000.7",
+      "as_of": "2026-12-19"
+    }
+  },
+  "fixture_sha256": "604bff4f5d44ced1ecc3ecca243d1ddff476ec80194e1f79e78eae74bd57b547",
+  "extra_fixture_sha256": "d1b56c672b1525dfc87d244c71203cd4d37af884a4567078fb1245e329481aa5",
+  "inputs_sha256": {
+    "schema_context.md": "fe915577022ba4f23ca13f0e8d6ca9ed3f3535405a7e6fb0ad3c1151dd88a446",
+    "prompt_v1.txt": "03096110ec4398a750ee66cdea9c70c6c2717e86964556e4a48513d55738eb55",
+    "questions.json": "8d62361bf392a93d33bf7ef62ce16954b59bc5af6eb061a061b52545e90ed6d1"
+  },
+  "reference_sql_sha256": {
+    "Q01": "4fdd98650d59db288151b748ca3ffc98a1b69f668247cc27dbd5357bb9bea73b",
+    "Q02": "4084576f2616a3e6da27700667a8c8229062adaaee160562f6eed9e6f563828c",
+    "Q03": "d213a6642d6e595118349ea8734d6065b6e6aefc8efc72af7338a96af71be690",
+    "Q04": "f783d0d6802301e403e7aeeb70b86fee2b97e6015c366cfa6a961d431b1fecf1",
+    "Q05": "357151aeac109b3c4a118760bbf1c39e767868cbbffcbbf5ef5c956953626754",
+    "Q06": "20a3e794382ec3ec272c9a889ce045a4e301e24d7197bdd285734a1a6edb93e3",
+    "Q07": "c1b249b008da6ea7c0e095e0e9cb72149bc987c7b88530ba86c9c5543dc129f7",
+    "Q08": "afb2a6cba916a513b7817c6b234e678377b0980c0c8a83074c8783b96f581aef",
+    "Q09": "3fa818d5c70892675b2ac3de42d65752e3d139f1be80feaef0925d6a5c71613a",
+    "Q10": "bcfea46e764e0eed09200c0d16ffb0d00a03af61f9e8d656c76dc04fc6b2cf0e",
+    "Q11": "7df345b04dfd77c96b0d89fa5eed30edfc20023616eec185884d5717bdcbcd12",
+    "Q12": "427b77cc8f4090e2490d36ccad6873556d42decba809d77a56a12e36c351e8f9"
+  },
+  "reference_sha256": "f57452fb36ef3d9742dc57dc505604c4ee5bf091e1dcc4cad0b1df7e8adbb377",
+  "cutoff_id": "Q03",
+  "cutoff_sha256": "703c4c77d4316f032253178165d43476d6e754bde842ce37273aa4de2a144eec",
+  "source": "nl2sql-advanced"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:21+00:00",
+  "request_sha256": "a0ebd3d80390edaa0e1269838aceb36d387bb854c91fc999d735c15f50beb864",
+  "model": "deepseek-flash",
+  "response_id": "0f4b187d-dd0a-4805-b395-508ac11a92bb",
+  "usage": {
+    "prompt_tokens": 1006,
+    "completion_tokens": 134,
+    "total_tokens": 1140,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 238
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT c.CategoryID,\n       c.CategoryName,\n       ISNULL(SUM(si.LineAmount), 0) AS PreDiscountSales\nFROM dbo.Category AS c\nLEFT JOIN dbo.Product AS p\n    ON p.CategoryID = c.CategoryID\nLEFT JOIN dbo.SaleItem AS si\n    ON si.ProductID = p.ProductID\nLEFT JOIN dbo.SaleOrder AS so\n    ON so.SaleID = si.SaleID\n   AND so.Status = 'COMPLETED'\nGROUP BY c.CategoryID, c.CategoryName\nORDER BY c.CategoryID;\n```",
+  "question_id": "Q08",
+  "explanation": "",
+  "sql_sha256": "ba5b6d2e4240f7e36f8e85d8af88b17682fd474c746186e4fcc9b089ca39f598"
+}

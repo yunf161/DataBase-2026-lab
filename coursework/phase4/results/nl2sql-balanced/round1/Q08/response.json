@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:28+00:00",
+  "request_sha256": "b6ce2dfb5df9587e8b40e5819b47cc5b4814f8f3e149b3f079e4288569a7e48c",
+  "model": "deepseek-flash",
+  "response_id": "24204437-bbe7-4b74-9e8b-fe64c720159f",
+  "usage": {
+    "prompt_tokens": 1098,
+    "completion_tokens": 451,
+    "total_tokens": 1549,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 202
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Purchases AS (\n    SELECT o.UserID, s.SaleID, s.SaleTime,\n           ROW_NUMBER() OVER (PARTITION BY o.UserID ORDER BY s.SaleTime ASC, s.SaleID ASC) AS rn\n    FROM dbo.SaleOrder s\n    JOIN app.SaleOwner o ON o.SaleID = s.SaleID\n    JOIN app.AppUser u ON u.UserID = o.UserID\n    WHERE s.Status = 'COMPLETED' AND u.RoleName = 'CUSTOMER'\n)\nSELECT u.UserID,\n       p1.SaleID AS FirstSaleID,\n       p1.SaleTime AS FirstSaleTime,\n       p2.SaleID AS SecondSaleID,\n       p2.SaleTime AS SecondSaleTime,\n       CASE WHEN p2.SaleTime IS NOT NULL\n             AND DATEDIFF(SECOND, p1.SaleTime, p2.SaleTime) <= 168 * 3600\n            THEN 1 ELSE 0 END AS Repurchase7Days\nFROM app.AppUser u\nLEFT JOIN Purchases p1 ON p1.UserID = u.UserID AND p1.rn = 1\nLEFT JOIN Purchases p2 ON p2.UserID = u.UserID AND p2.rn = 2\nWHERE u.RoleName = 'CUSTOMER'\nORDER BY u.UserID ASC;\n```\n\n用到 app.AppUser（筛出 RoleName='CUSTOMER' 的全部顾客账号）、app.SaleOwner（按 SaleID 关联订单归属账号）、dbo.SaleOrder（筛出 Status='COMPLETED' 的成交订单，取 SaleTime）。以顾客账号分区，按 SaleTime 升序、SaleID 升序用 ROW_NUMBER 编号，取第 1 条为首购、第 2 条为次购；对顾客表做左连接以保留从未购买的顾客，缺失处为空。七日复购标记按 DATEDIFF 秒差是否不超过 168×3600（含恰好满 168 小时）判定，结果按账号 ID 升序排列。",
+  "question_id": "Q08",
+  "explanation": "用到 app.AppUser（筛出 RoleName='CUSTOMER' 的全部顾客账号）、app.SaleOwner（按 SaleID 关联订单归属账号）、dbo.SaleOrder（筛出 Status='COMPLETED' 的成交订单，取 SaleTime）。以顾客账号分区，按 SaleTime 升序、SaleID 升序用 ROW_NUMBER 编号，取第 1 条为首购、第 2 条为次购；对顾客表做左连接以保留从未购买的顾客，缺失处为空。七日复购标记按 DATEDIFF 秒差是否不超过 168×3600（含恰好满 168 小时）判定，结果按账号 ID 升序排列。",
+  "sql_sha256": "09005cb6582d82a81b72a1f4c9155eaa81ad9bf10d355080de7dc74d49145807"
+}

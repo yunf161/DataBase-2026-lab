@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:18+00:00",
+  "request_sha256": "2e9bd93f072b5b4c5e384f6b89d1175adf57f27c171996df41e50eeeb74c655e",
+  "model": "deepseek-flash",
+  "response_id": "11717f91-f5dd-43de-9567-1d3632618d44",
+  "usage": {
+    "prompt_tokens": 993,
+    "completion_tokens": 259,
+    "total_tokens": 1252,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 225
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT DISTINCT\n    s.SupplierID,\n    s.SupplierName,\n    p.ProductID,\n    p.ProductName\nFROM dbo.Supplier AS s\nJOIN dbo.PurchaseOrder AS po\n    ON po.SupplierID = s.SupplierID\nJOIN dbo.PurchaseItem AS pi\n    ON pi.PurchaseID = po.PurchaseID\nJOIN dbo.Product AS p\n    ON p.ProductID = pi.ProductID\nWHERE po.Status = 'RECEIVED'\nORDER BY s.SupplierID, p.ProductID;\n```\n\n查询涉及 `dbo.Supplier`、`dbo.PurchaseOrder`、`dbo.PurchaseItem` 和 `dbo.Product` 四张表。通过 `SupplierID` 连接供应商与采购单，通过 `PurchaseID` 连接采购单与采购明细，通过 `ProductID` 连接采购明细与商品。筛选条件为采购单状态 `Status = 'RECEIVED'`，即只统计已入库的采购单。使用 `DISTINCT` 去除同一供应商多次交付相同商品产生的重复记录，最终按供应商 ID、供应商名称、商品 ID 和商品名称返回，并按供应商 ID、商品 ID 排序。",
+  "question_id": "Q05",
+  "explanation": "查询涉及 `dbo.Supplier`、`dbo.PurchaseOrder`、`dbo.PurchaseItem` 和 `dbo.Product` 四张表。通过 `SupplierID` 连接供应商与采购单，通过 `PurchaseID` 连接采购单与采购明细，通过 `ProductID` 连接采购明细与商品。筛选条件为采购单状态 `Status = 'RECEIVED'`，即只统计已入库的采购单。使用 `DISTINCT` 去除同一供应商多次交付相同商品产生的重复记录，最终按供应商 ID、供应商名称、商品 ID 和商品名称返回，并按供应商 ID、商品 ID 排序。",
+  "sql_sha256": "33ca1b9e88d06427e06eaa3ed7d3afdb127def932b0eab1a870b789cf6c833d2"
+}

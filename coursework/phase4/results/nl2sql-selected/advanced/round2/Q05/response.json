@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:41+00:00",
+  "request_sha256": "6225d95915b522462dd027c45514145a752367334f4f25c6e5cb06fb759749be",
+  "model": "deepseek-flash",
+  "response_id": "61fdbfe2-1ba6-4af9-93d0-411d46861773",
+  "usage": {
+    "prompt_tokens": 1271,
+    "completion_tokens": 359,
+    "total_tokens": 1630,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 247
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH PurchaseAgg AS (\n    SELECT pi.ProductID, SUM(pi.Quantity) AS PurchaseQty\n    FROM dbo.PurchaseOrder po\n    JOIN dbo.PurchaseItem pi ON pi.PurchaseID = po.PurchaseID\n    WHERE po.Status = 'RECEIVED'\n    GROUP BY pi.ProductID\n),\nSaleAgg AS (\n    SELECT si.ProductID, SUM(si.Quantity) AS SaleQty\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY si.ProductID\n)\nSELECT p.ProductID,\n       ISNULL(pa.PurchaseQty, 0) AS PurchaseQty,\n       ISNULL(sa.SaleQty, 0) AS SaleQty,\n       ISNULL(inv.Quantity, 0) AS CurrentQty,\n       ISNULL(inv.Quantity, 0) - (ISNULL(pa.PurchaseQty, 0) - ISNULL(sa.SaleQty, 0)) AS DiffQty\nFROM dbo.Product p\nLEFT JOIN PurchaseAgg pa ON pa.ProductID = p.ProductID\nLEFT JOIN SaleAgg sa ON sa.ProductID = p.ProductID\nLEFT JOIN dbo.Inventory inv ON inv.ProductID = p.ProductID\nORDER BY p.ProductID;\n```\n\n说明：从全部商品出发，分别左连接已完成订单明细汇总的销量、已入库采购单明细汇总的入库量以及库存表现存量，期初为0；缺失值按0计，差额为现存量减去（入库件数减销售件数），并按商品ID升序输出。",
+  "question_id": "Q05",
+  "explanation": "说明：从全部商品出发，分别左连接已完成订单明细汇总的销量、已入库采购单明细汇总的入库量以及库存表现存量，期初为0；缺失值按0计，差额为现存量减去（入库件数减销售件数），并按商品ID升序输出。",
+  "sql_sha256": "5d82d34f992021383d909385aadc0e070245edc93ee879dbf36db43b5e29b0b0"
+}

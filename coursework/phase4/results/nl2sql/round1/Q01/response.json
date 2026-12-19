@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:16+00:00",
+  "request_sha256": "1abcc19bf2c938517f9f69cc810eb5357e2d79390e2cdc426589f6c7b9fb4253",
+  "model": "deepseek-flash",
+  "response_id": "39bf1173-75d0-4b93-a7b2-1e4dfd741e6e",
+  "usage": {
+    "prompt_tokens": 990,
+    "completion_tokens": 129,
+    "total_tokens": 1119,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 990
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT p.ProductID, p.ProductName, p.SalePrice\nFROM dbo.Product AS p\nINNER JOIN dbo.Category AS c ON p.CategoryID = c.CategoryID\nWHERE p.Status = 1 AND c.Status = 1\nORDER BY p.ProductID;\n```\n查询 dbo.Product 与 dbo.Category，按 CategoryID 关联；筛选商品和所属分类均为启用状态（Status = 1）即“在售”，不依据库存过滤，缺货商品仍返回；输出 ProductID、ProductName、SalePrice，并按 ProductID 升序排列。",
+  "question_id": "Q01",
+  "explanation": "查询 dbo.Product 与 dbo.Category，按 CategoryID 关联；筛选商品和所属分类均为启用状态（Status = 1）即“在售”，不依据库存过滤，缺货商品仍返回；输出 ProductID、ProductName、SalePrice，并按 ProductID 升序排列。",
+  "sql_sha256": "14aa97d90731191fcf81e5b233f82f04ea8b9b00b120096e8d913dcbd4431c74"
+}

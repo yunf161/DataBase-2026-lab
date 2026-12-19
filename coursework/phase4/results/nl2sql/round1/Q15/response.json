@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:28+00:00",
+  "request_sha256": "8610170db6df01f5e42564929edc80881358aabc42d5a149c7545867bde748ad",
+  "model": "deepseek-flash",
+  "response_id": "84941151-3574-466a-b15f-5d4d2ab1bd55",
+  "usage": {
+    "prompt_tokens": 1042,
+    "completion_tokens": 318,
+    "total_tokens": 1360,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 146
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Sales7 AS (\n    SELECT si.ProductID, SUM(si.Quantity) AS Qty7\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= DATEADD(DAY, -6, CAST('2026-12-19' AS date))\n      AND so.SaleTime < DATEADD(DAY, 1, CAST('2026-12-19' AS date))\n    GROUP BY si.ProductID\n)\nSELECT p.ProductID, p.ProductName, s.Qty7 AS SalesQty7, i.Quantity AS Quantity, i.MinQuantity\nFROM Sales7 s\nJOIN dbo.Product p ON p.ProductID = s.ProductID\nJOIN dbo.Inventory i ON i.ProductID = p.ProductID\nWHERE s.Qty7 >= 3\n  AND i.Quantity < i.MinQuantity\nORDER BY s.Qty7 DESC, p.ProductID ASC;\n```\n\n用到 dbo.SaleOrder 与 dbo.SaleItem 按 SaleID 连接统计已完成订单在 2026-12-13 至 2026-12-19（含当天）的明细销量；再与 dbo.Product、dbo.Inventory 按 ProductID 关联，筛选 7 天销量不少于 3 件且现存量严格小于预警下限的商品，按销量降序、商品 ID 升序返回。",
+  "question_id": "Q15",
+  "explanation": "用到 dbo.SaleOrder 与 dbo.SaleItem 按 SaleID 连接统计已完成订单在 2026-12-13 至 2026-12-19（含当天）的明细销量；再与 dbo.Product、dbo.Inventory 按 ProductID 关联，筛选 7 天销量不少于 3 件且现存量严格小于预警下限的商品，按销量降序、商品 ID 升序返回。",
+  "sql_sha256": "c5664c63025c4f73b5d9e30001228472c021f9a3d2ab0030343e518950e0f4dc"
+}

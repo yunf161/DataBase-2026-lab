@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:19+00:00",
+  "request_sha256": "3bf96a98f3cc19498343cbd2795cfc60cb60234a66130b043215db1817b5d78c",
+  "model": "deepseek-flash",
+  "response_id": "a85c1aa2-8c06-40df-81a6-862ff4e35d38",
+  "usage": {
+    "prompt_tokens": 1005,
+    "completion_tokens": 170,
+    "total_tokens": 1175,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 237
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT ISNULL(SUM(so.PayableAmount), 0) AS TotalPayable\nFROM dbo.SaleOrder AS so\nWHERE so.Status = 'COMPLETED'\n  AND so.SaleTime >= DATEADD(DAY, -6, CAST('2026-12-19' AS date))\n  AND so.SaleTime < DATEADD(DAY, 1, CAST('2026-12-19' AS date));\n```\n使用 dbo.SaleOrder 表统计实收金额 PayableAmount，筛选 Status 为 COMPLETED 且 SaleTime 落在 2026-12-13 至 2026-12-19（含首尾）的已完成订单，按整单汇总 PayableAmount，并用 ISNULL 保证无销售时返回 0。",
+  "question_id": "Q06",
+  "explanation": "使用 dbo.SaleOrder 表统计实收金额 PayableAmount，筛选 Status 为 COMPLETED 且 SaleTime 落在 2026-12-13 至 2026-12-19（含首尾）的已完成订单，按整单汇总 PayableAmount，并用 ISNULL 保证无销售时返回 0。",
+  "sql_sha256": "00d59b2e2a71864eb4e5200c0f17e44a383123180be6e4f5d051b8d05d431da8"
+}

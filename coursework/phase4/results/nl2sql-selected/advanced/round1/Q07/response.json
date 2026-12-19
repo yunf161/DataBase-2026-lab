@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:51+00:00",
+  "request_sha256": "f00b2aecf8444efb708087c7892981b1f51339438cd540790e779e3f377d4982",
+  "model": "deepseek-flash",
+  "response_id": "e76e1a17-4db5-42fe-8068-a27047862bbe",
+  "usage": {
+    "prompt_tokens": 1120,
+    "completion_tokens": 550,
+    "total_tokens": 1670,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 352
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedItems AS (\n    SELECT DISTINCT\n        so.SaleID,\n        si.ProductID\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nProductSaleCounts AS (\n    SELECT\n        ProductID,\n        COUNT(DISTINCT SaleID) AS SaleCount\n    FROM CompletedItems\n    GROUP BY ProductID\n),\nPairCounts AS (\n    SELECT\n        a.ProductID AS ProductA,\n        b.ProductID AS ProductB,\n        COUNT(DISTINCT a.SaleID) AS CoCount\n    FROM CompletedItems a\n    JOIN CompletedItems b\n        ON a.SaleID = b.SaleID\n       AND a.ProductID <> b.ProductID\n    GROUP BY a.ProductID, b.ProductID\n),\nRankedPairs AS (\n    SELECT\n        pc.ProductA,\n        pc.ProductB,\n        pc.CoCount,\n        ROW_NUMBER() OVER (PARTITION BY pc.ProductA ORDER BY pc.CoCount DESC) AS rn\n    FROM PairCounts pc\n)\nSELECT\n    rp.ProductA AS A_ProductID,\n    rp.ProductB AS B_ProductID,\n    rp.CoCount AS 共同成交订单数,\n    CAST(ROUND(CAST(rp.CoCount AS decimal(18, 10)) / psc.SaleCount, 4) AS decimal(5, 4)) AS 置信度\nFROM RankedPairs rp\nJOIN ProductSaleCounts psc ON psc.ProductID = rp.ProductA\nWHERE rp.rn = 1\nORDER BY rp.ProductA, rp.ProductB;\n```\n\n用到的表：dbo.SaleOrder、dbo.SaleItem。连接条件为 SaleItem.SaleID = SaleOrder.SaleID，筛选 Status = 'COMPLETED' 的已完成订单；通过自连接同一订单内不同商品（排除 A 自身）统计共同成交订单数，并在 CTE 内先对每个商品去重到“订单-商品”粒度，因此同一单内同一商品只计一次、三种及以上商品两两均计搭配。用 ROW_NUMBER 按共同成交订单数降序对每个 A 排名，保留排名第一的所有 B（并列全部保留），无搭档的 A 不出现；置信度为共同成交订单数除以含 A 的全部已完成订单数（含仅买 A 的单），四舍五入到四位小数，最后按 A、B 商品 ID 升序返回。",
+  "question_id": "Q07",
+  "explanation": "用到的表：dbo.SaleOrder、dbo.SaleItem。连接条件为 SaleItem.SaleID = SaleOrder.SaleID，筛选 Status = 'COMPLETED' 的已完成订单；通过自连接同一订单内不同商品（排除 A 自身）统计共同成交订单数，并在 CTE 内先对每个商品去重到“订单-商品”粒度，因此同一单内同一商品只计一次、三种及以上商品两两均计搭配。用 ROW_NUMBER 按共同成交订单数降序对每个 A 排名，保留排名第一的所有 B（并列全部保留），无搭档的 A 不出现；置信度为共同成交订单数除以含 A 的全部已完成订单数（含仅买 A 的单），四舍五入到四位小数，最后按 A、B 商品 ID 升序返回。",
+  "sql_sha256": "59a0960311363eae90e9b05db37d70e050ee7349e102ebe7c6d8e70350baa609"
+}

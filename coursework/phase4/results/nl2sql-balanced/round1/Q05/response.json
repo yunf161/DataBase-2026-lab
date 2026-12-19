@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:24+00:00",
+  "request_sha256": "2ed6226258730fa61bed7f621e795c1e499073afa71614e6e3219337efd8b491",
+  "model": "deepseek-flash",
+  "response_id": "2b204c86-8121-4f22-9467-413785ce1267",
+  "usage": {
+    "prompt_tokens": 1005,
+    "completion_tokens": 201,
+    "total_tokens": 1206,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 237
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH d AS (\n    SELECT DATEADD(day, -6, CAST('2026-12-19' AS date)) AS StartDate,\n           CAST('2026-12-19' AS date) AS EndDate\n)\nSELECT COALESCE(SUM(o.PayableAmount), 0) AS TotalPayable\nFROM dbo.SaleOrder o\nCROSS JOIN d\nWHERE o.Status = 'COMPLETED'\n  AND o.SaleTime >= d.StartDate\n  AND o.SaleTime < DATEADD(day, 1, d.EndDate);\n```\n查询使用 dbo.SaleOrder 表，通过 CTE 计算 2026-12-13 至 2026-12-19 的日期范围；筛选 Status 为 COMPLETED 且 SaleTime 落在该 7 个自然日内（含当天）的订单，对 PayableAmount 求和，无订单时返回 0。",
+  "question_id": "Q05",
+  "explanation": "查询使用 dbo.SaleOrder 表，通过 CTE 计算 2026-12-13 至 2026-12-19 的日期范围；筛选 Status 为 COMPLETED 且 SaleTime 落在该 7 个自然日内（含当天）的订单，对 PayableAmount 求和，无订单时返回 0。",
+  "sql_sha256": "9f6470ff82e457ef3acc3964a5fcd675c3383e685d2eec2c021307965524ba2b"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:20+00:00",
+  "request_sha256": "c4faa205618f4e0b89a3cdbc44f20e77daf13ff63107ee0ccf8f9512d70042c6",
+  "model": "deepseek-flash",
+  "response_id": "c1196ffc-a51c-44fd-b338-dac32ffff870",
+  "usage": {
+    "prompt_tokens": 1005,
+    "completion_tokens": 243,
+    "total_tokens": 1248,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 237
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT TOP (5)\n    p.ProductID,\n    p.ProductName,\n    SUM(si.Quantity) AS TotalQuantity\nFROM dbo.SaleOrder AS so\nINNER JOIN dbo.SaleItem AS si ON si.SaleID = so.SaleID\nINNER JOIN dbo.Product AS p ON p.ProductID = si.ProductID\nWHERE so.Status = 'COMPLETED'\nGROUP BY p.ProductID, p.ProductName\nHAVING SUM(si.Quantity) > 0\nORDER BY SUM(si.Quantity) DESC, p.ProductID ASC;\n```\n\n使用 `SaleOrder`、`SaleItem` 和 `Product` 三张表：`SaleOrder.SaleID = SaleItem.SaleID` 关联订单与明细，`SaleItem.ProductID = Product.ProductID` 关联商品；仅筛选 `SaleOrder.Status = 'COMPLETED'` 的已完成订单（不限日期，统计全部历史）；按商品分组统计明细件数 `SUM(SaleItem.Quantity)` 作为累计销量，排除无销量商品，按销量降序、商品 ID 升序排序并取前五行。",
+  "question_id": "Q07",
+  "explanation": "使用 `SaleOrder`、`SaleItem` 和 `Product` 三张表：`SaleOrder.SaleID = SaleItem.SaleID` 关联订单与明细，`SaleItem.ProductID = Product.ProductID` 关联商品；仅筛选 `SaleOrder.Status = 'COMPLETED'` 的已完成订单（不限日期，统计全部历史）；按商品分组统计明细件数 `SUM(SaleItem.Quantity)` 作为累计销量，排除无销量商品，按销量降序、商品 ID 升序排序并取前五行。",
+  "sql_sha256": "e4e1b65511d3afbb8ae252f61d49d9c5beb6bfeb776560fe17a9551601a40e9a"
+}

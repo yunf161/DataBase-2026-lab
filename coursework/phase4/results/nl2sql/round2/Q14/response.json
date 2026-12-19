@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:25:00+00:00",
+  "request_sha256": "06e89c4e6441244b5cd30eef23237840037d0d1930814fcf2489cccc5ed2a206",
+  "model": "deepseek-flash",
+  "response_id": "2a4c0a49-9136-4319-bf9c-29fc316087f9",
+  "usage": {
+    "prompt_tokens": 1215,
+    "completion_tokens": 242,
+    "total_tokens": 1457,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 191
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedLine AS (\n    SELECT si.ProductID, si.Quantity\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nProductSales AS (\n    SELECT p.CategoryID, p.ProductID, p.ProductName, SUM(cl.Quantity) AS TotalQty\n    FROM dbo.Product p\n    JOIN CompletedLine cl ON cl.ProductID = p.ProductID\n    GROUP BY p.CategoryID, p.ProductID, p.ProductName\n),\nRanked AS (\n    SELECT CategoryID, ProductID, ProductName, TotalQty,\n           RANK() OVER (PARTITION BY CategoryID ORDER BY TotalQty DESC) AS rn\n    FROM ProductSales\n)\nSELECT CategoryID, ProductID, ProductName, TotalQty\nFROM Ranked\nWHERE rn = 1\nORDER BY CategoryID, ProductID;\n```\n\n以已完成订单的销售明细按商品汇总累计件数，再按商品直属分类用 RANK 求销量并列第一，仅返回有销售记录的分类及对应商品。",
+  "question_id": "Q14",
+  "explanation": "以已完成订单的销售明细按商品汇总累计件数，再按商品直属分类用 RANK 求销量并列第一，仅返回有销售记录的分类及对应商品。",
+  "sql_sha256": "1fd99fd997ee55e6add9133d25b597a09487a20766b194518818d16bec6924b0"
+}

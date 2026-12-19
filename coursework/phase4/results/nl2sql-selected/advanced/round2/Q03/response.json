@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:37+00:00",
+  "request_sha256": "e796f9b585563f87df9b51b6d12a49a887cbd0a3402cc7e7f49d2b7f53aa7977",
+  "model": "deepseek-flash",
+  "response_id": "c498c89c-cdf0-4614-9057-af909c2f1e55",
+  "usage": {
+    "prompt_tokens": 1309,
+    "completion_tokens": 419,
+    "total_tokens": 1728,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 157
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH ValidSales AS (\n    SELECT so.SaleID, so.SaleTime, o.UserID,\n           ROW_NUMBER() OVER (PARTITION BY o.UserID ORDER BY so.SaleTime, so.SaleID) AS rn\n    FROM dbo.SaleOrder AS so\n    INNER JOIN app.SaleOwner AS o ON o.SaleID = so.SaleID\n    INNER JOIN app.AppUser AS u ON u.UserID = o.UserID\n    WHERE so.Status = 'COMPLETED'\n      AND u.RoleName = 'CUSTOMER'\n      AND so.SaleTime < CAST('2026-12-20' AS datetime2(0))\n)\nSELECT u.UserID,\n       f.SaleID AS FirstSaleID,\n       f.SaleTime AS FirstSaleTime,\n       s.SaleID AS SecondSaleID,\n       s.SaleTime AS SecondSaleTime,\n       CASE WHEN s.SaleID IS NOT NULL\n             AND DATEDIFF(SECOND, f.SaleTime, s.SaleTime) <= 168 * 3600\n            THEN 1 ELSE 0 END AS IsSevenDayRepeat\nFROM app.AppUser AS u\nLEFT JOIN ValidSales AS f ON f.UserID = u.UserID AND f.rn = 1\nLEFT JOIN ValidSales AS s ON s.UserID = u.UserID AND s.rn = 2\nWHERE u.RoleName = 'CUSTOMER'\nORDER BY u.UserID;\n```\n\n说明：从 `app.AppUser` 中所有顾客账号出发，左连接已完成且在 2026-12-19 结束前、经 `app.SaleOwner` 归属该顾客的订单，按 `SaleTime、SaleID` 排序取第 1、2 单作为首购与次购（从未购买也保留）；次购与首购时间差（秒）不超过 604800 秒时七日复购标记为 1，否则为 0。",
+  "question_id": "Q03",
+  "explanation": "说明：从 `app.AppUser` 中所有顾客账号出发，左连接已完成且在 2026-12-19 结束前、经 `app.SaleOwner` 归属该顾客的订单，按 `SaleTime、SaleID` 排序取第 1、2 单作为首购与次购（从未购买也保留）；次购与首购时间差（秒）不超过 604800 秒时七日复购标记为 1，否则为 0。",
+  "sql_sha256": "db548d07190eaadc6738aec4f7231a542fd4b906e91582fcf7c7a3853bb7ca3f"
+}

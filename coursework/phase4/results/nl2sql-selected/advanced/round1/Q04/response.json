@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:44+00:00",
+  "request_sha256": "7a40f4a3cee39f87517efe24bc29716553df95b90bb3527fcdea202b285b1698",
+  "model": "deepseek-flash",
+  "response_id": "f1ccad75-c865-4dd7-8f96-8a0f632e07e6",
+  "usage": {
+    "prompt_tokens": 1068,
+    "completion_tokens": 646,
+    "total_tokens": 1714,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 300
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Dates AS (\n    SELECT CAST('2026-12-13' AS date) AS SaleDate\n    UNION ALL\n    SELECT DATEADD(day, 1, SaleDate)\n    FROM Dates\n    WHERE SaleDate < '2026-12-19'\n),\nSold AS (\n    SELECT DISTINCT si.ProductID, CAST(so.SaleTime AS date) AS SaleDate\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= '2026-12-13'\n      AND so.SaleTime < '2026-12-20'\n),\nGrid AS (\n    SELECT p.ProductID, d.SaleDate,\n           CASE WHEN s.ProductID IS NOT NULL THEN 1 ELSE 0 END AS HasSale\n    FROM dbo.Product p\n    CROSS JOIN Dates d\n    LEFT JOIN Sold s ON s.ProductID = p.ProductID AND s.SaleDate = d.SaleDate\n),\nFlagged AS (\n    SELECT ProductID, SaleDate, HasSale,\n           SUM(CASE WHEN HasSale = 0 THEN 1 ELSE 0 END)\n               OVER (PARTITION BY ProductID ORDER BY SaleDate\n                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ZeroGroup\n    FROM Grid\n),\nRuns AS (\n    SELECT ProductID, MIN(SaleDate) AS StartDate, MAX(SaleDate) AS EndDate,\n           DATEDIFF(day, MIN(SaleDate), MAX(SaleDate)) + 1 AS ZeroDays\n    FROM Flagged\n    WHERE HasSale = 0\n    GROUP BY ProductID, ZeroGroup\n),\nBestRun AS (\n    SELECT ProductID, StartDate, EndDate, ZeroDays,\n           ROW_NUMBER() OVER (PARTITION BY ProductID\n                              ORDER BY ZeroDays DESC, StartDate ASC) AS rn\n    FROM Runs\n)\nSELECT p.ProductID,\n       br.StartDate,\n       br.EndDate,\n       ISNULL(br.ZeroDays, 0) AS ZeroDays\nFROM dbo.Product p\nLEFT JOIN BestRun br ON br.ProductID = p.ProductID AND br.rn = 1\nORDER BY p.ProductID;\n```\n\n用到了 Product、SaleOrder、SaleItem 三张表；用 CTE 生成 2026-12-13 至 2026-12-19 的七个自然日并与全部商品（含停用）交叉形成每日网格，再通过已完成订单（Status='COMPLETED'）且 SaleTime 落在这七天内的销售明细左连接标记每天是否有销量。对无销量的连续区间用累计求和分组，统计每段起止日期和天数，按天数降序、起始日期升序对每个商品取第一段；整周无销量自然得到完整七天，每天都有销量的商品因无零销量区间而返回空的起止日期和天数 0，最终按商品 ID 升序输出。",
+  "question_id": "Q04",
+  "explanation": "用到了 Product、SaleOrder、SaleItem 三张表；用 CTE 生成 2026-12-13 至 2026-12-19 的七个自然日并与全部商品（含停用）交叉形成每日网格，再通过已完成订单（Status='COMPLETED'）且 SaleTime 落在这七天内的销售明细左连接标记每天是否有销量。对无销量的连续区间用累计求和分组，统计每段起止日期和天数，按天数降序、起始日期升序对每个商品取第一段；整周无销量自然得到完整七天，每天都有销量的商品因无零销量区间而返回空的起止日期和天数 0，最终按商品 ID 升序输出。",
+  "sql_sha256": "60ea5876a978385d46f1b8b8038ea0926352c82042ef615aeeb6d9daec2ee29d"
+}

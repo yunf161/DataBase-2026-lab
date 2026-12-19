@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:40+00:00",
+  "request_sha256": "fe19b87b26ff2a7c582cfc0fae9352b3d007c5373aff062db909d869ba522018",
+  "model": "deepseek-flash",
+  "response_id": "5440ffb9-afc7-4062-9c4e-201cd8a63f68",
+  "usage": {
+    "prompt_tokens": 1098,
+    "completion_tokens": 536,
+    "total_tokens": 1634,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 330
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CustomerOrders AS (\n    SELECT\n        u.UserID,\n        so.SaleID,\n        so.SaleTime,\n        ROW_NUMBER() OVER (PARTITION BY u.UserID ORDER BY so.SaleTime, so.SaleID) AS rn\n    FROM app.AppUser u\n    JOIN app.SaleOwner so_owner ON u.UserID = so_owner.UserID\n    JOIN dbo.SaleOrder so ON so_owner.SaleID = so.SaleID\n    WHERE u.RoleName = 'CUSTOMER'\n      AND so.Status = 'COMPLETED'\n)\nSELECT\n    u.UserID AS 账号ID,\n    first_order.SaleID AS 首单ID,\n    first_order.SaleTime AS 首购时间,\n    second_order.SaleID AS 次单ID,\n    second_order.SaleTime AS 次购时间,\n    CASE\n        WHEN second_order.SaleID IS NOT NULL\n             AND DATEDIFF(SECOND, first_order.SaleTime, second_order.SaleTime) <= 168 * 3600\n        THEN 1 ELSE 0\n    END AS 七日复购标记\nFROM app.AppUser u\nLEFT JOIN CustomerOrders first_order\n    ON u.UserID = first_order.UserID AND first_order.rn = 1\nLEFT JOIN CustomerOrders second_order\n    ON u.UserID = second_order.UserID AND second_order.rn = 2\nWHERE u.RoleName = 'CUSTOMER'\nORDER BY u.UserID;\n```\n\n查询通过 `app.AppUser` 筛选 `RoleName = 'CUSTOMER'` 的顾客账号，经 `app.SaleOwner` 关联 `dbo.SaleOrder`，只计 `Status = 'COMPLETED'` 的订单。用 `ROW_NUMBER()` 按 `SaleTime`、`SaleID` 升序为每个账号的成交订单编号，得到首单（rn=1）和次单（rn=2），再用两次 `LEFT JOIN` 让未购买及仅购买一次的顾客也能列出。通过 `DATEDIFF(SECOND, 首购时间, 次购时间) <= 604800`（含同一时刻和恰好 168 小时）判断是否七日复购，无次单则标记为 0，最后按账号 ID 升序输出。固定日期 2026-12-19 为业务日，题中“截至该日结束”通过当前全部已完成订单体现（数据库快照内）。",
+  "question_id": "Q03",
+  "explanation": "查询通过 `app.AppUser` 筛选 `RoleName = 'CUSTOMER'` 的顾客账号，经 `app.SaleOwner` 关联 `dbo.SaleOrder`，只计 `Status = 'COMPLETED'` 的订单。用 `ROW_NUMBER()` 按 `SaleTime`、`SaleID` 升序为每个账号的成交订单编号，得到首单（rn=1）和次单（rn=2），再用两次 `LEFT JOIN` 让未购买及仅购买一次的顾客也能列出。通过 `DATEDIFF(SECOND, 首购时间, 次购时间) <= 604800`（含同一时刻和恰好 168 小时）判断是否七日复购，无次单则标记为 0，最后按账号 ID 升序输出。固定日期 2026-12-19 为业务日，题中“截至该日结束”通过当前全部已完成订单体现（数据库快照内）。",
+  "sql_sha256": "eb8f5b6370044105ec21dde798a087fb6b42e9650217e4cd8a383cc9b29ad835"
+}

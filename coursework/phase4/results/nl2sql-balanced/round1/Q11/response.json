@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:35+00:00",
+  "request_sha256": "c1d1c13069d9505a1abcc1460f477774f776d9270221cb160f0029c102ad74aa",
+  "model": "deepseek-flash",
+  "response_id": "54518e54-8d76-4bd6-9fe9-44ddb37f4538",
+  "usage": {
+    "prompt_tokens": 1120,
+    "completion_tokens": 503,
+    "total_tokens": 1623,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 224
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedItems AS (\n    SELECT DISTINCT so.SaleID, si.ProductID\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nItemOrderCount AS (\n    SELECT ProductID, COUNT(DISTINCT SaleID) AS OrderCount\n    FROM CompletedItems\n    GROUP BY ProductID\n),\nPairCount AS (\n    SELECT a.ProductID AS AProductID,\n           b.ProductID AS BProductID,\n           COUNT(DISTINCT a.SaleID) AS CoOrderCount\n    FROM CompletedItems a\n    JOIN CompletedItems b\n      ON a.SaleID = b.SaleID\n     AND a.ProductID <> b.ProductID\n    GROUP BY a.ProductID, b.ProductID\n),\nMaxPair AS (\n    SELECT AProductID, MAX(CoOrderCount) AS MaxCoOrderCount\n    FROM PairCount\n    GROUP BY AProductID\n)\nSELECT pc.AProductID AS A商品ID,\n       pc.BProductID AS B商品ID,\n       pc.CoOrderCount AS 共同成交订单数,\n       CAST(ROUND(CAST(pc.CoOrderCount AS decimal(18, 10)) / ioc.OrderCount, 4) AS decimal(5, 4)) AS 置信度\nFROM PairCount pc\nJOIN MaxPair mp\n  ON mp.AProductID = pc.AProductID\n AND mp.MaxCoOrderCount = pc.CoOrderCount\nJOIN ItemOrderCount ioc\n  ON ioc.ProductID = pc.AProductID\nORDER BY pc.AProductID, pc.BProductID;\n```\n\n通过 dbo.SaleOrder 与 dbo.SaleItem 按 SaleID 连接，仅筛选 Status = 'COMPLETED' 的已完成订单，并按订单去重得到每个订单包含的商品集合；随后将同一订单内的商品自连接为 A、B 对（排除 A = B），统计每对商品的共同成交订单数。用每对商品的共同成交订单数除以含 A 的全部成交订单数（含只买 A 的订单）得到置信度并四舍五入到四位小数；每个 A 只保留共同成交订单数达到其最大值的所有 B，没有搭档的商品不输出，最后按 A、B 的商品 ID 升序排列。",
+  "question_id": "Q11",
+  "explanation": "通过 dbo.SaleOrder 与 dbo.SaleItem 按 SaleID 连接，仅筛选 Status = 'COMPLETED' 的已完成订单，并按订单去重得到每个订单包含的商品集合；随后将同一订单内的商品自连接为 A、B 对（排除 A = B），统计每对商品的共同成交订单数。用每对商品的共同成交订单数除以含 A 的全部成交订单数（含只买 A 的订单）得到置信度并四舍五入到四位小数；每个 A 只保留共同成交订单数达到其最大值的所有 B，没有搭档的商品不输出，最后按 A、B 的商品 ID 升序排列。",
+  "sql_sha256": "bdd4cbe6093903ffc8946fbb67eab332f5388c8f4ceebd1b1684dffd2dced30c"
+}

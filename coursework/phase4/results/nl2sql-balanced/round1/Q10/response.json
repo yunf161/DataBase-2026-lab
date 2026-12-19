@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:33+00:00",
+  "request_sha256": "c5d92d8274b9f12fd375c40ea712cc12ea54541c6cc806a7cc763cff7d46b5a7",
+  "model": "deepseek-flash",
+  "response_id": "95915d92-dbc7-422a-9c11-e8b0e2b033f6",
+  "usage": {
+    "prompt_tokens": 1099,
+    "completion_tokens": 714,
+    "total_tokens": 1813,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 203
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH line_base AS (\n    SELECT\n        si.SaleID,\n        si.ProductID,\n        si.LineAmount,\n        so.TotalAmount,\n        so.DiscountAmount,\n        ROW_NUMBER() OVER (\n            PARTITION BY si.SaleID\n            ORDER BY si.LineAmount DESC, si.ProductID ASC\n        ) AS rn\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nline_round AS (\n    SELECT\n        lb.SaleID,\n        lb.ProductID,\n        lb.LineAmount,\n        lb.TotalAmount,\n        lb.DiscountAmount,\n        lb.rn,\n        CASE\n            WHEN lb.TotalAmount = 0 THEN CAST(0.00 AS decimal(12,2))\n            ELSE ROUND(lb.DiscountAmount * lb.LineAmount / lb.TotalAmount, 2)\n        END AS RoundedDiscount\n    FROM line_base lb\n),\nsale_check AS (\n    SELECT\n        SaleID,\n        DiscountAmount,\n        SUM(CAST(RoundedDiscount AS decimal(38,10))) AS SumRounded\n    FROM line_round\n    GROUP BY SaleID, DiscountAmount\n),\nline_final AS (\n    SELECT\n        lr.SaleID,\n        lr.ProductID,\n        lr.LineAmount,\n        lr.RoundedDiscount\n            + CASE\n                WHEN lr.rn = 1\n                    THEN lr.DiscountAmount - sc.SumRounded\n                ELSE 0\n              END AS AllocatedDiscount\n    FROM line_round lr\n    JOIN sale_check sc ON sc.SaleID = lr.SaleID\n)\nSELECT\n    p.ProductID,\n    CAST(ISNULL(SUM(lf.AllocatedDiscount), 0) AS decimal(19,2)) AS TotalAllocatedDiscount,\n    CAST(ISNULL(SUM(lf.LineAmount - lf.AllocatedDiscount), 0) AS decimal(19,2)) AS TotalNetReceived\nFROM dbo.Product p\nLEFT JOIN line_final lf ON lf.ProductID = p.ProductID\nGROUP BY p.ProductID\nORDER BY p.ProductID ASC;\n```\n\n用到的表及连接条件：`dbo.Product` 作为全部商品的基表，左连接由 `dbo.SaleItem` 与 `dbo.SaleOrder` 通过 `SaleID` 关联得到的已完成订单明细集合（商品通过 `ProductID` 关联），保证未成交商品也会出现在结果中。\n\n筛选条件：仅统计 `dbo.SaleOrder.Status = 'COMPLETED'` 的订单明细。\n\n统计方法：每张订单内按各行 `LineAmount` 占该单 `TotalAmount` 的比例分摊整单 `DiscountAmount`，先 `ROUND` 到分（`TotalAmount = 0` 时记 0）；用窗口函数按折前行金额降序、`ProductID` 升序编号，将整单优惠与各行已舍入优惠之和的差额加到第 1 行（金额最大、并列取商品 ID 最小者）；再按商品汇总分摊优惠与折后实收（行金额减分摊优惠），无明细商品以 0 计，最终按 `ProductID` 升序输出并保留两位小数。",
+  "question_id": "Q10",
+  "explanation": "用到的表及连接条件：`dbo.Product` 作为全部商品的基表，左连接由 `dbo.SaleItem` 与 `dbo.SaleOrder` 通过 `SaleID` 关联得到的已完成订单明细集合（商品通过 `ProductID` 关联），保证未成交商品也会出现在结果中。\n\n筛选条件：仅统计 `dbo.SaleOrder.Status = 'COMPLETED'` 的订单明细。\n\n统计方法：每张订单内按各行 `LineAmount` 占该单 `TotalAmount` 的比例分摊整单 `DiscountAmount`，先 `ROUND` 到分（`TotalAmount = 0` 时记 0）；用窗口函数按折前行金额降序、`ProductID` 升序编号，将整单优惠与各行已舍入优惠之和的差额加到第 1 行（金额最大、并列取商品 ID 最小者）；再按商品汇总分摊优惠与折后实收（行金额减分摊优惠），无明细商品以 0 计，最终按 `ProductID` 升序输出并保留两位小数。",
+  "sql_sha256": "691c49cec2ba0be501139df977a937696ea588eecca5649d95ed7ef3f7280e12"
+}

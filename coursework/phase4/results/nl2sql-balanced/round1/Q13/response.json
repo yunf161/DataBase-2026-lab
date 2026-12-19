@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:39+00:00",
+  "request_sha256": "7d2c38b950b8430747c1ee9ba31b138af7c2bb8ab81ba0e76094ac247e7caef0",
+  "model": "deepseek-flash",
+  "response_id": "1860a6ae-bd7a-4c52-8ce2-13a1890a7789",
+  "usage": {
+    "prompt_tokens": 1055,
+    "completion_tokens": 482,
+    "total_tokens": 1537,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 159
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH ProductSales AS (\n    SELECT\n        si.ProductID,\n        SUM(si.Quantity) AS TotalQty\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY si.ProductID\n),\nQtyTiers AS (\n    SELECT\n        ProductID,\n        TotalQty,\n        DENSE_RANK() OVER (ORDER BY TotalQty DESC) AS TierRank\n    FROM ProductSales\n),\nTierSum AS (\n    SELECT\n        ProductID,\n        TotalQty,\n        TierRank,\n        SUM(TotalQty) OVER (PARTITION BY TierRank) AS TierQty\n    FROM QtyTiers\n),\nRunningTier AS (\n    SELECT\n        ProductID,\n        TotalQty,\n        TierRank,\n        SUM(TierQty) OVER (ORDER BY TierRank ROWS UNBOUNDED PRECEDING) AS CumulativeQty\n    FROM TierSum\n),\nGrandTotal AS (\n    SELECT SUM(TotalQty) AS TotalQty FROM ProductSales\n),\nCutoff AS (\n    SELECT MIN(TierRank) AS MaxTierRank\n    FROM RunningTier rt\n    CROSS JOIN GrandTotal g\n    WHERE rt.CumulativeQty >= g.TotalQty * 0.8\n)\nSELECT\n    rt.ProductID,\n    rt.TotalQty,\n    rt.CumulativeQty\nFROM RunningTier rt\nCROSS JOIN Cutoff c\nWHERE rt.TierRank <= c.MaxTierRank\nORDER BY rt.TotalQty DESC, rt.ProductID ASC;\n```\n\n用到 dbo.SaleOrder 与 dbo.SaleItem，按 SaleID 连接，筛选已完成订单（Status = 'COMPLETED'），按商品汇总销售件数得到历史销量。用 DENSE_RANK 按销量降序分档（同销量同档），按档累计并计算全店总销量的 80% 阈值，取第一次达到或超过阈值的那一档作为截止档，整档纳入。输出商品 ID、该商品累计件数及同档相同的加入后累计件数，按销量降序、商品 ID 升序排列。",
+  "question_id": "Q13",
+  "explanation": "用到 dbo.SaleOrder 与 dbo.SaleItem，按 SaleID 连接，筛选已完成订单（Status = 'COMPLETED'），按商品汇总销售件数得到历史销量。用 DENSE_RANK 按销量降序分档（同销量同档），按档累计并计算全店总销量的 80% 阈值，取第一次达到或超过阈值的那一档作为截止档，整档纳入。输出商品 ID、该商品累计件数及同档相同的加入后累计件数，按销量降序、商品 ID 升序排列。",
+  "sql_sha256": "e8617bafcf9d887e366e8ab461120cfd5dea0857e217131683322ce3f7de75b7"
+}

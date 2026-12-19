@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:14+00:00",
+  "request_sha256": "265091a88c38caeba54eeb2b28ca9b01ca51cedee2c7803d05beb79797e813f4",
+  "model": "deepseek-flash",
+  "response_id": "769b2057-6954-4caa-b877-bd342dc59308",
+  "usage": {
+    "prompt_tokens": 1246,
+    "completion_tokens": 230,
+    "total_tokens": 1476,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 222
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT DISTINCT\n    s.SupplierID,\n    s.SupplierName,\n    p.ProductID,\n    p.ProductName\nFROM dbo.Supplier AS s\nINNER JOIN dbo.PurchaseOrder AS po\n    ON po.SupplierID = s.SupplierID\nINNER JOIN dbo.PurchaseItem AS pi\n    ON pi.PurchaseID = po.PurchaseID\nINNER JOIN dbo.Product AS p\n    ON p.ProductID = pi.ProductID\nWHERE po.Status = 'RECEIVED'\nORDER BY s.SupplierID, s.SupplierName, p.ProductID, p.ProductName;\n```\n\n查询从 dbo.Supplier 出发，经 PurchaseOrder.SupplierID 关联供应商的采购单，再经 PurchaseItem.PurchaseID 关联采购明细，经 ProductID 关联商品；用 po.Status = 'RECEIVED' 限定只统计已入库采购单，用 DISTINCT 对供应商与商品的组合去重，使多次交付同一商品只出现一次，最后按供应商 ID、供应商名称、商品 ID、商品名称排序返回。",
+  "question_id": "Q04",
+  "explanation": "查询从 dbo.Supplier 出发，经 PurchaseOrder.SupplierID 关联供应商的采购单，再经 PurchaseItem.PurchaseID 关联采购明细，经 ProductID 关联商品；用 po.Status = 'RECEIVED' 限定只统计已入库采购单，用 DISTINCT 对供应商与商品的组合去重，使多次交付同一商品只出现一次，最后按供应商 ID、供应商名称、商品 ID、商品名称排序返回。",
+  "sql_sha256": "df563afa83a01ff580cfd2123f7a4f77f91c447ed488cb2b8e3c8520fdb86079"
+}

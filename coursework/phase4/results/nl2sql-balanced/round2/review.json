@@ -1,0 +1,122 @@
+[
+  {
+    "id": "Q01",
+    "sha256": "23fd719ac4d4df8bd79d850b1f1dfd486d1b2408d9ddbfca2b9c82f0dddc56b3",
+    "decision": "approve",
+    "note": "商品与分类双重启用，缺货仍展示。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q02",
+    "sha256": "57dfcfe812eaa9d34b6e5d9bc40139dd30067a31bf327107bbac3c0767b6e78d",
+    "decision": "approve",
+    "note": "增加商品主表连接，按现存量严格低于下限筛选，没有排除停用商品。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q03",
+    "sha256": "a3519b27d74bcf1e2511f0074fe709f7dc0bb0d558d4c979e8541e184c7cffc2",
+    "decision": "approve",
+    "note": "限定已完成订单，按单返回单号、结算时间与实收。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q04",
+    "sha256": "df563afa83a01ff580cfd2123f7a4f77f91c447ed488cb2b8e3c8520fdb86079",
+    "decision": "approve",
+    "note": "按已入库单连接采购明细，供应商和商品组合去重。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q05",
+    "sha256": "d5a4e865738dbb13f4dd714e4049c8c4add197091c787d49f0fada71bf81b8cd",
+    "decision": "approve",
+    "note": "直接写出 13 日至 20 日零点前的区间，按单汇总已完成实收，无记录补零。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q06",
+    "sha256": "28f0eb17b50cd1bd3ea25e8e33ff35c0b70c96a695d82cda86a0b832938fefa8",
+    "decision": "approve",
+    "note": "按已完成销售件数降序、商品 ID 升序，保留前五种。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q07",
+    "sha256": "382316727a963ea5d9fa76c79ab12cfc6235fab8f3efe0987a543c3468aac858",
+    "decision": "approve",
+    "note": "在分组前排除未成交明细，按直属分类汇总后补齐零销售分类。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q08",
+    "sha256": "5bb86a7e870971b3721c283799945fda5f82c7f3d91340a4150a113834c21e11",
+    "decision": "approve",
+    "note": "加入了截止时间，但用加号连接两个 datetime2 值，需确认 SQL Server 的类型检查。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q09",
+    "sha256": "2cf74241a9cb1ff073868af332d497eb74aa360efe3a6e8a434c30aa5182c845",
+    "decision": "approve",
+    "note": "能保留整周未售日期，但最终按商品和组号汇总时未区分零销量和有销量，可能合并两种状态。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q10",
+    "sha256": "93b43f241bcc942549bbd27d8c2cd792358010436be76ebb95aa3d64bd1829bc",
+    "decision": "approve",
+    "note": "订单分组后仍在窗口排序中引用明细金额和商品编号，需检查 SQL Server 分组错误。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q11",
+    "sha256": "643517f07c72baa5dfd1039dcd8500f75655bc5ce8da2561365865788d8b9fda",
+    "decision": "approve",
+    "note": "分母含单品单，但 ROW_NUMBER 只取一个搭档，遇并列会漏行。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q12",
+    "sha256": "9bb4f14f693eb77e01bc8c908b4b32954dc9a1bb08edb896eef6f18ec9646193",
+    "decision": "approve",
+    "note": "限定顾客并用独立订单合计比较均值，但显示的实付仍取自连接明细后的求和。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q13",
+    "sha256": "86cb6042666d396bbe0070a17088d368d1b61d8ac6f4736a6886a0c430db0077",
+    "decision": "approve",
+    "note": "按档去重后再累计，但越线时用最低销量档，可能越过首次达到 80% 的档位。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q14",
+    "sha256": "74caa5d003b11c3095832b4f73de1a37f01185ad5ab8ff0f3912424e795b15da",
+    "decision": "approve",
+    "note": "按共同商品关联相似顾客，检查候选商品和分类启用，排除已购并按不同顾客计票，保留并列。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q15",
+    "sha256": "873254381693e687c8ae3dea8a111c4f85a05d75b46754af2590765707df6404",
+    "decision": "approve",
+    "note": "按笔数区分奇偶并取中间位置，按有成交的日期取上一日中位数，首日计零。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  }
+]

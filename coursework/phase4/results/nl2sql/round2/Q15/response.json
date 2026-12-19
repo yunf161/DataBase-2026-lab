@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:25:01+00:00",
+  "request_sha256": "de9e8fd4bfe2ec25ff6cf0b2a971995de31019517006ed78df5357d65093f6a1",
+  "model": "deepseek-flash",
+  "response_id": "ea8aa096-4155-4160-a188-b440841f6135",
+  "usage": {
+    "prompt_tokens": 1253,
+    "completion_tokens": 299,
+    "total_tokens": 1552,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 229
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH RecentSales AS (\n    SELECT si.ProductID,\n           SUM(si.Quantity) AS TotalQty\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= '2026-12-13'\n      AND so.SaleTime < '2026-12-20'\n    GROUP BY si.ProductID\n)\nSELECT p.ProductID,\n       p.ProductName,\n       rs.TotalQty AS SalesQty,\n       i.Quantity AS CurrentStock,\n       i.MinQuantity\nFROM dbo.Product p\nJOIN dbo.Inventory i ON i.ProductID = p.ProductID\nJOIN RecentSales rs ON rs.ProductID = p.ProductID\nWHERE rs.TotalQty >= 3\n  AND i.Quantity < i.MinQuantity\nORDER BY rs.TotalQty DESC, p.ProductID ASC;\n```\n\n说明：以 SaleOrder.Status='COMPLETED' 且 SaleTime 落在 2026-12-13 至 2026-12-19（含边界，左闭右开至 12-20）的明细按 SaleItem.Quantity 汇总商品销量；连接 Product 与 Inventory，筛选销量≥3 且现存量严格小于 MinQuantity 的商品，按销量降序、商品 ID 升序输出。",
+  "question_id": "Q15",
+  "explanation": "说明：以 SaleOrder.Status='COMPLETED' 且 SaleTime 落在 2026-12-13 至 2026-12-19（含边界，左闭右开至 12-20）的明细按 SaleItem.Quantity 汇总商品销量；连接 Product 与 Inventory，筛选销量≥3 且现存量严格小于 MinQuantity 的商品，按销量降序、商品 ID 升序输出。",
+  "sql_sha256": "555a26f953fdfe3a00ab911fc1896be974b6e9e4459f8fb43e4a3833a68f2a2e"
+}

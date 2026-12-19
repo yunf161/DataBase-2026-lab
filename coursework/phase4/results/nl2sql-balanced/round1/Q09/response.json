@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:30+00:00",
+  "request_sha256": "b62c8625554bad333f0b594aa6273a603a9ddb04964f2d5615b2d50c005a8b47",
+  "model": "deepseek-flash",
+  "response_id": "a6bfb194-5cff-4061-879c-5f0c1b9e9af7",
+  "usage": {
+    "prompt_tokens": 1068,
+    "completion_tokens": 622,
+    "total_tokens": 1690,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 172
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DateList AS (\n    SELECT CAST('2026-12-13' AS date) AS D\n    UNION ALL\n    SELECT DATEADD(day, 1, D)\n    FROM DateList\n    WHERE D < '2026-12-19'\n),\nProducts AS (\n    SELECT ProductID FROM dbo.Product\n),\nSoldDays AS (\n    SELECT DISTINCT si.ProductID, CAST(so.SaleTime AS date) AS D\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= '2026-12-13' AND so.SaleTime < '2026-12-20'\n),\nFlags AS (\n    SELECT p.ProductID, d.D,\n           CASE WHEN sd.ProductID IS NULL THEN 1 ELSE 0 END AS IsZero\n    FROM Products p\n    CROSS JOIN DateList d\n    LEFT JOIN SoldDays sd ON sd.ProductID = p.ProductID AND sd.D = d.D\n),\nGrouped AS (\n    SELECT ProductID, D, IsZero,\n           DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY ProductID, IsZero ORDER BY D), D) AS GrpKey\n    FROM Flags\n),\nRuns AS (\n    SELECT ProductID, MIN(D) AS StartDate, MAX(D) AS EndDate, COUNT(*) AS RunDays\n    FROM Grouped\n    WHERE IsZero = 1\n    GROUP BY ProductID, IsZero, GrpKey\n),\nBestRun AS (\n    SELECT ProductID, StartDate, EndDate, RunDays,\n           ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY RunDays DESC, StartDate ASC) AS rn\n    FROM Runs\n)\nSELECT p.ProductID,\n       CASE WHEN br.RunDays = 7 THEN NULL ELSE br.StartDate END AS StartDate,\n       CASE WHEN br.RunDays = 7 THEN NULL ELSE br.EndDate END AS EndDate,\n       ISNULL(br.RunDays, 0) AS ZeroDays\nFROM Products p\nLEFT JOIN BestRun br ON br.ProductID = p.ProductID AND br.rn = 1\nORDER BY p.ProductID;\n```\n\n用到 dbo.Product（全部商品，含停用）、dbo.SaleItem 与 dbo.SaleOrder（已完成订单中 12/13–12/19 的销售明细，按 SaleTime 自然日区分是否有销量），并用递归 CTE 生成七天日期列表，与全部商品做笛卡尔积后左连接有销量日期，标记每日零销量；再用 ROW_NUMBER 差值法将连续零销量日期分组为区间，取每个商品最长区间（等长取最早开始），整周零销量时起止日期留空、天数记 7，无任何零销量区间时天数记 0，最后按商品 ID 升序输出。",
+  "question_id": "Q09",
+  "explanation": "用到 dbo.Product（全部商品，含停用）、dbo.SaleItem 与 dbo.SaleOrder（已完成订单中 12/13–12/19 的销售明细，按 SaleTime 自然日区分是否有销量），并用递归 CTE 生成七天日期列表，与全部商品做笛卡尔积后左连接有销量日期，标记每日零销量；再用 ROW_NUMBER 差值法将连续零销量日期分组为区间，取每个商品最长区间（等长取最早开始），整周零销量时起止日期留空、天数记 7，无任何零销量区间时天数记 0，最后按商品 ID 升序输出。",
+  "sql_sha256": "263a5953f2321774d044e609644ecf322d249d52362774a068ce2cb715c2565c"
+}

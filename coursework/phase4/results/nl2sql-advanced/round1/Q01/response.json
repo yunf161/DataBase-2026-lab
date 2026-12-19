@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:35+00:00",
+  "request_sha256": "4a251f144f8c2e0dc4998f26c96efe7e9cdc100920fe6234488234d80ccc2cf0",
+  "model": "deepseek-flash",
+  "response_id": "162d932b-7ece-4cac-8030-bbf9e3540635",
+  "usage": {
+    "prompt_tokens": 1054,
+    "completion_tokens": 485,
+    "total_tokens": 1539,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 286
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DailySales AS (\n    SELECT CAST(SaleTime AS date) AS SaleDate,\n           SUM(PayableAmount) AS DailyAmount\n    FROM dbo.SaleOrder\n    WHERE Status = 'COMPLETED'\n      AND CAST(SaleTime AS date) BETWEEN '2026-12-11' AND '2026-12-19'\n    GROUP BY CAST(SaleTime AS date)\n),\nDateRange AS (\n    SELECT CAST('2026-12-13' AS date) AS TheDate\n    UNION ALL\n    SELECT DATEADD(day, 1, TheDate)\n    FROM DateRange\n    WHERE TheDate < CAST('2026-12-19' AS date)\n),\nFilled AS (\n    SELECT d.TheDate,\n           ISNULL(SUM(CASE WHEN ds.SaleDate = d.TheDate THEN ds.DailyAmount END), 0) AS DailyAmount,\n           ISNULL(SUM(CASE WHEN ds.SaleDate BETWEEN DATEADD(day, -2, d.TheDate) AND d.TheDate THEN ds.DailyAmount END), 0) / 3.0 AS ThreeDayAvg\n    FROM DateRange d\n    LEFT JOIN DailySales ds ON ds.SaleDate BETWEEN DATEADD(day, -2, d.TheDate) AND d.TheDate\n    GROUP BY d.TheDate\n)\nSELECT TheDate AS 日期,\n       CAST(ROUND(DailyAmount, 2) AS decimal(12,2)) AS 当日实收,\n       CAST(ROUND(ThreeDayAvg, 2) AS decimal(12,2)) AS 三日均值\nFROM Filled\nORDER BY TheDate\nOPTION (MAXRECURSION 100);\n```\n\n使用 dbo.SaleOrder 表（Status、SaleTime、PayableAmount），仅筛选 Status='COMPLETED' 的订单以取整单实收；先按 SaleTime 的自然日汇总 12 月 11 日至 19 日的每日实收，再通过递归 CTE 生成 12 月 13 日至 19 日的全部日期，左连接保证无成交日期显示为 0；三日均值按当天及前两个自然日的实收总额除以 3 计算，金额四舍五入保留两位小数，结果按日期升序输出。",
+  "question_id": "Q01",
+  "explanation": "使用 dbo.SaleOrder 表（Status、SaleTime、PayableAmount），仅筛选 Status='COMPLETED' 的订单以取整单实收；先按 SaleTime 的自然日汇总 12 月 11 日至 19 日的每日实收，再通过递归 CTE 生成 12 月 13 日至 19 日的全部日期，左连接保证无成交日期显示为 0；三日均值按当天及前两个自然日的实收总额除以 3 计算，金额四舍五入保留两位小数，结果按日期升序输出。",
+  "sql_sha256": "80f9078e710a126e0a370d26d0459f608ccb87df6b9c3044c54651fce777a80e"
+}

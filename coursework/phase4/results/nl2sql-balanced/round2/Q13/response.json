@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:30+00:00",
+  "request_sha256": "3a17c7b498e0174467a9b84f71544e678dcc655ac7b35b0806d5ba5f3743bb7a",
+  "model": "deepseek-flash",
+  "response_id": "5c22b85f-808e-4aa8-b03f-5a16d3a62143",
+  "usage": {
+    "prompt_tokens": 1308,
+    "completion_tokens": 540,
+    "total_tokens": 1848,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 156
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH ProductSales AS (\n    SELECT si.ProductID,\n           SUM(si.Quantity) AS SoldQty\n    FROM dbo.SaleItem si\n    INNER JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY si.ProductID\n),\nTotalSales AS (\n    SELECT SUM(SoldQty) AS TotalQty\n    FROM ProductSales\n),\nRanked AS (\n    SELECT ProductID,\n           SoldQty,\n           SUM(SoldQty) OVER (PARTITION BY SoldQty) AS TierQty\n    FROM ProductSales\n),\nTiers AS (\n    SELECT DISTINCT SoldQty, TierQty\n    FROM Ranked\n),\nTierCum AS (\n    SELECT SoldQty,\n           TierQty,\n           SUM(TierQty) OVER (ORDER BY SoldQty DESC\n                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS CumQty\n    FROM Tiers\n),\nSelectedTiers AS (\n    SELECT tc.SoldQty,\n           tc.CumQty\n    FROM TierCum tc\n    CROSS JOIN TotalSales t\n    WHERE tc.CumQty <= t.TotalQty * 0.8\n       OR tc.SoldQty = (\n            SELECT MIN(tc2.SoldQty)\n            FROM TierCum tc2\n            CROSS JOIN TotalSales t2\n            WHERE tc2.CumQty >= t2.TotalQty * 0.8\n       )\n)\nSELECT r.ProductID,\n       r.SoldQty AS CumulativeQty,\n       st.CumQty AS StoreCumulativeQty\nFROM Ranked r\nINNER JOIN SelectedTiers st ON st.SoldQty = r.SoldQty\nORDER BY r.SoldQty DESC, r.ProductID ASC;\n```\n\n说明：从 dbo.SaleItem 与 dbo.SaleOrder 按 SaleID 连接，仅筛选 Status = 'COMPLETED' 的已完成订单，按 ProductID 汇总销售件数，仅有成交的商品进入统计；计算全店历史总销量后，将同销量商品视为同一档，按销量降序逐档累加整档件数，保留累计未超过总销量 80% 的档位以及首次达到或超过 80% 的那一档，最终返回档内各商品及其所属档位的全店累计件数，按销量降序、商品 ID 升序排列。",
+  "question_id": "Q13",
+  "explanation": "说明：从 dbo.SaleItem 与 dbo.SaleOrder 按 SaleID 连接，仅筛选 Status = 'COMPLETED' 的已完成订单，按 ProductID 汇总销售件数，仅有成交的商品进入统计；计算全店历史总销量后，将同销量商品视为同一档，按销量降序逐档累加整档件数，保留累计未超过总销量 80% 的档位以及首次达到或超过 80% 的那一档，最终返回档内各商品及其所属档位的全店累计件数，按销量降序、商品 ID 升序排列。",
+  "sql_sha256": "86cb6042666d396bbe0070a17088d368d1b61d8ac6f4736a6886a0c430db0077"
+}

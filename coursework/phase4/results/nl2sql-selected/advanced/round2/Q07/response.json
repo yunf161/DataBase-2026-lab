@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:45+00:00",
+  "request_sha256": "7c50eac9e516b03f4b8375a0dd716e2e5465342b122b4b4757f957448c58108e",
+  "model": "deepseek-flash",
+  "response_id": "a89a1564-e39b-4305-ab69-bce5a533e65e",
+  "usage": {
+    "prompt_tokens": 1331,
+    "completion_tokens": 484,
+    "total_tokens": 1815,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 179
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedOrders AS (\n    SELECT DISTINCT si.SaleID, si.ProductID\n    FROM dbo.SaleItem AS si\n    INNER JOIN dbo.SaleOrder AS so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nOrderProductCount AS (\n    SELECT SaleID, COUNT(*) AS ProductCnt\n    FROM CompletedOrders\n    GROUP BY SaleID\n),\nPairs AS (\n    SELECT a.ProductID AS A, b.ProductID AS B, COUNT(DISTINCT a.SaleID) AS CoCnt\n    FROM CompletedOrders AS a\n    INNER JOIN CompletedOrders AS b\n        ON a.SaleID = b.SaleID\n       AND a.ProductID <> b.ProductID\n    GROUP BY a.ProductID, b.ProductID\n),\nOrderCntA AS (\n    SELECT ProductID, COUNT(DISTINCT SaleID) AS OrderCnt\n    FROM CompletedOrders\n    GROUP BY ProductID\n),\nRanked AS (\n    SELECT p.A, p.B, p.CoCnt,\n           RANK() OVER (PARTITION BY p.A ORDER BY p.CoCnt DESC) AS rnk\n    FROM Pairs AS p\n)\nSELECT r.A AS ProductIDA,\n       r.B AS ProductIDB,\n       r.CoCnt AS CoOrderCount,\n       CAST(ROUND(CAST(r.CoCnt AS decimal(10,4)) / CAST(oa.OrderCnt AS decimal(10,4)), 4) AS decimal(5,4)) AS Confidence\nFROM Ranked AS r\nINNER JOIN OrderCntA AS oa ON oa.ProductID = r.A\nWHERE r.rnk = 1\nORDER BY r.A, r.B;\n```\n\n说明：先取已完成订单的销售明细并按“订单—商品”去重，自连接得到任意两种不同商品的共同成交订单数（同单内每种商品只计一次，多商品订单的两两组合均计入）；按共同订单数降序用 `RANK` 保留并列第一的搭档，置信度为共同订单数除以含 A 的全部已完成订单数（含仅购 A 的订单），用 `ROUND` 四舍五入至四位小数；无搭档的商品不出现，结果按 A、B 商品 ID 升序排列。",
+  "question_id": "Q07",
+  "explanation": "说明：先取已完成订单的销售明细并按“订单—商品”去重，自连接得到任意两种不同商品的共同成交订单数（同单内每种商品只计一次，多商品订单的两两组合均计入）；按共同订单数降序用 `RANK` 保留并列第一的搭档，置信度为共同订单数除以含 A 的全部已完成订单数（含仅购 A 的订单），用 `ROUND` 四舍五入至四位小数；无搭档的商品不出现，结果按 A、B 商品 ID 升序排列。",
+  "sql_sha256": "6a2958577baa31f93851a142bfff3f42f032c2535a0a49891365d1ac66572536"
+}

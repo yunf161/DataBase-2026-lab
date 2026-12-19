@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:52+00:00",
+  "request_sha256": "787bc7f31f4d8de61fbe3fbb3d6f44114e61e082fb029d575481922db8482c17",
+  "model": "deepseek-flash",
+  "response_id": "5e2fab21-f695-4a9c-aea7-6c16778b13fe",
+  "usage": {
+    "prompt_tokens": 1216,
+    "completion_tokens": 174,
+    "total_tokens": 1390,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 192
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Sales AS (\n    SELECT o.PayableAmount\n    FROM dbo.SaleOrder AS o\n    WHERE o.Status = 'COMPLETED'\n      AND o.SaleTime >= '2026-12-13'\n      AND o.SaleTime < '2026-12-20'\n)\nSELECT COALESCE(SUM(s.PayableAmount), 0) AS TotalPayable\nFROM Sales AS s;\n```\n\n说明：统计 `dbo.SaleOrder` 中状态为`COMPLETED`、销售时间落在 2026-12-13 至 2026-12-19（含）内的订单，按整单 `PayableAmount` 直接求和（每单一行，不关联明细，避免重复累计），无销售时通过 `COALESCE` 返回 0。",
+  "question_id": "Q06",
+  "explanation": "说明：统计 `dbo.SaleOrder` 中状态为`COMPLETED`、销售时间落在 2026-12-13 至 2026-12-19（含）内的订单，按整单 `PayableAmount` 直接求和（每单一行，不关联明细，避免重复累计），无销售时通过 `COALESCE` 返回 0。",
+  "sql_sha256": "fafe275da0c026031373b467f2bf482a6bdc02a7243d254ad1d2de1b593f9784"
+}

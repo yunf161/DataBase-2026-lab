@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:28+00:00",
+  "request_sha256": "3519baea168d668b7a250470e51b3f61c29e5262a5902194735f539d273254f9",
+  "model": "deepseek-flash",
+  "response_id": "69728cd6-7656-4275-bf4c-f4efe7ad63e0",
+  "usage": {
+    "prompt_tokens": 1329,
+    "completion_tokens": 464,
+    "total_tokens": 1793,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 177
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberSpend AS (\n    SELECT\n        u.UserID,\n        COUNT(DISTINCT si.ProductID) AS DistinctProductCount,\n        CAST(ISNULL(SUM(o.PayableAmount), 0) AS decimal(18,2)) AS TotalPayable\n    FROM app.AppUser AS u\n    LEFT JOIN app.SaleOwner AS so ON so.UserID = u.UserID\n    LEFT JOIN dbo.SaleOrder AS o ON o.SaleID = so.SaleID AND o.Status = 'COMPLETED'\n    LEFT JOIN dbo.SaleItem AS si ON si.SaleID = o.SaleID\n    WHERE u.RoleName = 'CUSTOMER'\n    GROUP BY u.UserID\n),\nMemberTotal AS (\n    SELECT\n        u.UserID,\n        (SELECT SUM(o.PayableAmount)\n         FROM app.SaleOwner AS so\n         JOIN dbo.SaleOrder AS o ON o.SaleID = so.SaleID AND o.Status = 'COMPLETED'\n         WHERE so.UserID = u.UserID) AS TotalPayable\n    FROM app.AppUser AS u\n    WHERE u.RoleName = 'CUSTOMER'\n)\nSELECT\n    ms.UserID,\n    ms.DistinctProductCount,\n    ms.TotalPayable,\n    CASE WHEN ISNULL(mt.TotalPayable, 0) * 1.0 > (SELECT AVG(ISNULL(t.TotalPayable, 0)) FROM MemberTotal AS t)\n         THEN 1 ELSE 0 END AS IsAboveAverage\nFROM MemberSpend AS ms\nJOIN MemberTotal AS mt ON mt.UserID = ms.UserID\nORDER BY ms.UserID;\n```\n\n说明：以 app.AppUser 中 RoleName 为 CUSTOMER 的全体会员为基础（含无成交会员）；通过 app.SaleOwner 关联，仅计入 Status 为 COMPLETED 的 SaleOrder，再通过 SaleItem 统计去重商品种数。累计实付使用整单 PayableAmount（每个订单只计一次），无消费记 0；平均值以未舍入的全体会员累计实付（含 0）计算，严格大于时标记为 1。",
+  "question_id": "Q12",
+  "explanation": "说明：以 app.AppUser 中 RoleName 为 CUSTOMER 的全体会员为基础（含无成交会员）；通过 app.SaleOwner 关联，仅计入 Status 为 COMPLETED 的 SaleOrder，再通过 SaleItem 统计去重商品种数。累计实付使用整单 PayableAmount（每个订单只计一次），无消费记 0；平均值以未舍入的全体会员累计实付（含 0）计算，严格大于时标记为 1。",
+  "sql_sha256": "9bb4f14f693eb77e01bc8c908b4b32954dc9a1bb08edb896eef6f18ec9646193"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:54+00:00",
+  "request_sha256": "3cd8a7f31f57bf26a0cd25914f55786adecaf95a1c15846500a88c7eed9c3b53",
+  "model": "deepseek-flash",
+  "response_id": "f4954561-5623-4479-9aae-163bdb1a254f",
+  "usage": {
+    "prompt_tokens": 1202,
+    "completion_tokens": 224,
+    "total_tokens": 1426,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 178
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberSales AS (\n    SELECT o.UserID, SUM(s.PayableAmount) AS TotalPaid\n    FROM app.SaleOwner o\n    JOIN app.AppUser u ON u.UserID = o.UserID AND u.RoleName = 'CUSTOMER'\n    JOIN dbo.SaleOrder s ON s.SaleID = o.SaleID\n    WHERE s.Status = 'COMPLETED'\n      AND dbo.fn_IsMemberOrder(s.SaleID) = 1\n    GROUP BY o.UserID\n)\nSELECT UserID, TotalPaid\nFROM MemberSales\nWHERE TotalPaid > 100\nORDER BY UserID;\n```\n\n说明：从 `app.SaleOwner` 关联 `app.AppUser` 与 `dbo.SaleOrder`，仅取创建账号为 CUSTOMER 且 `fn_IsMemberOrder` 为 1 的已完成订单，按整单 `PayableAmount` 每单只累加一次；按用户分组后筛选累计实付严格大于 100 元的会员。",
+  "question_id": "Q09",
+  "explanation": "说明：从 `app.SaleOwner` 关联 `app.AppUser` 与 `dbo.SaleOrder`，仅取创建账号为 CUSTOMER 且 `fn_IsMemberOrder` 为 1 的已完成订单，按整单 `PayableAmount` 每单只累加一次；按用户分组后筛选累计实付严格大于 100 元的会员。",
+  "sql_sha256": "77b3f605646d59463eda7f966baa74eebd11c43681f727f8c547f5bda1d63735"
+}

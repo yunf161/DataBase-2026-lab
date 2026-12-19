@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:53+00:00",
+  "request_sha256": "a9ac5d37aa9b916dbe0a5b26cf817793ea9d1114acdcc7bcf034526019b29c39",
+  "model": "deepseek-flash",
+  "response_id": "73967f3c-ad64-4067-9e57-587c594a450a",
+  "usage": {
+    "prompt_tokens": 1217,
+    "completion_tokens": 230,
+    "total_tokens": 1447,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 193
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedLine AS (\n    SELECT si.ProductID, si.LineAmount\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nCategorySales AS (\n    SELECT p.CategoryID, SUM(cl.LineAmount) AS Amount\n    FROM dbo.Product p\n    JOIN CompletedLine cl ON cl.ProductID = p.ProductID\n    GROUP BY p.CategoryID\n)\nSELECT c.CategoryID,\n       c.CategoryName,\n       ISNULL(cs.Amount, 0) AS SalesAmount\nFROM dbo.Category c\nLEFT JOIN CategorySales cs ON cs.CategoryID = c.CategoryID\nORDER BY c.CategoryID;\n```\n\n说明：以 `Category` 全表为主，左连接由 `SaleItem` 关联已完成 `SaleOrder` 后按商品所属分类汇总的 `LineAmount`，从而列出所有分类并将无销售的分类记为 0；只计直接归属该分类的商品明细，不向上级汇总。",
+  "question_id": "Q08",
+  "explanation": "说明：以 `Category` 全表为主，左连接由 `SaleItem` 关联已完成 `SaleOrder` 后按商品所属分类汇总的 `LineAmount`，从而列出所有分类并将无销售的分类记为 0；只计直接归属该分类的商品明细，不向上级汇总。",
+  "sql_sha256": "f7334c3371e23adc2c8c84833f4944464835cc4b18a0e06bd39042012cc692f5"
+}

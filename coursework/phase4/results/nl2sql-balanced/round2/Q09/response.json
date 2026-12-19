@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:22+00:00",
+  "request_sha256": "da2f29622e5e6e75edcf5e83c98f7c17d8aae3742ee275cb0d07284b75d12207",
+  "model": "deepseek-flash",
+  "response_id": "9520ca32-bbe5-40e3-9174-9e022aecbfe5",
+  "usage": {
+    "prompt_tokens": 1321,
+    "completion_tokens": 670,
+    "total_tokens": 1991,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 169
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Dates AS (\n    SELECT CAST('2026-12-13' AS date) AS D\n    UNION ALL\n    SELECT DATEADD(day, 1, D) FROM Dates WHERE D < '2026-12-19'\n),\nDailyQty AS (\n    SELECT si.ProductID, CAST(o.SaleTime AS date) AS SaleDate, SUM(si.Quantity) AS Qty\n    FROM dbo.SaleOrder o\n    JOIN dbo.SaleItem si ON si.SaleID = o.SaleID\n    WHERE o.Status = 'COMPLETED'\n      AND o.SaleTime >= '2026-12-13' AND o.SaleTime < '2026-12-20'\n    GROUP BY si.ProductID, CAST(o.SaleTime AS date)\n),\nProductDays AS (\n    SELECT p.ProductID, d.D\n    FROM dbo.Product p\n    CROSS JOIN Dates d\n),\nFlags AS (\n    SELECT pd.ProductID, pd.D,\n           CASE WHEN ISNULL(dq.Qty, 0) = 0 THEN 1 ELSE 0 END AS ZeroFlag\n    FROM ProductDays pd\n    LEFT JOIN DailyQty dq ON dq.ProductID = pd.ProductID AND dq.SaleDate = pd.D\n),\nGroups AS (\n    SELECT ProductID, D, ZeroFlag,\n           DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY ProductID, ZeroFlag ORDER BY D), D) AS Grp\n    FROM Flags\n),\nRuns AS (\n    SELECT ProductID, Grp,\n           MIN(D) AS StartDate, MAX(D) AS EndDate,\n           DATEDIFF(day, MIN(D), MAX(D)) + 1 AS RunDays\n    FROM Groups\n    GROUP BY ProductID, Grp\n    HAVING MAX(ZeroFlag) = 1\n),\nRanked AS (\n    SELECT ProductID, StartDate, EndDate, RunDays,\n           ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY RunDays DESC, StartDate ASC) AS rn\n    FROM Runs\n)\nSELECT p.ProductID,\n       r.StartDate,\n       r.EndDate,\n       ISNULL(r.RunDays, 0) AS ZeroDays\nFROM dbo.Product p\nLEFT JOIN Ranked r ON r.ProductID = p.ProductID AND r.rn = 1\nORDER BY p.ProductID\nOPTION (MAXRECURSION 100);\n```\n\n查询用递归 CTE Dates 生成 2026-12-13 至 2026-12-19 的七个自然日；SaleOrder 只取 Status='COMPLETED' 且 SaleTime 落在该七日区间内的订单，连接 SaleItem 按商品、销售日期汇总件数；Product 与 Dates 交叉连接保证包含停用商品及各天，左连接日销量后把无销量或量为 0 的天标记为零销量。通过日期减去行号给连续零销量段分组，HAVING 保留全部为零的段，再按段长降序、开始日期升序取每商品第一段；无零销量段的商品返回空日期和 0 天。",
+  "question_id": "Q09",
+  "explanation": "查询用递归 CTE Dates 生成 2026-12-13 至 2026-12-19 的七个自然日；SaleOrder 只取 Status='COMPLETED' 且 SaleTime 落在该七日区间内的订单，连接 SaleItem 按商品、销售日期汇总件数；Product 与 Dates 交叉连接保证包含停用商品及各天，左连接日销量后把无销量或量为 0 的天标记为零销量。通过日期减去行号给连续零销量段分组，HAVING 保留全部为零的段，再按段长降序、开始日期升序取每商品第一段；无零销量段的商品返回空日期和 0 天。",
+  "sql_sha256": "2cf74241a9cb1ff073868af332d497eb74aa360efe3a6e8a434c30aa5182c845"
+}

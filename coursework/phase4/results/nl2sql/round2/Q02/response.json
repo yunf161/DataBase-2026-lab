@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:48+00:00",
+  "request_sha256": "25cdb8c0d6928708c539315632ec4d9a635da56888a12eff83c7d32aed3f0878",
+  "model": "deepseek-flash",
+  "response_id": "b912318b-0c94-40a6-96cf-8ca7c667f40b",
+  "usage": {
+    "prompt_tokens": 1199,
+    "completion_tokens": 110,
+    "total_tokens": 1309,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 175
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT p.ProductID,\n       i.Quantity,\n       i.MinQuantity\nFROM dbo.Inventory AS i\nJOIN dbo.Product AS p ON p.ProductID = i.ProductID\nWHERE i.Quantity < i.MinQuantity\nORDER BY p.ProductID;\n```\n\n说明：以 `Inventory` 为库存记录主体并连接 `Product` 取商品 ID，仅筛选现存量严格小于预警下限的商品；库存为零且下限大于零者自然被包含，按商品 ID 升序返回三列。",
+  "question_id": "Q02",
+  "explanation": "说明：以 `Inventory` 为库存记录主体并连接 `Product` 取商品 ID，仅筛选现存量严格小于预警下限的商品；库存为零且下限大于零者自然被包含，按商品 ID 升序返回三列。",
+  "sql_sha256": "9bcae18350888ef4fc9629d00fd9ffff04b503392bcf9a3ccb43c0ec9bae7f47"
+}

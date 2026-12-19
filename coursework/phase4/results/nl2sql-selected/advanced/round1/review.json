@@ -1,0 +1,98 @@
+[
+  {
+    "id": "Q01",
+    "sha256": "80f9078e710a126e0a370d26d0459f608ccb87df6b9c3044c54651fce777a80e",
+    "decision": "approve",
+    "note": "按日汇总后以日期序列左连接前三天的范围并固定除以 3。递归上限 100，实际仅七日。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q02",
+    "sha256": "4b93c81e7484bb3d7bd3ae1e9dfb63e13e4b96382877ebecd3ce5ae7946d494c",
+    "decision": "approve",
+    "note": "按商品和日期先去重，用日期减去连号划分连续段，最早长段优先。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q03",
+    "sha256": "eb8f5b6370044105ec21dde798a087fb6b42e9650217e4cd8a383cc9b29ad835",
+    "decision": "approve",
+    "note": "按秒判断并以销售单编号作第二排序键，但没有显式限定截止日期。另做跨日反例验证。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q04",
+    "sha256": "60ea5876a978385d46f1b8b8038ea0926352c82042ef615aeeb6d9daec2ee29d",
+    "decision": "approve",
+    "note": "ZeroGroup 在无销量日递增，相邻的零销量日被拆开，需对比完整 7 日反例。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q05",
+    "sha256": "eb0432f652a33c3ef43f709e3546100616e800cf267e8939fb3a16e911326d09",
+    "decision": "approve",
+    "note": "入库与销售各自聚合到商品后再关联，未让明细互相相乘。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q06",
+    "sha256": "ceb3eb833e7ee1e0117456f6406231c49b31ccd18e70e1f292a619ff5bd8d2bb",
+    "decision": "approve",
+    "note": "逐行舍入并向指定行分摊尾差。检查累计金额运算中的小数精度和账单总额。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q07",
+    "sha256": "59a0960311363eae90e9b05db37d70e050ee7349e102ebe7c6d8e70350baa609",
+    "decision": "approve",
+    "note": "文字要求保留并列，ROW_NUMBER 只会保留一个搭档，需检查相同共同成交笔数的情形。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q08",
+    "sha256": "8bef4b8c1de99c527a43b66930c82ca919827d797ef2e498e15a358d236b895b",
+    "decision": "approve",
+    "note": "缺失顾客角色筛选，且按销售明细连接后重复累加了订单头实付。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q09",
+    "sha256": "0b29728725f93aad7ed749c3572363dac4f71c2f0efaa2d789248df77315e006",
+    "decision": "approve",
+    "note": "先按销量档汇总又回连到商品行，把同一档累计多次，筛选条件也没有在门槛处停止。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q10",
+    "sha256": "d8fdb2e7715d68f6a8a096a4988aff883b9333a254477490594f2cb58ada67b2",
+    "decision": "approve",
+    "note": "先去重会员与商品，再按共同商品找相似会员，按不同会员计票，保留同票候选。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q11",
+    "sha256": "934b2e99ef18ad88b45ef78d81c3398d7ad4aa4dd95a7b3464687058c3821a65",
+    "decision": "approve",
+    "note": "同会员同刻先去重得到窗口终点，按左开右闭统计每笔订单。按总额和时间取最佳窗口。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q12",
+    "sha256": "4dcd38b7a462fbb24ab2b2b5591187f18673aff7ac995492ae0494b7707634f3",
+    "decision": "approve",
+    "note": "上一成交日的中位数在每日单笔数据上取前一行，同日多单时前一行可能仍为当天。",
+    "review_basis": "Codex 受托逐题复核原 SQL，实验统计按数据库结果逐项比对，逻辑疑点另附说明。",
+    "semantic_issue": ""
+  }
+]

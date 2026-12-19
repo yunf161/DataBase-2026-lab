@@ -1,0 +1,653 @@
+{
+  "round": 2,
+  "evaluated_at": "2026-12-19T05:46:40+00:00",
+  "results": [
+    {
+      "id": "Q08",
+      "note": "单独复测修订稿，不计入两轮成绩。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "UserID",
+              "FirstSaleID",
+              "FirstSaleTime",
+              "SecondSaleID",
+              "SecondSaleTime",
+              "IsSevenDayRepeat"
+            ],
+            "rows": [
+              [
+                3,
+                5,
+                "2026-12-17T11:15:00",
+                6,
+                "2026-12-18T11:15:00",
+                1
+              ],
+              [
+                4,
+                7,
+                "2026-12-19T09:15:00",
+                null,
+                null,
+                0
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "UserID",
+              "FirstSaleID",
+              "FirstSaleTime",
+              "SecondSaleID",
+              "SecondSaleTime",
+              "IsSevenDayRepeat"
+            ],
+            "rows": [
+              [
+                3,
+                5,
+                "2026-12-17T11:15:00",
+                17,
+                "2026-12-18T09:00:00",
+                1
+              ],
+              [
+                4,
+                14,
+                "2026-12-14T08:00:00",
+                15,
+                "2026-12-15T08:00:00",
+                1
+              ],
+              [
+                5,
+                null,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                6,
+                10,
+                "2026-12-12T08:00:00",
+                18,
+                "2026-12-19T08:00:00",
+                1
+              ],
+              [
+                7,
+                11,
+                "2026-12-12T10:00:00",
+                19,
+                "2026-12-19T10:00:01",
+                0
+              ],
+              [
+                8,
+                12,
+                "2026-12-13T08:00:00",
+                13,
+                "2026-12-13T08:00:00",
+                1
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "cutoff": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "UserID",
+              "FirstSaleID",
+              "FirstSaleTime",
+              "SecondSaleID",
+              "SecondSaleTime",
+              "IsSevenDayRepeat"
+            ],
+            "rows": [
+              [
+                3,
+                5,
+                "2026-12-17T11:15:00",
+                6,
+                "2026-12-18T11:15:00",
+                1
+              ],
+              [
+                4,
+                7,
+                "2026-12-19T09:15:00",
+                null,
+                null,
+                0
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "correction_sha256": "a8582b29adf2d1cd7332c570582eeba638fa442cb6ef4eb7d01a79b9028c1f94"
+    },
+    {
+      "id": "Q09",
+      "note": "单独复测修订稿，不计入两轮成绩。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "StartDate",
+              "EndDate",
+              "ZeroDays"
+            ],
+            "rows": [
+              [
+                1,
+                "2026-12-13",
+                "2026-12-16",
+                4
+              ],
+              [
+                2,
+                "2026-12-13",
+                "2026-12-19",
+                7
+              ],
+              [
+                3,
+                "2026-12-14",
+                "2026-12-16",
+                3
+              ],
+              [
+                4,
+                "2026-12-14",
+                "2026-12-19",
+                6
+              ],
+              [
+                5,
+                "2026-12-13",
+                "2026-12-18",
+                6
+              ],
+              [
+                6,
+                "2026-12-13",
+                "2026-12-18",
+                6
+              ],
+              [
+                7,
+                "2026-12-13",
+                "2026-12-19",
+                7
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "StartDate",
+              "EndDate",
+              "ZeroDays"
+            ],
+            "rows": [
+              [
+                1,
+                null,
+                null,
+                0
+              ],
+              [
+                2,
+                "2026-12-13",
+                "2026-12-14",
+                2
+              ],
+              [
+                3,
+                "2026-12-14",
+                "2026-12-16",
+                3
+              ],
+              [
+                4,
+                "2026-12-17",
+                "2026-12-18",
+                2
+              ],
+              [
+                5,
+                "2026-12-16",
+                "2026-12-17",
+                2
+              ],
+              [
+                6,
+                "2026-12-13",
+                "2026-12-18",
+                6
+              ],
+              [
+                7,
+                "2026-12-13",
+                "2026-12-19",
+                7
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "correction_sha256": "755c194d5f82b0b9be0aa935eba453505a4be0a78601f49f0bc37257c3842c39"
+    },
+    {
+      "id": "Q10",
+      "note": "单独复测修订稿，不计入两轮成绩。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "TotalAllocatedDiscount",
+              "TotalNetReceipt"
+            ],
+            "rows": [
+              [
+                1,
+                "4.35",
+                "83.15"
+              ],
+              [
+                2,
+                "0.00",
+                "5.00"
+              ],
+              [
+                3,
+                "2.00",
+                "48.00"
+              ],
+              [
+                4,
+                "0.00",
+                "8.00"
+              ],
+              [
+                5,
+                "0.62",
+                "9.38"
+              ],
+              [
+                6,
+                "0.38",
+                "5.62"
+              ],
+              [
+                7,
+                "0.00",
+                "0.00"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "TotalAllocatedDiscount",
+              "TotalNetReceipt"
+            ],
+            "rows": [
+              [
+                1,
+                "5.42",
+                "113.58"
+              ],
+              [
+                2,
+                "0.49",
+                "14.51"
+              ],
+              [
+                3,
+                "2.50",
+                "57.50"
+              ],
+              [
+                4,
+                "0.86",
+                "32.14"
+              ],
+              [
+                5,
+                "1.36",
+                "23.64"
+              ],
+              [
+                6,
+                "0.38",
+                "5.62"
+              ],
+              [
+                7,
+                "0.00",
+                "0.00"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "correction_sha256": "bc28f8631a1815cefae4f49094e47686b124f096c68b1d103d15a2aed1a39c64"
+    },
+    {
+      "id": "Q11",
+      "note": "单独复测修订稿，不计入两轮成绩。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "A",
+              "B",
+              "CoCnt",
+              "Confidence"
+            ],
+            "rows": [
+              [
+                1,
+                3,
+                2,
+                "0.5000"
+              ],
+              [
+                3,
+                1,
+                2,
+                "0.6667"
+              ],
+              [
+                4,
+                3,
+                1,
+                "1.0000"
+              ],
+              [
+                5,
+                6,
+                1,
+                "1.0000"
+              ],
+              [
+                6,
+                5,
+                1,
+                "1.0000"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "A",
+              "B",
+              "CoCnt",
+              "Confidence"
+            ],
+            "rows": [
+              [
+                1,
+                3,
+                4,
+                "0.4000"
+              ],
+              [
+                2,
+                5,
+                2,
+                "0.6667"
+              ],
+              [
+                3,
+                1,
+                4,
+                "0.6667"
+              ],
+              [
+                4,
+                1,
+                3,
+                "0.5000"
+              ],
+              [
+                5,
+                1,
+                2,
+                "0.5000"
+              ],
+              [
+                5,
+                2,
+                2,
+                "0.5000"
+              ],
+              [
+                5,
+                4,
+                2,
+                "0.5000"
+              ],
+              [
+                6,
+                5,
+                1,
+                "1.0000"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "correction_sha256": "c1da1ae1c0433caade0b6cb20066d9fc0072ed3a31701c63c0ffe380d4873878"
+    },
+    {
+      "id": "Q12",
+      "note": "单独复测修订稿，不计入两轮成绩。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "UserID",
+              "DistinctProductCount",
+              "TotalPayable",
+              "IsAboveAverage"
+            ],
+            "rows": [
+              [
+                3,
+                2,
+                "104.50",
+                1
+              ],
+              [
+                4,
+                1,
+                "6.65",
+                0
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "UserID",
+              "DistinctProductCount",
+              "TotalPayable",
+              "IsAboveAverage"
+            ],
+            "rows": [
+              [
+                3,
+                4,
+                "114.00",
+                1
+              ],
+              [
+                4,
+                4,
+                "27.07",
+                0
+              ],
+              [
+                5,
+                0,
+                "0.00",
+                0
+              ],
+              [
+                6,
+                1,
+                "7.60",
+                0
+              ],
+              [
+                7,
+                2,
+                "7.12",
+                0
+              ],
+              [
+                8,
+                4,
+                "24.70",
+                0
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "correction_sha256": "05e01b8be836dc927f6526a778cfa3ece89ff6737c2c4066d280a28dd17fbf76"
+    },
+    {
+      "id": "Q13",
+      "note": "单独复测修订稿，不计入两轮成绩。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "SoldQty",
+              "StoreCumulativeQty"
+            ],
+            "rows": [
+              [
+                1,
+                25,
+                50
+              ],
+              [
+                3,
+                25,
+                50
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "SoldQty",
+              "StoreCumulativeQty"
+            ],
+            "rows": [
+              [
+                1,
+                34,
+                34
+              ],
+              [
+                3,
+                30,
+                64
+              ],
+              [
+                4,
+                8,
+                72
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "correction_sha256": "9846b13c54d79460103a84a8c9db681558a6da341a0d7813c143232156935e1a"
+    }
+  ],
+  "total": 6,
+  "review_sha256": "2f24e9a0c90c820195cec3be7243b88654b4e556571cfb096fd4f7a484701473",
+  "executable": 6,
+  "correct": 6,
+  "kind": "corrections"
+}

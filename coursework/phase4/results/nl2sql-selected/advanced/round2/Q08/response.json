@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:48+00:00",
+  "request_sha256": "ebe959d12c25341476733f339a93c6e74f6738df05ffe4588910932e45c5170f",
+  "model": "deepseek-flash",
+  "response_id": "22c45883-538a-4d2a-995c-d7d4f979656b",
+  "usage": {
+    "prompt_tokens": 1287,
+    "completion_tokens": 507,
+    "total_tokens": 1794,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 135
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberSpend AS (\n    SELECT\n        u.UserID,\n        SUM(o.PayableAmount) AS TotalPaid\n    FROM app.AppUser AS u\n    LEFT JOIN app.SaleOwner AS so\n        ON so.UserID = u.UserID\n    LEFT JOIN dbo.SaleOrder AS o\n        ON o.SaleID = so.SaleID\n        AND o.Status = 'COMPLETED'\n        AND dbo.fn_IsMemberOrder(o.SaleID) = 1\n    GROUP BY u.UserID\n),\nMemberProduct AS (\n    SELECT\n        u.UserID,\n        COUNT(DISTINCT si.ProductID) AS ProductKinds\n    FROM app.AppUser AS u\n    LEFT JOIN app.SaleOwner AS so\n        ON so.UserID = u.UserID\n    LEFT JOIN dbo.SaleOrder AS o\n        ON o.SaleID = so.SaleID\n        AND o.Status = 'COMPLETED'\n        AND dbo.fn_IsMemberOrder(o.SaleID) = 1\n    LEFT JOIN dbo.SaleItem AS si\n        ON si.SaleID = o.SaleID\n    GROUP BY u.UserID\n),\nMemberAvg AS (\n    SELECT AVG(CONVERT(decimal(19,6), TotalPaid)) AS AvgPaid\n    FROM MemberSpend\n)\nSELECT\n    ms.UserID,\n    mp.ProductKinds,\n    CONVERT(decimal(14,2), ISNULL(ms.TotalPaid, 0)) AS TotalPaid,\n    CASE WHEN ISNULL(ms.TotalPaid, 0) > ma.AvgPaid THEN 1 ELSE 0 END AS AboveAvg\nFROM MemberSpend AS ms\nJOIN MemberProduct AS mp\n    ON mp.UserID = ms.UserID\nCROSS JOIN MemberAvg AS ma\nORDER BY ms.UserID ASC;\n```\n\n说明：从 `app.AppUser` 出发左连接 `app.SaleOwner` 与 `dbo.SaleOrder`（仅保留 `COMPLETED` 且 `dbo.fn_IsMemberOrder` 为 1 的订单），再左连接 `dbo.SaleItem` 统计不同商品种数；累计实付按整单累加、未成交为 0，全体会员（含 0 消费）等权求平均，用未舍入均值严格比较。",
+  "question_id": "Q08",
+  "explanation": "说明：从 `app.AppUser` 出发左连接 `app.SaleOwner` 与 `dbo.SaleOrder`（仅保留 `COMPLETED` 且 `dbo.fn_IsMemberOrder` 为 1 的订单），再左连接 `dbo.SaleItem` 统计不同商品种数；累计实付按整单累加、未成交为 0，全体会员（含 0 消费）等权求平均，用未舍入均值严格比较。",
+  "sql_sha256": "8d7de41c6eb88e7488b7658f18eb39a79f63590f2949f19148e74171c3a62b29"
+}

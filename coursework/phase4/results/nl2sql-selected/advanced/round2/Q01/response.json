@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:34+00:00",
+  "request_sha256": "51c21e8b85a2a4e3e8d769a2f2eb2ebc9b89c13b5a98077e971928503faa7f84",
+  "model": "deepseek-flash",
+  "response_id": "4c054b3d-c65a-4164-a028-21166eabe7bc",
+  "usage": {
+    "prompt_tokens": 1265,
+    "completion_tokens": 431,
+    "total_tokens": 1696,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 241
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DateRange AS (\n    SELECT CAST('2026-12-11' AS date) AS D\n    UNION ALL\n    SELECT DATEADD(day, 1, D) FROM DateRange WHERE D < CAST('2026-12-19' AS date)\n),\nDailyReceipt AS (\n    SELECT CAST(so.SaleTime AS date) AS SaleDate,\n           SUM(so.PayableAmount) AS Receipt\n    FROM dbo.SaleOrder AS so\n    WHERE so.Status = 'COMPLETED'\n      AND so.SaleTime >= '2026-12-11'\n      AND so.SaleTime < '2026-12-20'\n    GROUP BY CAST(so.SaleTime AS date)\n),\nDaily AS (\n    SELECT dr.D, ISNULL(r.Receipt, 0) AS Receipt\n    FROM DateRange AS dr\n    LEFT JOIN DailyReceipt AS r ON r.SaleDate = dr.D\n)\nSELECT D AS 日期,\n       CAST(Receipt AS decimal(12,2)) AS 当日实收,\n       CAST(ROUND(\n           (Receipt\n            + LAG(Receipt, 1, 0) OVER (ORDER BY D)\n            + LAG(Receipt, 2, 0) OVER (ORDER BY D)) / 3.0\n       , 2) AS decimal(12,2)) AS 三日均值\nFROM Daily\nWHERE D >= CAST('2026-12-13' AS date)\nORDER BY D\nOPTION (MAXRECURSION 100);\n```\n\n说明：用递归 CTE 生成 12 月 11 日至 19 日的自然日序列，左连接仅统计 `COMPLETED` 已完成订单的整单实收 `PayableAmount`（按 `SaleTime` 自然日归属、无成交补 0），再用 `LAG` 取当天及前两日计算三日平均，筛选 13 日至 19 日输出并四舍五入两位小数。",
+  "question_id": "Q01",
+  "explanation": "说明：用递归 CTE 生成 12 月 11 日至 19 日的自然日序列，左连接仅统计 `COMPLETED` 已完成订单的整单实收 `PayableAmount`（按 `SaleTime` 自然日归属、无成交补 0），再用 `LAG` 取当天及前两日计算三日平均，筛选 13 日至 19 日输出并四舍五入两位小数。",
+  "sql_sha256": "cdf3c9aa0d84ddab67a59963f27b64e399c79ce66633120614068adf732c9a3b"
+}

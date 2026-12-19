@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:46+00:00",
+  "request_sha256": "8e0557816595c1a4eb870c98894e8fa44022a68969b3091081443c501c488205",
+  "model": "deepseek-flash",
+  "response_id": "45074adb-43d0-4fec-b040-4b54c4180785",
+  "usage": {
+    "prompt_tokens": 1060,
+    "completion_tokens": 452,
+    "total_tokens": 1512,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 292
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH PurchaseQty AS (\n    SELECT pi.ProductID, SUM(pi.Quantity) AS PurQty\n    FROM dbo.PurchaseItem AS pi\n    INNER JOIN dbo.PurchaseOrder AS po ON po.PurchaseID = pi.PurchaseID\n    WHERE po.Status = 'RECEIVED'\n    GROUP BY pi.ProductID\n),\nSaleQty AS (\n    SELECT si.ProductID, SUM(si.Quantity) AS SaleQty\n    FROM dbo.SaleItem AS si\n    INNER JOIN dbo.SaleOrder AS so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY si.ProductID\n)\nSELECT\n    p.ProductID,\n    ISNULL(pq.PurQty, 0) AS CumulativePurchaseQty,\n    ISNULL(sq.SaleQty, 0) AS CumulativeSaleQty,\n    ISNULL(i.Quantity, 0) AS CurrentStock,\n    ISNULL(i.Quantity, 0) - (ISNULL(pq.PurQty, 0) - ISNULL(sq.SaleQty, 0)) AS Difference\nFROM dbo.Product AS p\nLEFT JOIN dbo.Inventory AS i ON i.ProductID = p.ProductID\nLEFT JOIN PurchaseQty AS pq ON pq.ProductID = p.ProductID\nLEFT JOIN SaleQty AS sq ON sq.ProductID = p.ProductID\nORDER BY p.ProductID ASC;\n```\n\n查询以 dbo.Product 为主表保留全部商品（含停用商品），通过 LEFT JOIN 关联 dbo.Inventory 取当前库存（无记录记 0）。两个 CTE 分别计算：dbo.PurchaseItem 与 dbo.PurchaseOrder 关联后筛选 Status='RECEIVED' 汇总采购入库件数；dbo.SaleItem 与 dbo.SaleOrder 关联后筛选 Status='COMPLETED' 汇总已成交销售件数。缺失数量用 ISNULL 记 0，差额按“当前库存 −（采购入库件数 − 销售件数）”计算，最终按 ProductID 升序输出。",
+  "question_id": "Q05",
+  "explanation": "查询以 dbo.Product 为主表保留全部商品（含停用商品），通过 LEFT JOIN 关联 dbo.Inventory 取当前库存（无记录记 0）。两个 CTE 分别计算：dbo.PurchaseItem 与 dbo.PurchaseOrder 关联后筛选 Status='RECEIVED' 汇总采购入库件数；dbo.SaleItem 与 dbo.SaleOrder 关联后筛选 Status='COMPLETED' 汇总已成交销售件数。缺失数量用 ISNULL 记 0，差额按“当前库存 −（采购入库件数 − 销售件数）”计算，最终按 ProductID 升序输出。",
+  "sql_sha256": "eb0432f652a33c3ef43f709e3546100616e800cf267e8939fb3a16e911326d09"
+}

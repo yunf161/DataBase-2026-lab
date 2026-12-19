@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:33+00:00",
+  "request_sha256": "c2f6fa79a80e391497ffbbb2ec42ffd5400ad53ddc0a73ca0a409e7bd68cf8c2",
+  "model": "deepseek-flash",
+  "response_id": "88294e7a-5c96-4781-807b-5be295c86d5a",
+  "usage": {
+    "prompt_tokens": 1310,
+    "completion_tokens": 637,
+    "total_tokens": 1947,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 158
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberOrders AS (\n    SELECT DISTINCT so.SaleID, o.UserID\n    FROM dbo.SaleOrder so\n    JOIN app.SaleOwner o ON o.SaleID = so.SaleID\n    JOIN app.AppUser u ON u.UserID = o.UserID AND u.RoleName = 'CUSTOMER'\n    WHERE so.Status = 'COMPLETED'\n),\nMemberProducts AS (\n    SELECT DISTINCT mo.UserID, si.ProductID\n    FROM MemberOrders mo\n    JOIN dbo.SaleItem si ON si.SaleID = mo.SaleID\n),\nActiveProducts AS (\n    SELECT p.ProductID\n    FROM dbo.Product p\n    JOIN dbo.Category c ON c.CategoryID = p.CategoryID\n    WHERE p.Status = 1 AND c.Status = 1\n),\nVotes AS (\n    SELECT DISTINCT mp1.UserID AS MemberID, mp2.ProductID AS ProductID, mp2.UserID AS SimilarUserID\n    FROM MemberProducts mp1\n    JOIN MemberProducts mp2 ON mp2.ProductID <> mp1.ProductID\n    JOIN MemberProducts sp ON sp.UserID = mp2.UserID AND sp.ProductID = mp1.ProductID\n    JOIN ActiveProducts ap ON ap.ProductID = mp2.ProductID\n    WHERE NOT EXISTS (\n        SELECT 1 FROM MemberProducts own\n        WHERE own.UserID = mp1.UserID AND own.ProductID = mp2.ProductID\n    )\n    AND mp1.UserID <> mp2.UserID\n),\nVoteCounts AS (\n    SELECT MemberID, ProductID, COUNT(DISTINCT SimilarUserID) AS VoteCount\n    FROM Votes\n    GROUP BY MemberID, ProductID\n),\nRanked AS (\n    SELECT MemberID, ProductID, VoteCount,\n           RANK() OVER (PARTITION BY MemberID ORDER BY VoteCount DESC) AS rn\n    FROM VoteCounts\n)\nSELECT MemberID, ProductID, VoteCount\nFROM Ranked\nWHERE rn = 1\nORDER BY MemberID, ProductID;\n```\n\n查询说明：\n- 用 `MemberOrders` 取已完成订单，并通过 `app.SaleOwner`、`app.AppUser`（`RoleName='CUSTOMER'`）限定会员订单，得到会员与已买商品集合 `MemberProducts`（去重，确保每个会员对每个商品的购买只算一次）。\n- `ActiveProducts` 取商品与分类均启用的在售商品。\n- `Votes` 中以会员已买商品为“共同商品”连接其他会员（`SimilarUserID`），要求该其他会员也买过这一共同商品，且候选商品不是该会员买过的，且候选商品在售；用 `DISTINCT` 保证同一相似会员对同一候选商品只算一票。\n- `VoteCounts` 按会员、候选商品统计不同相似会员人数；`RANK()` 取每个会员票数最高的商品，并列全部保留；无候选的会员不出现在结果中。",
+  "question_id": "Q14",
+  "explanation": "查询说明：\n- 用 `MemberOrders` 取已完成订单，并通过 `app.SaleOwner`、`app.AppUser`（`RoleName='CUSTOMER'`）限定会员订单，得到会员与已买商品集合 `MemberProducts`（去重，确保每个会员对每个商品的购买只算一次）。\n- `ActiveProducts` 取商品与分类均启用的在售商品。\n- `Votes` 中以会员已买商品为“共同商品”连接其他会员（`SimilarUserID`），要求该其他会员也买过这一共同商品，且候选商品不是该会员买过的，且候选商品在售；用 `DISTINCT` 保证同一相似会员对同一候选商品只算一票。\n- `VoteCounts` 按会员、候选商品统计不同相似会员人数；`RANK()` 取每个会员票数最高的商品，并列全部保留；无候选的会员不出现在结果中。",
+  "sql_sha256": "74caa5d003b11c3095832b4f73de1a37f01185ad5ab8ff0f3912424e795b15da"
+}

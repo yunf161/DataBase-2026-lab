@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:19:22+00:00",
+  "request_sha256": "7de48ddb2ce2c9b56d0b566920bf256dede7c6ab96514f35ac6856fe28ed3973",
+  "model": "deepseek-flash",
+  "response_id": "2707e6dc-f6f5-4b0c-b002-7435a8ba45c7",
+  "usage": {
+    "prompt_tokens": 1000,
+    "completion_tokens": 110,
+    "total_tokens": 1110,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 232
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT\n    ISNULL(SUM(CASE WHEN dbo.fn_IsMemberOrder(so.SaleID) = 1 THEN 1 ELSE 0 END), 0) AS 会员订单数,\n    ISNULL(SUM(CASE WHEN dbo.fn_IsMemberOrder(so.SaleID) = 1 THEN so.DiscountAmount ELSE 0 END), 0) AS 优惠总额\nFROM dbo.SaleOrder AS so\nWHERE so.Status = N'COMPLETED';\n```",
+  "question_id": "Q10",
+  "explanation": "",
+  "sql_sha256": "8dfc72655437f658b19ea2b6485f64b3fec02f9300e44b96ad1dbf0a94efbf71"
+}

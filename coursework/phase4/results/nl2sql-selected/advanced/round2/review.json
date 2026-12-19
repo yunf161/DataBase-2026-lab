@@ -1,0 +1,98 @@
+[
+  {
+    "id": "Q01",
+    "sha256": "cdf3c9aa0d84ddab67a59963f27b64e399c79ce66633120614068adf732c9a3b",
+    "decision": "approve",
+    "note": "生成了 11 日至 19 日的日历，但与 LAG 同层的 WHERE 先移除了 11、12 日，重点核对最初两天的均值。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q02",
+    "sha256": "0f56e8bff75357a76baaa293dde2fc69df52d48c10a2795c87dc4a7f2a80a659",
+    "decision": "approve",
+    "note": "先将已完成明细去重至商品和日期，再按日期与序号差值分段，等长取最早一段。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q03",
+    "sha256": "db548d07190eaadc6738aec4f7231a542fd4b906e91582fcf7c7a3853bb7ca3f",
+    "decision": "approve",
+    "note": "排名前过滤 20 日零点及之后成交，限顾客并按秒判断 168 小时，含同时成交与无订单会员。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q04",
+    "sha256": "c0b1a736b7058e35e858f4eb4b3bc4565a4b5367e9181bccdef16205e6577831",
+    "decision": "approve",
+    "note": "从商品和七天日历中去除有销量的日期，再按连续零销量日分组，等长优先取较早区间。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q05",
+    "sha256": "5d82d34f992021383d909385aadc0e070245edc93ee879dbf36db43b5e29b0b0",
+    "decision": "approve",
+    "note": "已入库采购和已完成销售分别按商品汇总，同库存比较，含未进货或未售商品。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q06",
+    "sha256": "47e2d04f4abc2d67ad77fe9b792a8da0e11db08275a2c8d10a48c1f995bf9e29",
+    "decision": "approve",
+    "note": "尾差接收行按每种行金额各取一个最小商品 ID，未限制为整单最大行。另须检查金额精度。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q07",
+    "sha256": "6a2958577baa31f93851a142bfff3f42f032c2535a0a49891365d1ac66572536",
+    "decision": "approve",
+    "note": "搭配及分母按已完成订单去重，按共同下单次数 RANK 保留并列，置信度分母含单品单。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q08",
+    "sha256": "8d7de41c6eb88e7488b7658f18eb39a79f63590f2949f19148e74171c3a62b29",
+    "decision": "approve",
+    "note": "分开计算了实收和商品种数，但全体账号未限定为顾客，且平均值未把空金额当 0。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q09",
+    "sha256": "0f8271e1e6ba528bd0f99a6289988229dcc60dee48a6142c0595a67e193fc79d",
+    "decision": "approve",
+    "note": "累计窗口先于同层 DISTINCT，可能多次计算同档合计，越过阈值又使用最低档，重点核对并列与临界档。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q10",
+    "sha256": "bef3d473b9227c2a170ba65af0892e33bfc78cf7774ce1b0962ab2cf6d2f2a7e",
+    "decision": "approve",
+    "note": "以相同商品配对不同顾客，排除本人已购和未在售候选，按投票人去重后保留并列第一。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q11",
+    "sha256": "a514a31cfef8a5fb94afe5f10b6785d78db176091c97776e99ecaa36b0c6b7a1",
+    "decision": "approve",
+    "note": "每人按不同结算时刻设置窗口，左开右闭并保留同一秒订单，按金额降序取最早结束时刻。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  },
+  {
+    "id": "Q12",
+    "sha256": "80cde5ca9fcd273aeb7ed07e869313ab298ad270f6654fa1c9120f84860672e2",
+    "decision": "approve",
+    "note": "按订单金额计算每天中位数后再取前一成交日，按天回查高于前值笔数。未用的首个 CTE 不参与计算。",
+    "review_basis": "Codex 受托逐题复核，未记录组员人工核对。",
+    "semantic_issue": ""
+  }
+]

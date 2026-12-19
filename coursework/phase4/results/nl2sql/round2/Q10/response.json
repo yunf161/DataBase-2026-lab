@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:55+00:00",
+  "request_sha256": "5555dd1c4b6d26e8ad04ac340cd53c9572059dc8039704abe0dfbf79c6a6b830",
+  "model": "deepseek-flash",
+  "response_id": "533f0897-94dd-4bbd-aedb-67cb6cbc2fc8",
+  "usage": {
+    "prompt_tokens": 1211,
+    "completion_tokens": 155,
+    "total_tokens": 1366,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 187
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT\n    COUNT(o.SaleID) AS MemberOrderCount,\n    ISNULL(SUM(o.DiscountAmount), 0) AS TotalDiscountAmount\nFROM dbo.SaleOrder AS o\nWHERE o.Status = 'COMPLETED'\n  AND dbo.fn_IsMemberOrder(o.SaleID) = 1;\n```\n\n说明：从 `dbo.SaleOrder` 中筛选状态为 `COMPLETED` 且经 `dbo.fn_IsMemberOrder` 判定为会员订单的记录，按整单统计订单数并对每单的 `DiscountAmount` 求和（整单优惠每单只计一次，已包含叠加优惠），无符合条件订单时返回 0 和 0。",
+  "question_id": "Q10",
+  "explanation": "说明：从 `dbo.SaleOrder` 中筛选状态为 `COMPLETED` 且经 `dbo.fn_IsMemberOrder` 判定为会员订单的记录，按整单统计订单数并对每单的 `DiscountAmount` 求和（整单优惠每单只计一次，已包含叠加优惠），无符合条件订单时返回 0 和 0。",
+  "sql_sha256": "30ed9ac26fb5bb93d31f049c3612a32e8335a9f3c33098c082dfcaf3376a668b"
+}

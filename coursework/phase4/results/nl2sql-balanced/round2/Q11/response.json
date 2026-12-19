@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:26+00:00",
+  "request_sha256": "aa7190d209af4aab41d0ac2bd24a9a9418e4acd984259b0f34f8b842429b6e48",
+  "model": "deepseek-flash",
+  "response_id": "14b3fc9d-668e-4a0a-99dd-fe8be1dffe85",
+  "usage": {
+    "prompt_tokens": 1373,
+    "completion_tokens": 475,
+    "total_tokens": 1848,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 221
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH CompletedItems AS (\n    SELECT DISTINCT si.SaleID, si.ProductID\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n),\nItemOrderCnt AS (\n    SELECT ProductID, COUNT(*) AS OrderCnt\n    FROM CompletedItems\n    GROUP BY ProductID\n),\nPairs AS (\n    SELECT a.ProductID AS A, b.ProductID AS B, COUNT(*) AS CoCnt\n    FROM CompletedItems a\n    JOIN CompletedItems b\n      ON a.SaleID = b.SaleID\n     AND a.ProductID <> b.ProductID\n    GROUP BY a.ProductID, b.ProductID\n),\nRanked AS (\n    SELECT p.A, p.B, p.CoCnt,\n           ROW_NUMBER() OVER (PARTITION BY p.A ORDER BY p.CoCnt DESC, p.B ASC) AS rn\n    FROM Pairs p\n)\nSELECT r.A, r.B, r.CoCnt,\n       CAST(ROUND(CAST(r.CoCnt AS decimal(10,4)) / x.OrderCnt, 4) AS decimal(5,4)) AS Confidence\nFROM Ranked r\nJOIN ItemOrderCnt x ON x.ProductID = r.A\nWHERE r.rn = 1\nORDER BY r.A, r.B;\n```\n\n用到的表与逻辑：dbo.SaleOrder 与 dbo.SaleItem 通过 SaleID 连接，仅取 Status='COMPLETED' 的已完成订单；先对订单明细按 (SaleID, ProductID) 去重，保证每单同种商品只计一次。按 ProductID 统计含该商品（含单品单）的成交订单数作为置信度分母；将去重后的明细自连接（同 SaleID、A≠B）得到每对商品的共同成交订单数。对每个 A 按共同订单数降序、B 升序用 ROW_NUMBER 取第一，从而保留所有并列最大值的 B；没有搭档的 A 不出现。置信度 = 共同订单数 / 含 A 订单数，ROUND 到四位小数，按 A、B 升序输出。",
+  "question_id": "Q11",
+  "explanation": "用到的表与逻辑：dbo.SaleOrder 与 dbo.SaleItem 通过 SaleID 连接，仅取 Status='COMPLETED' 的已完成订单；先对订单明细按 (SaleID, ProductID) 去重，保证每单同种商品只计一次。按 ProductID 统计含该商品（含单品单）的成交订单数作为置信度分母；将去重后的明细自连接（同 SaleID、A≠B）得到每对商品的共同成交订单数。对每个 A 按共同订单数降序、B 升序用 ROW_NUMBER 取第一，从而保留所有并列最大值的 B；没有搭档的 A 不出现。置信度 = 共同订单数 / 含 A 订单数，ROUND 到四位小数，按 A、B 升序输出。",
+  "sql_sha256": "643517f07c72baa5dfd1039dcd8500f75655bc5ce8da2561365865788d8b9fda"
+}

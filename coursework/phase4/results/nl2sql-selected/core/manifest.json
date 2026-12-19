@@ -1,0 +1,81 @@
+{
+  "dataset_sha256": "f2f390969b2288baa54c9990b31e619acd7d1431a9e953474af0e0cb82bcb6e3",
+  "table_counts": {
+    "dbo.Category": 5,
+    "dbo.Product": 7,
+    "dbo.Inventory": 7,
+    "dbo.Supplier": 2,
+    "dbo.PurchaseOrder": 5,
+    "dbo.PurchaseItem": 8,
+    "dbo.SaleOrder": 9,
+    "dbo.SaleItem": 14,
+    "app.SaleOwner": 5,
+    "app.AppUser": 4
+  },
+  "server_version": "17.0.1000.7",
+  "as_of": "2026-12-19",
+  "created_at": "2026-12-19T05:12:41+00:00",
+  "inputs_sha256": {
+    "questions.json": "7e14a413165dfa02600761f7eaa5d9a86795fb6632494c7f60ae7278a240fdf5",
+    "schema_context.md": "fe915577022ba4f23ca13f0e8d6ca9ed3f3535405a7e6fb0ad3c1151dd88a446",
+    "prompt_v1.txt": "03096110ec4398a750ee66cdea9c70c6c2717e86964556e4a48513d55738eb55"
+  },
+  "fixture_sha256": "604bff4f5d44ced1ecc3ecca243d1ddff476ec80194e1f79e78eae74bd57b547",
+  "reference_sql_sha256": {
+    "Q01": "23fd719ac4d4df8bd79d850b1f1dfd486d1b2408d9ddbfca2b9c82f0dddc56b3",
+    "Q02": "966bd2abe42fa3e22527d18a96acef9f8c35eff796c5df2bb7c6f07ed4ad8590",
+    "Q03": "67d1f9ee528fd0567c41469eabc6a4d729363909d83720d2e58c11eb541d1f72",
+    "Q04": "6cdd042db8ee87875a3a3d80c6004a6f7a57ead423c1384cfa03aa9f359166e2",
+    "Q05": "7b6ca30dd5ac3cb33814b87a5425d749e7a8e12329a9276ec5182510a9930bcc",
+    "Q06": "a81974efbf9322a99feeefe2d1db8b8b8d71e03218c90ade0df730ce6cc6a26b",
+    "Q07": "e08993022ef7c0b3274dac75f3598c1a15a3ec5cf14a88cf446972d2ebf4bd7c",
+    "Q08": "de5003ed4de14171b98e2df17fa27e300379d6ff019202624f1820a13d839fe1",
+    "Q09": "ff9b2d26aeb992819bd4abbde54002e2b38a4aaa6fb2b7d8594d949602ff012f",
+    "Q10": "0011185631a9b58733e60a782f40507de281abd74a6109c1724d0d6bc2567b37",
+    "Q11": "b5a4b94a218ad25aa605aa2bf84dbb56fc5867fcf377f212245943778c8d435e",
+    "Q12": "19b74bb11971820107812c6b204932457cebb0803ff3b475defbf7d3e13a6c83",
+    "Q13": "3480cb8b0f559188667dc766032197b01078436d16f34b133778b55cca2de590",
+    "Q14": "7fad57e0d560b68ceaab8fc57378a1cbe69e316202f9d5e36661e0c96aff7333",
+    "Q15": "75ae1f645ec2832f5d44350ff3126d731565678832c28bcf3876955c4401b599"
+  },
+  "reference_sha256": "4a7af4f443c46218cc7463459e2a0b53159061d177fc647c1f636fde64a396d2",
+  "datasets": {
+    "base": {
+      "dataset_sha256": "f2f390969b2288baa54c9990b31e619acd7d1431a9e953474af0e0cb82bcb6e3",
+      "table_counts": {
+        "dbo.Category": 5,
+        "dbo.Product": 7,
+        "dbo.Inventory": 7,
+        "dbo.Supplier": 2,
+        "dbo.PurchaseOrder": 5,
+        "dbo.PurchaseItem": 8,
+        "dbo.SaleOrder": 9,
+        "dbo.SaleItem": 14,
+        "app.SaleOwner": 5,
+        "app.AppUser": 4
+      },
+      "server_version": "17.0.1000.7",
+      "as_of": "2026-12-19"
+    },
+    "extra": {
+      "dataset_sha256": "d94d54537aaa9ac97459417296089ed74efb2c415b6860a3962377e2f63f57d2",
+      "table_counts": {
+        "dbo.Category": 5,
+        "dbo.Product": 7,
+        "dbo.Inventory": 7,
+        "dbo.Supplier": 2,
+        "dbo.PurchaseOrder": 6,
+        "dbo.PurchaseItem": 9,
+        "dbo.SaleOrder": 19,
+        "dbo.SaleItem": 33,
+        "app.SaleOwner": 14,
+        "app.AppUser": 8
+      },
+      "server_version": "17.0.1000.7",
+      "as_of": "2026-12-19"
+    }
+  },
+  "cutoff_id": null,
+  "extra_fixture_sha256": "d1b56c672b1525dfc87d244c71203cd4d37af884a4567078fb1245e329481aa5",
+  "source": "nl2sql"
+}

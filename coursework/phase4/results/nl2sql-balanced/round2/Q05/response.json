@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:15+00:00",
+  "request_sha256": "c22149997f2ce4106d39040f802a15d1d5730a3c8353610c8b5fabadb82a455c",
+  "model": "deepseek-flash",
+  "response_id": "c6e8c773-039c-49b5-8451-2e71644d1a92",
+  "usage": {
+    "prompt_tokens": 1258,
+    "completion_tokens": 189,
+    "total_tokens": 1447,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 234
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT COALESCE(SUM(so.PayableAmount), 0) AS TotalPayable\nFROM dbo.SaleOrder AS so\nWHERE so.Status = 'COMPLETED'\n  AND so.SaleTime >= '2026-12-13 00:00:00'\n  AND so.SaleTime < '2026-12-20 00:00:00';\n```\n\n查询 `dbo.SaleOrder` 表，筛选状态为 `COMPLETED` 且 `SaleTime` 落在 2026-12-13 00:00:00 至 2026-12-20 00:00:00（不含）之间的订单，即含 12 月 19 日在内的最近 7 个自然日；对每单 `PayableAmount` 求和，无销售时用 `COALESCE` 返回 0。",
+  "question_id": "Q05",
+  "explanation": "查询 `dbo.SaleOrder` 表，筛选状态为 `COMPLETED` 且 `SaleTime` 落在 2026-12-13 00:00:00 至 2026-12-20 00:00:00（不含）之间的订单，即含 12 月 19 日在内的最近 7 个自然日；对每单 `PayableAmount` 求和，无销售时用 `COALESCE` 返回 0。",
+  "sql_sha256": "d5a4e865738dbb13f4dd714e4049c8c4add197091c787d49f0fada71bf81b8cd"
+}

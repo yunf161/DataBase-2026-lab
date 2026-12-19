@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:43+00:00",
+  "request_sha256": "744b278cf38b7f4604dc1f336026b6b078735203683d791a99e5575b59b86ad0",
+  "model": "deepseek-flash",
+  "response_id": "014acd64-3983-4e2d-8f1a-f8322e9ca6d9",
+  "usage": {
+    "prompt_tokens": 1310,
+    "completion_tokens": 548,
+    "total_tokens": 1858,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 158
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Completed AS (\n    SELECT s.SaleID, s.TotalAmount, s.DiscountAmount\n    FROM dbo.SaleOrder AS s\n    WHERE s.Status = 'COMPLETED'\n),\nLineBase AS (\n    SELECT i.SaleID, i.ProductID, i.LineAmount,\n           c.TotalAmount, c.DiscountAmount\n    FROM dbo.SaleItem AS i\n    JOIN Completed AS c ON c.SaleID = i.SaleID\n),\nLineRatio AS (\n    SELECT b.SaleID, b.ProductID, b.LineAmount, b.TotalAmount, b.DiscountAmount,\n           CASE WHEN b.TotalAmount > 0\n                THEN CAST(ROUND(b.DiscountAmount * b.LineAmount / b.TotalAmount, 2) AS decimal(12,2))\n                ELSE CAST(0 AS decimal(12,2))\n           END AS RoundedShare,\n           MIN(b.ProductID) OVER (PARTITION BY b.SaleID, CASE WHEN b.TotalAmount > 0 THEN b.LineAmount ELSE NULL END) AS MaxLineMinProduct\n    FROM LineBase AS b\n),\nLineAlloc AS (\n    SELECT r.SaleID, r.ProductID, r.LineAmount, r.RoundedShare,\n           r.RoundedShare + CASE WHEN r.ProductID = r.MaxLineMinProduct\n                                 THEN r.DiscountAmount - SUM(r.RoundedShare) OVER (PARTITION BY r.SaleID)\n                                 ELSE CAST(0 AS decimal(12,2))\n                            END AS AllocatedDiscount\n    FROM LineRatio AS r\n),\nProductTotals AS (\n    SELECT a.ProductID,\n           SUM(a.AllocatedDiscount) AS TotalDiscount,\n           SUM(a.LineAmount - a.AllocatedDiscount) AS TotalNetAmount\n    FROM LineAlloc AS a\n    GROUP BY a.ProductID\n)\nSELECT p.ProductID,\n       CAST(ISNULL(t.TotalDiscount, 0) AS decimal(12,2)) AS TotalDiscount,\n       CAST(ISNULL(t.TotalNetAmount, 0) AS decimal(12,2)) AS TotalNetAmount\nFROM dbo.Product AS p\nLEFT JOIN ProductTotals AS t ON t.ProductID = p.ProductID\nORDER BY p.ProductID;\n```\n\n从全部商品出发，左连接已完成销售单明细的统计结果：按行折前金额占整单折前总额的比例分摊优惠并四舍五入到分，差额加到折前金额最大（并列取商品 ID 最小）的行，商品累计分摊优惠与折后实收按商品汇总，未成交商品补零。",
+  "question_id": "Q06",
+  "explanation": "从全部商品出发，左连接已完成销售单明细的统计结果：按行折前金额占整单折前总额的比例分摊优惠并四舍五入到分，差额加到折前金额最大（并列取商品 ID 最小）的行，商品累计分摊优惠与折后实收按商品汇总，未成交商品补零。",
+  "sql_sha256": "47e2d04f4abc2d67ad77fe9b792a8da0e11db08275a2c8d10a48c1f995bf9e29"
+}

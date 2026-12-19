@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:11+00:00",
+  "request_sha256": "91d5dffd00cf8bb2a2fbba85dcaba33c4e622d7b2043257383cb3ba2f4601775",
+  "model": "deepseek-flash",
+  "response_id": "63a34694-64c1-448e-9aff-fb597b4801ad",
+  "usage": {
+    "prompt_tokens": 1243,
+    "completion_tokens": 129,
+    "total_tokens": 1372,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1243
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT p.ProductID, p.ProductName, p.SalePrice\nFROM dbo.Product AS p\nJOIN dbo.Category AS c ON c.CategoryID = p.CategoryID\nWHERE p.Status = 1 AND c.Status = 1\nORDER BY p.ProductID;\n```\n\n查询使用 dbo.Product 与 dbo.Category，按 CategoryID 关联；筛选条件为商品与所属分类均启用（Status = 1），即“在售”。不关联库存表，因此缺货商品同样保留；按商品 ID 升序返回商品 ID、商品名称和当前售价。",
+  "question_id": "Q01",
+  "explanation": "查询使用 dbo.Product 与 dbo.Category，按 CategoryID 关联；筛选条件为商品与所属分类均启用（Status = 1），即“在售”。不关联库存表，因此缺货商品同样保留；按商品 ID 升序返回商品 ID、商品名称和当前售价。",
+  "sql_sha256": "23fd719ac4d4df8bd79d850b1f1dfd486d1b2408d9ddbfca2b9c82f0dddc56b3"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:56+00:00",
+  "request_sha256": "5a75a27677996375ab1d01b6a18977b8d556cea7cd285bb3d6c832d6ed8140e5",
+  "model": "deepseek-flash",
+  "response_id": "2462f6ca-b595-4818-96c2-b984f9ace68c",
+  "usage": {
+    "prompt_tokens": 1055,
+    "completion_tokens": 518,
+    "total_tokens": 1573,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 287
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH ProductSales AS (\n    SELECT si.ProductID,\n           SUM(si.Quantity) AS TotalQty\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY si.ProductID\n),\nRanked AS (\n    SELECT ProductID,\n           TotalQty,\n           TotalQty AS TierQty,\n           SUM(TotalQty) OVER (PARTITION BY TotalQty) AS TierTotal,\n           SUM(TotalQty) OVER (ORDER BY TotalQty DESC) AS RunningTotal\n    FROM ProductSales\n),\nGrand AS (\n    SELECT SUM(TotalQty) AS GrandTotal\n    FROM ProductSales\n),\nCumulative AS (\n    SELECT r.ProductID,\n           r.TotalQty,\n           SUM(r.TierTotal) OVER (ORDER BY r.TotalQty DESC) AS CumulativeSelected\n    FROM (SELECT DISTINCT TotalQty, TierTotal FROM Ranked) d\n    JOIN Ranked r ON r.TotalQty = d.TotalQty\n)\nSELECT c.ProductID,\n       c.TotalQty AS CumulativeQty,\n       c.CumulativeSelected AS CumulativeTotalQty\nFROM Cumulative c\nCROSS JOIN Grand g\nWHERE c.CumulativeSelected - (SELECT MIN(CumulativeSelected)\n                              FROM Cumulative c2\n                              WHERE c2.TotalQty = c.TotalQty) < g.GrandTotal * 0.8\n   OR c.TotalQty >= (SELECT MIN(TotalQty)\n                     FROM Cumulative c3\n                     WHERE c3.CumulativeSelected >= g.GrandTotal * 0.8)\nORDER BY c.TotalQty DESC, c.ProductID ASC;\n```\n\n说明：查询基于已完成订单（SaleOrder.Status='COMPLETED'），按 SaleItem 明细汇总每个商品的累计销售件数（SUM(Quantity)），未成交商品不参与。通过窗口函数按销量降序累计整档（同销量为同一档）的合计件数，并比较全店历史总销量的 80% 阈值；筛选出截止首次达到或超过阈值那一档为止的所有商品，即“整档加入”规则。最终返回商品 ID、该商品累计件数、加入该档后全店已选商品累计件数（同档相同），并按销量降序、商品 ID 升序排列。",
+  "question_id": "Q09",
+  "explanation": "说明：查询基于已完成订单（SaleOrder.Status='COMPLETED'），按 SaleItem 明细汇总每个商品的累计销售件数（SUM(Quantity)），未成交商品不参与。通过窗口函数按销量降序累计整档（同销量为同一档）的合计件数，并比较全店历史总销量的 80% 阈值；筛选出截止首次达到或超过阈值那一档为止的所有商品，即“整档加入”规则。最终返回商品 ID、该商品累计件数、加入该档后全店已选商品累计件数（同档相同），并按销量降序、商品 ID 升序排列。",
+  "sql_sha256": "0b29728725f93aad7ed749c3572363dac4f71c2f0efaa2d789248df77315e006"
+}

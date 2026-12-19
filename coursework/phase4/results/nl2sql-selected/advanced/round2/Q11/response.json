@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:53+00:00",
+  "request_sha256": "ae5de66c025340fbe769f7ce21ccce3c3068d2e90f533e0af828cfa6cbde10e5",
+  "model": "deepseek-flash",
+  "response_id": "2c289dde-acde-40f9-b3fa-7b8d48cc69b6",
+  "usage": {
+    "prompt_tokens": 1260,
+    "completion_tokens": 510,
+    "total_tokens": 1770,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 236
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberOrders AS (\n    SELECT o.SaleID,\n           o.OwnerUserID,\n           o.SaleTime,\n           o.PayableAmount\n    FROM (\n        SELECT s.SaleID,\n               s.SaleTime,\n               s.PayableAmount,\n               so.UserID AS OwnerUserID\n        FROM dbo.SaleOrder s\n        INNER JOIN app.SaleOwner so\n            ON so.SaleID = s.SaleID\n        INNER JOIN app.AppUser u\n            ON u.UserID = so.UserID\n        WHERE s.Status = 'COMPLETED'\n          AND u.RoleName = 'CUSTOMER'\n    ) o\n)\n, EndPoints AS (\n    SELECT DISTINCT OwnerUserID, SaleTime AS EndTime\n    FROM MemberOrders\n)\n, Aggregated AS (\n    SELECT ep.OwnerUserID,\n           ep.EndTime,\n           COUNT(*) AS OrderCount,\n           SUM(mo.PayableAmount) AS PayableTotal\n    FROM EndPoints ep\n    INNER JOIN MemberOrders mo\n        ON mo.OwnerUserID = ep.OwnerUserID\n       AND mo.SaleTime > DATEADD(HOUR, -24, ep.EndTime)\n       AND mo.SaleTime <= ep.EndTime\n    GROUP BY ep.OwnerUserID, ep.EndTime\n)\n, Ranked AS (\n    SELECT a.OwnerUserID,\n           a.EndTime,\n           a.OrderCount,\n           a.PayableTotal,\n           ROW_NUMBER() OVER (\n               PARTITION BY a.OwnerUserID\n               ORDER BY a.PayableTotal DESC, a.EndTime ASC\n           ) AS rn\n    FROM Aggregated a\n)\nSELECT OwnerUserID,\n       EndTime,\n       OrderCount,\n       PayableTotal\nFROM Ranked\nWHERE rn = 1\nORDER BY OwnerUserID;\n```\n\n说明：从已完成订单中经 `app.SaleOwner` 关联 `app.AppUser` 筛选出 `RoleName = 'CUSTOMER'` 的会员订单，以每位会员每笔已完成订单的结算时间作为窗口结束时刻，统计结束时刻往前 24 小时内（不含恰好早 24 小时、包含结束时刻）的订单笔数与整单 `PayableAmount` 之和；按实付总额降序、结束时刻升序取并列中最早的一次，每人返回一行。",
+  "question_id": "Q11",
+  "explanation": "说明：从已完成订单中经 `app.SaleOwner` 关联 `app.AppUser` 筛选出 `RoleName = 'CUSTOMER'` 的会员订单，以每位会员每笔已完成订单的结算时间作为窗口结束时刻，统计结束时刻往前 24 小时内（不含恰好早 24 小时、包含结束时刻）的订单笔数与整单 `PayableAmount` 之和；按实付总额降序、结束时刻升序取并列中最早的一次，每人返回一行。",
+  "sql_sha256": "a514a31cfef8a5fb94afe5f10b6785d78db176091c97776e99ecaa36b0c6b7a1"
+}

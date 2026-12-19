@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:17+00:00",
+  "request_sha256": "ea78ab5a32ddcfae0f58f74f2d799cb6608bd34e137f9fe72c68697a37c64837",
+  "model": "deepseek-flash",
+  "response_id": "113908e2-5388-4907-a7aa-3c3ecbf88cb8",
+  "usage": {
+    "prompt_tokens": 1259,
+    "completion_tokens": 312,
+    "total_tokens": 1571,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 235
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH SalesByCategory AS (\n    SELECT p.CategoryID,\n           SUM(si.LineAmount) AS TotalLineAmount\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    JOIN dbo.Product p ON p.ProductID = si.ProductID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY p.CategoryID\n)\nSELECT c.CategoryID,\n       c.CategoryName,\n       ISNULL(sc.TotalLineAmount, 0) AS TotalSales\nFROM dbo.Category c\nLEFT JOIN SalesByCategory sc ON sc.CategoryID = c.CategoryID\nORDER BY c.CategoryID;\n```\n\n用到的表：dbo.Category（全部列出的分类）、dbo.Product（商品到分类的归属）、dbo.SaleOrder（订单状态与销售时间范围）、dbo.SaleItem（明细件数金额）。连接：CTE 内 SaleOrder.SaleID = SaleItem.SaleID、SaleItem.ProductID = Product.ProductID；外层 Category.CategoryID 左连接 CTE 的分类 ID。筛选：仅统计 Status = 'COMPLETED' 的订单，商品直接归属自身 CategoryID，不向上级汇总；未限定时间范围。统计方法：按分类对明细行 LineAmount 求和（已完成为唯一统计范围），再用左连接保留所有分类，无销售的分类以 ISNULL 记为 0，按分类 ID 排序。",
+  "question_id": "Q07",
+  "explanation": "用到的表：dbo.Category（全部列出的分类）、dbo.Product（商品到分类的归属）、dbo.SaleOrder（订单状态与销售时间范围）、dbo.SaleItem（明细件数金额）。连接：CTE 内 SaleOrder.SaleID = SaleItem.SaleID、SaleItem.ProductID = Product.ProductID；外层 Category.CategoryID 左连接 CTE 的分类 ID。筛选：仅统计 Status = 'COMPLETED' 的订单，商品直接归属自身 CategoryID，不向上级汇总；未限定时间范围。统计方法：按分类对明细行 LineAmount 求和（已完成为唯一统计范围），再用左连接保留所有分类，无销售的分类以 ISNULL 记为 0，按分类 ID 排序。",
+  "sql_sha256": "382316727a963ea5d9fa76c79ab12cfc6235fab8f3efe0987a543c3468aac858"
+}

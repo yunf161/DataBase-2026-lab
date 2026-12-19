@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:21+00:00",
+  "request_sha256": "089a05f49035b554eaa4fe73b503f5a71a86004f651caaedd7de9e8a0cc8d32c",
+  "model": "deepseek-flash",
+  "response_id": "745e5703-eedf-4fc7-ad95-8e48c1828566",
+  "usage": {
+    "prompt_tokens": 988,
+    "completion_tokens": 79,
+    "total_tokens": 1067,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 220
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT i.ProductID, i.Quantity, i.MinQuantity\nFROM dbo.Inventory AS i\nWHERE i.Quantity < i.MinQuantity\nORDER BY i.ProductID;\n```\n查询 dbo.Inventory 表，筛选现存量严格小于预警下限的商品（包含库存为零的情况），返回商品 ID、库存量和预警下限，并按商品 ID 升序排列。",
+  "question_id": "Q02",
+  "explanation": "查询 dbo.Inventory 表，筛选现存量严格小于预警下限的商品（包含库存为零的情况），返回商品 ID、库存量和预警下限，并按商品 ID 升序排列。",
+  "sql_sha256": "966bd2abe42fa3e22527d18a96acef9f8c35eff796c5df2bb7c6f07ed4ad8590"
+}

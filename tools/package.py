@@ -90,7 +90,9 @@ python -m venv .venv
 def skipped(path):
     parts = tuple(part.lower() for part in path.parts)
     return (
-        any(part.startswith((".", "~$")) or part in EXCLUDE for part in parts)
+        # v2.0 只收录第 1–13 周，避免把第四阶段材料或缺少对应程序的测试混进旧版。
+        parts[:2] in {("coursework", "phase4"), ("tests", "analytics")}
+        or any(part.startswith((".", "~$")) or part in EXCLUDE for part in parts)
         or ".local." in parts[-1]
         or path.suffix.lower() not in INCLUDE
     )

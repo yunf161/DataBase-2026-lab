@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:49+00:00",
+  "request_sha256": "9202479dae6a64c19dc86717eaae3ae7648a94414418c83171a2f95ffb29d901",
+  "model": "deepseek-flash",
+  "response_id": "82f668e9-d9f2-4130-bab1-744c93b38e29",
+  "usage": {
+    "prompt_tokens": 1266,
+    "completion_tokens": 388,
+    "total_tokens": 1654,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 242
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH ItemSales AS (\n    SELECT si.ProductID,\n           SUM(si.Quantity) AS TotalQty\n    FROM dbo.SaleItem si\n    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY si.ProductID\n),\nRanked AS (\n    SELECT ProductID,\n           TotalQty,\n           SUM(TotalQty) OVER (PARTITION BY TotalQty) AS TierQty\n    FROM ItemSales\n),\nTiers AS (\n    SELECT DISTINCT TotalQty,\n           TierQty,\n           SUM(TierQty) OVER (ORDER BY TotalQty DESC ROWS UNBOUNDED PRECEDING) AS CumQty,\n           SUM(TierQty) OVER () AS GrandQty\n    FROM Ranked\n),\nSelectedTiers AS (\n    SELECT TotalQty,\n           CumQty\n    FROM Tiers\n    WHERE CumQty <= GrandQty * 0.8\n       OR TotalQty >= (\n              SELECT MIN(TotalQty)\n              FROM Tiers\n              WHERE CumQty >= GrandQty * 0.8\n          )\n)\nSELECT r.ProductID,\n       r.TotalQty AS CumulativeQty,\n       t.CumQty AS SelectedCumQty\nFROM Ranked r\nJOIN SelectedTiers t ON t.TotalQty = r.TotalQty\nORDER BY r.TotalQty DESC, r.ProductID ASC;\n```\n\n说明：以已完成订单的 `SaleItem.Quantity` 汇总各商品历史销量，按销量同档归并并用窗口累计；整档加入直到累计达到或超过全店总销量的 80%，返回商品 ID、该商品累计件数及加入该档后已选累计件数。",
+  "question_id": "Q09",
+  "explanation": "说明：以已完成订单的 `SaleItem.Quantity` 汇总各商品历史销量，按销量同档归并并用窗口累计；整档加入直到累计达到或超过全店总销量的 80%，返回商品 ID、该商品累计件数及加入该档后已选累计件数。",
+  "sql_sha256": "0f8271e1e6ba528bd0f99a6289988229dcc60dee48a6142c0595a67e193fc79d"
+}

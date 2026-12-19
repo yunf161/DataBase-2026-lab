@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:25+00:00",
+  "request_sha256": "fe85cf672593597741b91b9d4ab2292e6d892048403a4b0051e3c231b93b69ed",
+  "model": "deepseek-flash",
+  "response_id": "76e386fa-3319-42b4-b090-3b2145a22e05",
+  "usage": {
+    "prompt_tokens": 1005,
+    "completion_tokens": 214,
+    "total_tokens": 1219,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 237
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT TOP (5)\n    p.ProductID,\n    p.ProductName,\n    SUM(si.Quantity) AS TotalQuantity\nFROM dbo.SaleOrder AS so\nINNER JOIN dbo.SaleItem AS si ON si.SaleID = so.SaleID\nINNER JOIN dbo.Product AS p ON p.ProductID = si.ProductID\nWHERE so.Status = 'COMPLETED'\nGROUP BY p.ProductID, p.ProductName\nHAVING SUM(si.Quantity) > 0\nORDER BY TotalQuantity DESC, p.ProductID ASC;\n```\n\n查询使用 dbo.SaleOrder、dbo.SaleItem 和 dbo.Product，通过 SaleID 关联订单与明细、通过 ProductID 关联明细与商品。筛选条件为订单状态 COMPLETED，并按商品汇总明细件数 Quantity 作为累计销量，仅保留累计销量大于 0 的商品；按累计销量降序、商品 ID 升序排序，取前五行，返回商品 ID、商品名称和累计销量。",
+  "question_id": "Q06",
+  "explanation": "查询使用 dbo.SaleOrder、dbo.SaleItem 和 dbo.Product，通过 SaleID 关联订单与明细、通过 ProductID 关联明细与商品。筛选条件为订单状态 COMPLETED，并按商品汇总明细件数 Quantity 作为累计销量，仅保留累计销量大于 0 的商品；按累计销量降序、商品 ID 升序排序，取前五行，返回商品 ID、商品名称和累计销量。",
+  "sql_sha256": "90a2e6919219c85ceffc6f2003ab93dae8fadd10cfad1ca4a49e8f1c6e02e993"
+}

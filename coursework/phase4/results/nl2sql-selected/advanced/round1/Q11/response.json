@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:33:00+00:00",
+  "request_sha256": "781701650e4a811426dd4123678e7ef290f3258f3de94dccc3189977e8b327c6",
+  "model": "deepseek-flash",
+  "response_id": "d7fe4678-bf55-4e41-8c80-38432e952437",
+  "usage": {
+    "prompt_tokens": 1049,
+    "completion_tokens": 521,
+    "total_tokens": 1570,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 281
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberOrders AS (\n    SELECT o.SaleID,\n           o.SaleTime,\n           o.PayableAmount,\n           u.UserID AS MemberID\n    FROM dbo.SaleOrder AS o\n    INNER JOIN app.SaleOwner AS so ON so.SaleID = o.SaleID\n    INNER JOIN app.AppUser AS u ON u.UserID = so.UserID\n    WHERE o.Status = 'COMPLETED'\n      AND u.RoleName = 'CUSTOMER'\n),\nWindowStats AS (\n    SELECT m.MemberID,\n           e.SaleTime AS WindowEnd,\n           COUNT(DISTINCT o.SaleID) AS OrderCount,\n           SUM(o.PayableAmount) AS TotalPayable\n    FROM (SELECT DISTINCT MemberID, SaleTime FROM MemberOrders) AS e\n    INNER JOIN MemberOrders AS m\n        ON m.MemberID = e.MemberID\n       AND m.SaleTime > DATEADD(HOUR, -24, e.SaleTime)\n       AND m.SaleTime <= e.SaleTime\n    INNER JOIN dbo.SaleOrder AS o ON o.SaleID = m.SaleID\n    GROUP BY m.MemberID, e.SaleTime\n),\nRanked AS (\n    SELECT MemberID,\n           WindowEnd,\n           OrderCount,\n           TotalPayable,\n           ROW_NUMBER() OVER (PARTITION BY MemberID\n                              ORDER BY TotalPayable DESC, WindowEnd ASC) AS rn\n    FROM WindowStats\n)\nSELECT MemberID,\n       WindowEnd,\n       OrderCount,\n       TotalPayable\nFROM Ranked\nWHERE rn = 1\nORDER BY MemberID;\n```\n\n用到 `dbo.SaleOrder`、`app.SaleOwner`、`app.AppUser`：先按 `SaleID` 关联订单与归属，再按 `UserID` 关联账号，筛选已完成订单且账号角色为 CUSTOMER 的会员订单。以每笔会员已完成订单的结算时间 `SaleTime` 为窗口结束时刻，通过自连接统计同一会员满足 `SaleTime` 严格晚于结束时刻减 24 小时且不晚于结束时刻的订单，计算去重订单笔数与折后实收 `PayableAmount` 合计（同一结束时刻多笔订单一并计入）。最后按会员分组，用 `ROW_NUMBER` 以实付总额降序、结束时刻升序排序，去重后每人返回一行。",
+  "question_id": "Q11",
+  "explanation": "用到 `dbo.SaleOrder`、`app.SaleOwner`、`app.AppUser`：先按 `SaleID` 关联订单与归属，再按 `UserID` 关联账号，筛选已完成订单且账号角色为 CUSTOMER 的会员订单。以每笔会员已完成订单的结算时间 `SaleTime` 为窗口结束时刻，通过自连接统计同一会员满足 `SaleTime` 严格晚于结束时刻减 24 小时且不晚于结束时刻的订单，计算去重订单笔数与折后实收 `PayableAmount` 合计（同一结束时刻多笔订单一并计入）。最后按会员分组，用 `ROW_NUMBER` 以实付总额降序、结束时刻升序排序，去重后每人返回一行。",
+  "sql_sha256": "934b2e99ef18ad88b45ef78d81c3398d7ad4aa4dd95a7b3464687058c3821a65"
+}

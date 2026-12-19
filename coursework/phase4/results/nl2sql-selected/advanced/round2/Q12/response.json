@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:58:55+00:00",
+  "request_sha256": "0130d352eb986e5c4c7fee6c8df06bda8aefefc4a32926de915df4e350bcd9b4",
+  "model": "deepseek-flash",
+  "response_id": "2ab02999-8db0-4914-bb94-ba11e6778f6a",
+  "usage": {
+    "prompt_tokens": 1261,
+    "completion_tokens": 563,
+    "total_tokens": 1824,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 237
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DailyOrders AS (\n    SELECT\n        CAST(SaleTime AS date) AS SaleDate,\n        PayableAmount\n    FROM dbo.SaleOrder\n    WHERE Status = 'COMPLETED'\n      AND SaleTime >= '2026-12-19'\n      AND SaleTime < DATEADD(day, 1, CAST('2026-12-19' AS date))\n),\n-- 按题目要求“有成交的每一天”：不额外限定实验日，保留所有有已完成订单的日期\nAllDailyOrders AS (\n    SELECT\n        CAST(SaleTime AS date) AS SaleDate,\n        PayableAmount\n    FROM dbo.SaleOrder\n    WHERE Status = 'COMPLETED'\n),\nRanked AS (\n    SELECT\n        SaleDate,\n        PayableAmount,\n        ROW_NUMBER() OVER (PARTITION BY SaleDate ORDER BY PayableAmount) AS rn,\n        COUNT(*) OVER (PARTITION BY SaleDate) AS cnt\n    FROM AllDailyOrders\n),\nDailyMedian AS (\n    SELECT\n        SaleDate,\n        CAST(\n            AVG(CASE WHEN rn IN ((cnt + 1) / 2, (cnt + 2) / 2) THEN CAST(PayableAmount AS decimal(18, 6)) END)\n            AS decimal(18, 3)\n        ) AS MedianPayable\n    FROM Ranked\n    GROUP BY SaleDate\n),\nWithPrev AS (\n    SELECT\n        SaleDate,\n        MedianPayable,\n        LAG(MedianPayable) OVER (ORDER BY SaleDate) AS PrevMedian\n    FROM DailyMedian\n)\nSELECT\n    w.SaleDate AS 结算日期,\n    w.MedianPayable AS 当日中位数,\n    w.PrevMedian AS 前一有成交日中位数,\n    CASE\n        WHEN w.PrevMedian IS NULL THEN 0\n        ELSE (\n            SELECT COUNT(*)\n            FROM AllDailyOrders d\n            WHERE d.SaleDate = w.SaleDate\n              AND d.PayableAmount > w.PrevMedian\n        )\n    END AS 高于前一中位数的笔数\nFROM WithPrev w\nORDER BY w.SaleDate;\n```\n\n说明：统计仅取 `dbo.SaleOrder` 中状态为 COMPLETED 的订单，按 `SaleTime` 的自然日归属，针对每日全部实付金额用排序位置计算中位数（偶数笔取中间两笔平均值，重复金额分别保留后参与排序）；再用 `LAG` 取得前一有成交日的中位数，并统计当日实付金额严格大于该前值中位数的订单笔数，首日前值为空且笔数为 0。",
+  "question_id": "Q12",
+  "explanation": "说明：统计仅取 `dbo.SaleOrder` 中状态为 COMPLETED 的订单，按 `SaleTime` 的自然日归属，针对每日全部实付金额用排序位置计算中位数（偶数笔取中间两笔平均值，重复金额分别保留后参与排序）；再用 `LAG` 取得前一有成交日的中位数，并统计当日实付金额严格大于该前值中位数的订单笔数，首日前值为空且笔数为 0。",
+  "sql_sha256": "80cde5ca9fcd273aeb7ed07e869313ab298ad270f6654fa1c9120f84860672e2"
+}

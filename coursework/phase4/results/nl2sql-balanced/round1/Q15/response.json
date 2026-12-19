@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:44+00:00",
+  "request_sha256": "73a0b7f1a0b0c3e2b233d1e413a2d7ec01456b454d40620f12d8fee1b7aee7a2",
+  "model": "deepseek-flash",
+  "response_id": "f69f4d4d-7df1-4337-bb8f-de7e24cdb4c1",
+  "usage": {
+    "prompt_tokens": 1050,
+    "completion_tokens": 654,
+    "total_tokens": 1704,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 154
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH Daily AS (\n    SELECT CAST(SaleTime AS date) AS SaleDate,\n           COUNT(*) AS OrderCnt\n    FROM dbo.SaleOrder\n    WHERE Status = 'COMPLETED'\n    GROUP BY CAST(SaleTime AS date)\n),\nOrdered AS (\n    SELECT SaleID,\n           CAST(SaleTime AS date) AS SaleDate,\n           PayableAmount,\n           ROW_NUMBER() OVER (PARTITION BY CAST(SaleTime AS date)\n                              ORDER BY PayableAmount) AS rn,\n           COUNT(*) OVER (PARTITION BY CAST(SaleTime AS date)) AS cnt\n    FROM dbo.SaleOrder\n    WHERE Status = 'COMPLETED'\n),\nMedians AS (\n    SELECT SaleDate,\n           CASE WHEN cnt % 2 = 1\n                THEN MAX(CASE WHEN rn = (cnt + 1) / 2 THEN PayableAmount END)\n                ELSE (MAX(CASE WHEN rn = cnt / 2 THEN PayableAmount END)\n                    + MAX(CASE WHEN rn = cnt / 2 + 1 THEN PayableAmount END)) / 2.0\n           END AS MedianAmt\n    FROM Ordered\n    GROUP BY SaleDate, cnt\n),\nWithPrev AS (\n    SELECT SaleDate,\n           MedianAmt,\n           LAG(MedianAmt) OVER (ORDER BY SaleDate) AS PrevMedian\n    FROM Medians\n)\nSELECT CONVERT(varchar(10), d.SaleDate, 23) AS 结算日期,\n       CAST(CAST(ROUND(d.MedianAmt, 3) AS decimal(12, 3)) AS decimal(12, 3)) AS 当日中位数,\n       CAST(CAST(ROUND(d.PrevMedian, 3) AS decimal(12, 3)) AS decimal(12, 3)) AS 前一成交日中位数,\n       ISNULL(SUM(CASE WHEN d.PrevMedian IS NOT NULL AND o.PayableAmount > d.PrevMedian THEN 1 ELSE 0 END), 0) AS 高于前一周中位数笔数\nFROM WithPrev d\nJOIN dbo.SaleOrder o\n  ON o.Status = 'COMPLETED'\n AND CAST(o.SaleTime AS date) = d.SaleDate\nGROUP BY d.SaleDate, d.MedianAmt, d.PrevMedian\nORDER BY d.SaleDate ASC;\n```\n\n说明：仅统计 `dbo.SaleOrder` 中 `Status = 'COMPLETED'` 的订单，按 `SaleTime` 的自然日分组。对每天按 `PayableAmount` 排序并用 `ROW_NUMBER` 定位中间行计算中位数（奇数取中间一笔，偶数取中间两笔平均值，重复金额均保留），再用 `LAG` 取前一个有成交日的中位数；最后按当天订单逐笔比较 `PayableAmount` 与前一成交日中位数，统计严格高于的笔数（首日因前值空计为 0），中位数用 `ROUND` 保留三位小数，按日期升序输出。",
+  "question_id": "Q15",
+  "explanation": "说明：仅统计 `dbo.SaleOrder` 中 `Status = 'COMPLETED'` 的订单，按 `SaleTime` 的自然日分组。对每天按 `PayableAmount` 排序并用 `ROW_NUMBER` 定位中间行计算中位数（奇数取中间一笔，偶数取中间两笔平均值，重复金额均保留），再用 `LAG` 取前一个有成交日的中位数；最后按当天订单逐笔比较 `PayableAmount` 与前一成交日中位数，统计严格高于的笔数（首日因前值空计为 0），中位数用 `ROUND` 保留三位小数，按日期升序输出。",
+  "sql_sha256": "b0d3a4008de2572ba528620d5ea1b90bb2c3fbb793d3546831679722f2ea2bec"
+}

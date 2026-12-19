@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:41+00:00",
+  "request_sha256": "c1930263348187fba3eb493953f38b9c5c630b14ad317691b1120518ec4413b2",
+  "model": "deepseek-flash",
+  "response_id": "e369b284-8ef0-49fe-8739-105f0527ccbc",
+  "usage": {
+    "prompt_tokens": 1057,
+    "completion_tokens": 659,
+    "total_tokens": 1716,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 161
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberOrders AS (\n    SELECT DISTINCT so.SaleID, ao.UserID\n    FROM dbo.SaleOrder so\n    JOIN app.SaleOwner ao ON ao.SaleID = so.SaleID\n    JOIN app.AppUser au ON au.UserID = ao.UserID\n    WHERE so.Status = 'COMPLETED'\n      AND au.RoleName = 'CUSTOMER'\n      AND dbo.fn_IsMemberOrder(so.SaleID) = 1\n),\nMemberPurchases AS (\n    SELECT DISTINCT mo.UserID, si.ProductID\n    FROM MemberOrders mo\n    JOIN dbo.SaleItem si ON si.SaleID = mo.SaleID\n),\nSimilarPairs AS (\n    SELECT DISTINCT m1.UserID AS MemberID, m2.UserID AS OtherMemberID\n    FROM MemberPurchases m1\n    JOIN MemberPurchases m2 ON m1.ProductID = m2.ProductID\n                            AND m1.UserID <> m2.UserID\n),\nCandidateVotes AS (\n    SELECT sp.MemberID, mp.ProductID AS RecommendedProductID,\n           COUNT(DISTINCT sp.OtherMemberID) AS VoteCount\n    FROM SimilarPairs sp\n    JOIN MemberPurchases mp ON mp.UserID = sp.OtherMemberID\n    JOIN dbo.Product p ON p.ProductID = mp.ProductID\n    JOIN dbo.Category c ON c.CategoryID = p.CategoryID\n    WHERE p.Status = 1\n      AND c.Status = 1\n      AND NOT EXISTS (\n          SELECT 1\n          FROM MemberPurchases own\n          WHERE own.UserID = sp.MemberID\n            AND own.ProductID = mp.ProductID\n      )\n    GROUP BY sp.MemberID, mp.ProductID\n),\nRanked AS (\n    SELECT MemberID, RecommendedProductID, VoteCount,\n           MAX(VoteCount) OVER (PARTITION BY MemberID) AS MaxVotes\n    FROM CandidateVotes\n)\nSELECT MemberID, RecommendedProductID, VoteCount\nFROM Ranked\nWHERE VoteCount = MaxVotes\nORDER BY MemberID, RecommendedProductID;\n```\n\n使用了 `dbo.SaleOrder`、`dbo.SaleItem`、`app.SaleOwner`、`app.AppUser`、`dbo.Product`、`dbo.Category` 和标量函数 `dbo.fn_IsMemberOrder`。通过 `SaleOwner.SaleID = SaleOrder.SaleID`、`SaleItem.SaleID = SaleOrder.SaleID`、`SaleOwner.UserID = AppUser.UserID` 以及商品与分类的主外键进行连接。先筛选出已完成且经 `fn_IsMemberOrder` 判定为会员订单、由 CUSTOMER 账号创建的购买记录，构成每位会员的已购商品集合；再以相同已购商品自连接得到会员之间的相似关系，并对其他会员购买过的在售商品（商品及其分类均启用）统计不同相似会员人数，排除该会员自己已购买的商品。最后按会员分组取票数最大的候选商品，并列全部保留，按会员 ID 和推荐商品 ID 排序。",
+  "question_id": "Q14",
+  "explanation": "使用了 `dbo.SaleOrder`、`dbo.SaleItem`、`app.SaleOwner`、`app.AppUser`、`dbo.Product`、`dbo.Category` 和标量函数 `dbo.fn_IsMemberOrder`。通过 `SaleOwner.SaleID = SaleOrder.SaleID`、`SaleItem.SaleID = SaleOrder.SaleID`、`SaleOwner.UserID = AppUser.UserID` 以及商品与分类的主外键进行连接。先筛选出已完成且经 `fn_IsMemberOrder` 判定为会员订单、由 CUSTOMER 账号创建的购买记录，构成每位会员的已购商品集合；再以相同已购商品自连接得到会员之间的相似关系，并对其他会员购买过的在售商品（商品及其分类均启用）统计不同相似会员人数，排除该会员自己已购买的商品。最后按会员分组取票数最大的候选商品，并列全部保留，按会员 ID 和推荐商品 ID 排序。",
+  "sql_sha256": "7318ca283c285d77272022029b73ca172dba34240af305af33fd7e0b5278fbad"
+}

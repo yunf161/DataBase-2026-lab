@@ -1,0 +1,1547 @@
+{
+  "round": 1,
+  "evaluated_at": "2026-12-19T05:43:34+00:00",
+  "results": [
+    {
+      "id": "Q01",
+      "raw_sha256": "1550ef58fd9a02e608630a14bdf3907f511f14e62d8e972166e9979693d3ff1c",
+      "note": "商品和所属分类均须启用，没有按库存量过滤。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "SalePrice"
+            ],
+            "rows": [
+              [
+                1,
+                "可口可乐",
+                "3.50"
+              ],
+              [
+                2,
+                "纸巾",
+                "5.00"
+              ],
+              [
+                3,
+                "矿泉水",
+                "2.00"
+              ],
+              [
+                4,
+                "薯片",
+                "4.00"
+              ],
+              [
+                5,
+                "方便面",
+                "5.00"
+              ],
+              [
+                6,
+                "黑色中性笔",
+                "2.00"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "SalePrice"
+            ],
+            "rows": [
+              [
+                1,
+                "可口可乐",
+                "3.50"
+              ],
+              [
+                2,
+                "纸巾",
+                "5.00"
+              ],
+              [
+                3,
+                "矿泉水",
+                "2.00"
+              ],
+              [
+                4,
+                "薯片",
+                "4.00"
+              ],
+              [
+                5,
+                "方便面",
+                "5.00"
+              ],
+              [
+                6,
+                "黑色中性笔",
+                "2.00"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q02",
+      "raw_sha256": "966bd2abe42fa3e22527d18a96acef9f8c35eff796c5df2bb7c6f07ed4ad8590",
+      "note": "直接比较现存量与下限，保留停用商品和低于下限的零库存商品。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "Quantity",
+              "MinQuantity"
+            ],
+            "rows": [
+              [
+                1,
+                6,
+                20
+              ],
+              [
+                2,
+                5,
+                10
+              ],
+              [
+                6,
+                0,
+                5
+              ],
+              [
+                7,
+                0,
+                10
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "Quantity",
+              "MinQuantity"
+            ],
+            "rows": [
+              [
+                2,
+                3,
+                10
+              ],
+              [
+                3,
+                10,
+                15
+              ],
+              [
+                6,
+                0,
+                5
+              ],
+              [
+                7,
+                0,
+                10
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q03",
+      "raw_sha256": "a3519b27d74bcf1e2511f0074fe709f7dc0bb0d558d4c979e8541e184c7cffc2",
+      "note": "逐单读取已完成订单的结算时间和实收。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "SaleNo",
+              "SaleTime",
+              "PayableAmount"
+            ],
+            "rows": [
+              [
+                "SO-W14-1",
+                "2026-11-19T23:59:59",
+                "5.00"
+              ],
+              [
+                "SO-DEMO-001",
+                "2026-12-12T23:59:59",
+                "10.00"
+              ],
+              [
+                "SO-DEMO-002",
+                "2026-12-13T00:00:00",
+                "18.00"
+              ],
+              [
+                "SO-W14-2",
+                "2026-12-17T11:15:00",
+                "52.25"
+              ],
+              [
+                "SO-W14-3",
+                "2026-12-18T11:15:00",
+                "52.25"
+              ],
+              [
+                "SO-W14-4",
+                "2026-12-19T09:15:00",
+                "6.65"
+              ],
+              [
+                "SO-DEMO-003",
+                "2026-12-19T23:59:59",
+                "15.00"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "SaleNo",
+              "SaleTime",
+              "PayableAmount"
+            ],
+            "rows": [
+              [
+                "SO-W14-1",
+                "2026-11-19T23:59:59",
+                "5.00"
+              ],
+              [
+                "SO-ADV-1",
+                "2026-12-12T08:00:00",
+                "3.80"
+              ],
+              [
+                "SO-ADV-2",
+                "2026-12-12T10:00:00",
+                "1.90"
+              ],
+              [
+                "SO-DEMO-001",
+                "2026-12-12T23:59:59",
+                "10.00"
+              ],
+              [
+                "SO-DEMO-002",
+                "2026-12-13T00:00:00",
+                "18.00"
+              ],
+              [
+                "SO-ADV-3",
+                "2026-12-13T08:00:00",
+                "12.35"
+              ],
+              [
+                "SO-ADV-4",
+                "2026-12-13T08:00:00",
+                "12.35"
+              ],
+              [
+                "SO-ADV-5",
+                "2026-12-14T08:00:00",
+                "3.32"
+              ],
+              [
+                "SO-ADV-6",
+                "2026-12-15T08:00:00",
+                "17.10"
+              ],
+              [
+                "SO-ADV-7",
+                "2026-12-16T08:00:00",
+                "18.50"
+              ],
+              [
+                "SO-W14-2",
+                "2026-12-17T11:15:00",
+                "52.25"
+              ],
+              [
+                "SO-ADV-8",
+                "2026-12-18T09:00:00",
+                "9.50"
+              ],
+              [
+                "SO-W14-3",
+                "2026-12-18T11:15:00",
+                "52.25"
+              ],
+              [
+                "SO-ADV-9",
+                "2026-12-19T08:00:00",
+                "3.80"
+              ],
+              [
+                "SO-W14-4",
+                "2026-12-19T09:15:00",
+                "6.65"
+              ],
+              [
+                "SO-ADV-10",
+                "2026-12-19T10:00:01",
+                "5.22"
+              ],
+              [
+                "SO-DEMO-003",
+                "2026-12-19T23:59:59",
+                "15.00"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q04",
+      "raw_sha256": "7f3a73731da85e45aa49141f8c57d7ac2af6e6d66905dd8ff92f5f49b67f8b9b",
+      "note": "按已入库单连接供应商与采购明细，按供应商、商品组合去重。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "SupplierID",
+              "SupplierName",
+              "ProductID",
+              "ProductName"
+            ],
+            "rows": [
+              [
+                1,
+                "校园供货商",
+                1,
+                "可口可乐"
+              ],
+              [
+                1,
+                "校园供货商",
+                2,
+                "纸巾"
+              ],
+              [
+                2,
+                "食品批发商",
+                3,
+                "矿泉水"
+              ],
+              [
+                2,
+                "食品批发商",
+                4,
+                "薯片"
+              ],
+              [
+                2,
+                "食品批发商",
+                5,
+                "方便面"
+              ],
+              [
+                2,
+                "食品批发商",
+                6,
+                "黑色中性笔"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "SupplierID",
+              "SupplierName",
+              "ProductID",
+              "ProductName"
+            ],
+            "rows": [
+              [
+                1,
+                "校园供货商",
+                1,
+                "可口可乐"
+              ],
+              [
+                1,
+                "校园供货商",
+                2,
+                "纸巾"
+              ],
+              [
+                2,
+                "食品批发商",
+                1,
+                "可口可乐"
+              ],
+              [
+                2,
+                "食品批发商",
+                3,
+                "矿泉水"
+              ],
+              [
+                2,
+                "食品批发商",
+                4,
+                "薯片"
+              ],
+              [
+                2,
+                "食品批发商",
+                5,
+                "方便面"
+              ],
+              [
+                2,
+                "食品批发商",
+                6,
+                "黑色中性笔"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q05",
+      "raw_sha256": "9f6470ff82e457ef3acc3964a5fcd675c3383e685d2eec2c021307965524ba2b",
+      "note": "取 13 日起至 20 日零点前，按已完成订单汇总实收，无记录补零。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "TotalPayable"
+            ],
+            "rows": [
+              [
+                "144.15"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "TotalPayable"
+            ],
+            "rows": [
+              [
+                "226.29"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q06",
+      "raw_sha256": "90a2e6919219c85ceffc6f2003ab93dae8fadd10cfad1ca4a49e8f1c6e02e993",
+      "note": "按商品汇总已完成订单的销售件数，销量降序，同量按 ID 升序取前五。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "TotalQuantity"
+            ],
+            "rows": [
+              [
+                1,
+                "可口可乐",
+                25
+              ],
+              [
+                3,
+                "矿泉水",
+                25
+              ],
+              [
+                6,
+                "黑色中性笔",
+                3
+              ],
+              [
+                4,
+                "薯片",
+                2
+              ],
+              [
+                5,
+                "方便面",
+                2
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "ProductName",
+              "TotalQuantity"
+            ],
+            "rows": [
+              [
+                1,
+                "可口可乐",
+                34
+              ],
+              [
+                3,
+                "矿泉水",
+                30
+              ],
+              [
+                4,
+                "薯片",
+                8
+              ],
+              [
+                5,
+                "方便面",
+                5
+              ],
+              [
+                2,
+                "纸巾",
+                3
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q07",
+      "raw_sha256": "7a565abbe80b3aafe96868b4317f35569e20c74a114b9e95dc72772278f632c2",
+      "note": "先过滤已完成明细再按直属分类汇总，外连接所有分类补零。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "CategoryID",
+              "CategoryName",
+              "GrossSales"
+            ],
+            "rows": [
+              [
+                1,
+                "食品",
+                "0.00"
+              ],
+              [
+                2,
+                "饮料",
+                "137.50"
+              ],
+              [
+                3,
+                "零食",
+                "18.00"
+              ],
+              [
+                4,
+                "日用品",
+                "5.00"
+              ],
+              [
+                5,
+                "文具",
+                "6.00"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "CategoryID",
+              "CategoryName",
+              "GrossSales"
+            ],
+            "rows": [
+              [
+                1,
+                "食品",
+                "0.00"
+              ],
+              [
+                2,
+                "饮料",
+                "179.00"
+              ],
+              [
+                3,
+                "零食",
+                "58.00"
+              ],
+              [
+                4,
+                "日用品",
+                "15.00"
+              ],
+              [
+                5,
+                "文具",
+                "6.00"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q08",
+      "raw_sha256": "09005cb6582d82a81b72a1f4c9155eaa81ad9bf10d355080de7dc74d49145807",
+      "note": "先后顺序和 168 小时判断正确，但排序前遗漏截止日，重点核对跨日样例。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "UserID",
+              "FirstSaleID",
+              "FirstSaleTime",
+              "SecondSaleID",
+              "SecondSaleTime",
+              "Repurchase7Days"
+            ],
+            "rows": [
+              [
+                3,
+                5,
+                "2026-12-17T11:15:00",
+                6,
+                "2026-12-18T11:15:00",
+                1
+              ],
+              [
+                4,
+                7,
+                "2026-12-19T09:15:00",
+                null,
+                null,
+                0
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "UserID",
+              "FirstSaleID",
+              "FirstSaleTime",
+              "SecondSaleID",
+              "SecondSaleTime",
+              "Repurchase7Days"
+            ],
+            "rows": [
+              [
+                3,
+                5,
+                "2026-12-17T11:15:00",
+                17,
+                "2026-12-18T09:00:00",
+                1
+              ],
+              [
+                4,
+                14,
+                "2026-12-14T08:00:00",
+                15,
+                "2026-12-15T08:00:00",
+                1
+              ],
+              [
+                5,
+                null,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                6,
+                10,
+                "2026-12-12T08:00:00",
+                18,
+                "2026-12-19T08:00:00",
+                1
+              ],
+              [
+                7,
+                11,
+                "2026-12-12T10:00:00",
+                19,
+                "2026-12-19T10:00:01",
+                0
+              ],
+              [
+                8,
+                12,
+                "2026-12-13T08:00:00",
+                13,
+                "2026-12-13T08:00:00",
+                1
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "cutoff": {
+          "executable": true,
+          "correct": false,
+          "actual": {
+            "columns": [
+              "UserID",
+              "FirstSaleID",
+              "FirstSaleTime",
+              "SecondSaleID",
+              "SecondSaleTime",
+              "Repurchase7Days"
+            ],
+            "rows": [
+              [
+                3,
+                5,
+                "2026-12-17T11:15:00",
+                6,
+                "2026-12-18T11:15:00",
+                1
+              ],
+              [
+                4,
+                7,
+                "2026-12-19T09:15:00",
+                10,
+                "2026-12-20T00:00:00",
+                1
+              ]
+            ]
+          },
+          "issue": "结果与参考值不一致"
+        }
+      },
+      "executable": true,
+      "correct": false,
+      "issue": "截止日样例 · 结果与参考值不一致"
+    },
+    {
+      "id": "Q09",
+      "raw_sha256": "263a5953f2321774d044e609644ecf322d249d52362774a068ce2cb715c2565c",
+      "note": "七天日历有界递归。整周未售时错误地把两端日期改为空，需检查七天未售的商品。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": false,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "StartDate",
+              "EndDate",
+              "ZeroDays"
+            ],
+            "rows": [
+              [
+                1,
+                "2026-12-13",
+                "2026-12-16",
+                4
+              ],
+              [
+                2,
+                null,
+                null,
+                7
+              ],
+              [
+                3,
+                "2026-12-14",
+                "2026-12-16",
+                3
+              ],
+              [
+                4,
+                "2026-12-14",
+                "2026-12-19",
+                6
+              ],
+              [
+                5,
+                "2026-12-13",
+                "2026-12-18",
+                6
+              ],
+              [
+                6,
+                "2026-12-13",
+                "2026-12-18",
+                6
+              ],
+              [
+                7,
+                null,
+                null,
+                7
+              ]
+            ]
+          },
+          "issue": "结果与参考值不一致"
+        },
+        "extra": {
+          "executable": true,
+          "correct": false,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "StartDate",
+              "EndDate",
+              "ZeroDays"
+            ],
+            "rows": [
+              [
+                1,
+                null,
+                null,
+                0
+              ],
+              [
+                2,
+                "2026-12-13",
+                "2026-12-14",
+                2
+              ],
+              [
+                3,
+                "2026-12-14",
+                "2026-12-16",
+                3
+              ],
+              [
+                4,
+                "2026-12-17",
+                "2026-12-18",
+                2
+              ],
+              [
+                5,
+                "2026-12-16",
+                "2026-12-17",
+                2
+              ],
+              [
+                6,
+                "2026-12-13",
+                "2026-12-18",
+                6
+              ],
+              [
+                7,
+                null,
+                null,
+                7
+              ]
+            ]
+          },
+          "issue": "结果与参考值不一致"
+        }
+      },
+      "executable": true,
+      "correct": false,
+      "issue": "基础样例 · 结果与参考值不一致 / 扩展样例 · 结果与参考值不一致"
+    },
+    {
+      "id": "Q10",
+      "raw_sha256": "691c49cec2ba0be501139df977a937696ea588eecca5649d95ed7ef3f7280e12",
+      "note": "折前金额占比分摊并舍入，尾差给金额最大且编号最小的明细。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "TotalAllocatedDiscount",
+              "TotalNetReceived"
+            ],
+            "rows": [
+              [
+                1,
+                "4.35",
+                "83.15"
+              ],
+              [
+                2,
+                "0.00",
+                "5.00"
+              ],
+              [
+                3,
+                "2.00",
+                "48.00"
+              ],
+              [
+                4,
+                "0.00",
+                "8.00"
+              ],
+              [
+                5,
+                "0.62",
+                "9.38"
+              ],
+              [
+                6,
+                "0.38",
+                "5.62"
+              ],
+              [
+                7,
+                "0.00",
+                "0.00"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "TotalAllocatedDiscount",
+              "TotalNetReceived"
+            ],
+            "rows": [
+              [
+                1,
+                "5.42",
+                "113.58"
+              ],
+              [
+                2,
+                "0.49",
+                "14.51"
+              ],
+              [
+                3,
+                "2.50",
+                "57.50"
+              ],
+              [
+                4,
+                "0.86",
+                "32.14"
+              ],
+              [
+                5,
+                "1.36",
+                "23.64"
+              ],
+              [
+                6,
+                "0.38",
+                "5.62"
+              ],
+              [
+                7,
+                "0.00",
+                "0.00"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q11",
+      "raw_sha256": "bdd4cbe6093903ffc8946fbb67eab332f5388c8f4ceebd1b1684dffd2dced30c",
+      "note": "按订单统计搭配，分母包括单独购买，最大次数并列全保留。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "A商品ID",
+              "B商品ID",
+              "共同成交订单数",
+              "置信度"
+            ],
+            "rows": [
+              [
+                1,
+                3,
+                2,
+                "0.5000"
+              ],
+              [
+                3,
+                1,
+                2,
+                "0.6667"
+              ],
+              [
+                4,
+                3,
+                1,
+                "1.0000"
+              ],
+              [
+                5,
+                6,
+                1,
+                "1.0000"
+              ],
+              [
+                6,
+                5,
+                1,
+                "1.0000"
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "A商品ID",
+              "B商品ID",
+              "共同成交订单数",
+              "置信度"
+            ],
+            "rows": [
+              [
+                1,
+                3,
+                4,
+                "0.4000"
+              ],
+              [
+                2,
+                5,
+                2,
+                "0.6667"
+              ],
+              [
+                3,
+                1,
+                4,
+                "0.6667"
+              ],
+              [
+                4,
+                1,
+                3,
+                "0.5000"
+              ],
+              [
+                5,
+                1,
+                2,
+                "0.5000"
+              ],
+              [
+                5,
+                2,
+                2,
+                "0.5000"
+              ],
+              [
+                5,
+                4,
+                2,
+                "0.5000"
+              ],
+              [
+                6,
+                5,
+                1,
+                "1.0000"
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q12",
+      "raw_sha256": "42e98ca04feba11bc59f71a223c01843e92f22dcbfd68585e9a489c7b0d0a1d5",
+      "note": "从全部账号起算，未限定顾客。实收在连接商品明细后求和，多行订单可能重复累计。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": false,
+          "actual": {
+            "columns": [
+              "UserID",
+              "不同商品种数",
+              "累计实付金额",
+              "是否高于平均"
+            ],
+            "rows": [
+              [
+                1,
+                0,
+                "0.00",
+                0
+              ],
+              [
+                2,
+                0,
+                "0.00",
+                0
+              ],
+              [
+                3,
+                2,
+                "209.00",
+                1
+              ],
+              [
+                4,
+                1,
+                "6.65",
+                0
+              ]
+            ]
+          },
+          "issue": "结果与参考值不一致"
+        },
+        "extra": {
+          "executable": true,
+          "correct": false,
+          "actual": {
+            "columns": [
+              "UserID",
+              "不同商品种数",
+              "累计实付金额",
+              "是否高于平均"
+            ],
+            "rows": [
+              [
+                1,
+                0,
+                "0.00",
+                0
+              ],
+              [
+                2,
+                0,
+                "0.00",
+                0
+              ],
+              [
+                3,
+                4,
+                "228.00",
+                1
+              ],
+              [
+                4,
+                4,
+                "78.37",
+                1
+              ],
+              [
+                5,
+                0,
+                "0.00",
+                0
+              ],
+              [
+                6,
+                1,
+                "7.60",
+                0
+              ],
+              [
+                7,
+                2,
+                "12.34",
+                0
+              ],
+              [
+                8,
+                4,
+                "61.75",
+                1
+              ]
+            ]
+          },
+          "issue": "结果与参考值不一致"
+        }
+      },
+      "executable": true,
+      "correct": false,
+      "issue": "基础样例 · 结果与参考值不一致 / 扩展样例 · 结果与参考值不一致"
+    },
+    {
+      "id": "Q13",
+      "raw_sha256": "e8617bafcf9d887e366e8ab461120cfd5dea0857e217131683322ce3f7de75b7",
+      "note": "同档总件数被复制到每个商品，再按商品逐行累加，检查同销量产品的累计值。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": false,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "TotalQty",
+              "CumulativeQty"
+            ],
+            "rows": [
+              [
+                1,
+                25,
+                50
+              ],
+              [
+                3,
+                25,
+                100
+              ]
+            ]
+          },
+          "issue": "结果与参考值不一致"
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "ProductID",
+              "TotalQty",
+              "CumulativeQty"
+            ],
+            "rows": [
+              [
+                1,
+                34,
+                34
+              ],
+              [
+                3,
+                30,
+                64
+              ],
+              [
+                4,
+                8,
+                72
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": false,
+      "issue": "基础样例 · 结果与参考值不一致"
+    },
+    {
+      "id": "Q14",
+      "raw_sha256": "7318ca283c285d77272022029b73ca172dba34240af305af33fd7e0b5278fbad",
+      "note": "按共同商品识别其他会员，去掉已购及非在售候选，按不同相似会员去重计票。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "MemberID",
+              "RecommendedProductID",
+              "VoteCount"
+            ],
+            "rows": [
+              [
+                4,
+                3,
+                1
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "MemberID",
+              "RecommendedProductID",
+              "VoteCount"
+            ],
+            "rows": [
+              [
+                3,
+                4,
+                2
+              ],
+              [
+                4,
+                3,
+                3
+              ],
+              [
+                6,
+                1,
+                2
+              ],
+              [
+                6,
+                5,
+                2
+              ],
+              [
+                7,
+                5,
+                3
+              ],
+              [
+                8,
+                2,
+                2
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    },
+    {
+      "id": "Q15",
+      "raw_sha256": "b0d3a4008de2572ba528620d5ea1b90bb2c3fbb793d3546831679722f2ea2bec",
+      "note": "按成交日取中间位置的金额，用 LAG 取前一成交日。末列别名误写为前一周，按数值与顺序核对。",
+      "checks": {
+        "base": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "结算日期",
+              "当日中位数",
+              "前一成交日中位数",
+              "高于前一周中位数笔数"
+            ],
+            "rows": [
+              [
+                "2026-11-19",
+                "5.000",
+                null,
+                0
+              ],
+              [
+                "2026-12-12",
+                "10.000",
+                "5.000",
+                1
+              ],
+              [
+                "2026-12-13",
+                "18.000",
+                "10.000",
+                1
+              ],
+              [
+                "2026-12-17",
+                "52.250",
+                "18.000",
+                1
+              ],
+              [
+                "2026-12-18",
+                "52.250",
+                "52.250",
+                0
+              ],
+              [
+                "2026-12-19",
+                "10.825",
+                "52.250",
+                0
+              ]
+            ]
+          },
+          "issue": ""
+        },
+        "extra": {
+          "executable": true,
+          "correct": true,
+          "actual": {
+            "columns": [
+              "结算日期",
+              "当日中位数",
+              "前一成交日中位数",
+              "高于前一周中位数笔数"
+            ],
+            "rows": [
+              [
+                "2026-11-19",
+                "5.000",
+                null,
+                0
+              ],
+              [
+                "2026-12-12",
+                "3.800",
+                "5.000",
+                1
+              ],
+              [
+                "2026-12-13",
+                "12.350",
+                "3.800",
+                3
+              ],
+              [
+                "2026-12-14",
+                "3.320",
+                "12.350",
+                0
+              ],
+              [
+                "2026-12-15",
+                "17.100",
+                "3.320",
+                1
+              ],
+              [
+                "2026-12-16",
+                "18.500",
+                "17.100",
+                1
+              ],
+              [
+                "2026-12-17",
+                "52.250",
+                "18.500",
+                1
+              ],
+              [
+                "2026-12-18",
+                "30.875",
+                "52.250",
+                0
+              ],
+              [
+                "2026-12-19",
+                "5.935",
+                "30.875",
+                0
+              ]
+            ]
+          },
+          "issue": ""
+        }
+      },
+      "executable": true,
+      "correct": true,
+      "issue": ""
+    }
+  ],
+  "total": 15,
+  "review_sha256": "864fc6c32750c24b1a56627b2b4853264b09a2cf5a6e522732d3c9f8d969b934",
+  "executable": 15,
+  "correct": 11
+}

@@ -1,0 +1,653 @@
+{
+  "round": 1,
+  "total": 15,
+  "executable": 15,
+  "correct": 14,
+  "evaluated_at": "2026-12-19T05:24:27+00:00",
+  "dataset_sha256": "f2f390969b2288baa54c9990b31e619acd7d1431a9e953474af0e0cb82bcb6e3",
+  "review_sha256": "bff7436de1f47a03132578c8bd760e81e155e366fb0ef4f645fa126c1ffc803b",
+  "results": [
+    {
+      "id": "Q01",
+      "raw_sha256": "14aa97d90731191fcf81e5b233f82f04ea8b9b00b120096e8d913dcbd4431c74",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：商品与分类均启用，未按库存过滤，保留缺货商品。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "ProductID",
+          "ProductName",
+          "SalePrice"
+        ],
+        "rows": [
+          [
+            1,
+            "可口可乐",
+            "3.50"
+          ],
+          [
+            2,
+            "纸巾",
+            "5.00"
+          ],
+          [
+            3,
+            "矿泉水",
+            "2.00"
+          ],
+          [
+            4,
+            "薯片",
+            "4.00"
+          ],
+          [
+            5,
+            "方便面",
+            "5.00"
+          ],
+          [
+            6,
+            "黑色中性笔",
+            "2.00"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q02",
+      "raw_sha256": "097b0b9a76fb626454e06909d47922e673826a04697746ff26a1d00b390dbd87",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：库存与预警下限按严格小于判断，保留零库存。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "ProductID",
+          "Quantity",
+          "MinQuantity"
+        ],
+        "rows": [
+          [
+            1,
+            6,
+            20
+          ],
+          [
+            2,
+            5,
+            10
+          ],
+          [
+            6,
+            0,
+            5
+          ],
+          [
+            7,
+            0,
+            10
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q03",
+      "raw_sha256": "a3519b27d74bcf1e2511f0074fe709f7dc0bb0d558d4c979e8541e184c7cffc2",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：按 COMPLETED 筛选，销售单头直接给出单号、结算时间、实收。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "SaleNo",
+          "SaleTime",
+          "PayableAmount"
+        ],
+        "rows": [
+          [
+            "SO-W14-1",
+            "2026-11-19T23:59:59",
+            "5.00"
+          ],
+          [
+            "SO-DEMO-001",
+            "2026-12-12T23:59:59",
+            "10.00"
+          ],
+          [
+            "SO-DEMO-002",
+            "2026-12-13T00:00:00",
+            "18.00"
+          ],
+          [
+            "SO-W14-2",
+            "2026-12-17T11:15:00",
+            "52.25"
+          ],
+          [
+            "SO-W14-3",
+            "2026-12-18T11:15:00",
+            "52.25"
+          ],
+          [
+            "SO-W14-4",
+            "2026-12-19T09:15:00",
+            "6.65"
+          ],
+          [
+            "SO-DEMO-003",
+            "2026-12-19T23:59:59",
+            "15.00"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q04",
+      "raw_sha256": "9312340f20975ec0dfa64e0b314e2248d14ba5f429ddb625a74d4cf490f24c3e",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：按 CategoryID 关联直属分类，保留停用商品。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "ProductID",
+          "ProductName",
+          "CategoryID",
+          "CategoryName"
+        ],
+        "rows": [
+          [
+            1,
+            "可口可乐",
+            2,
+            "饮料"
+          ],
+          [
+            2,
+            "纸巾",
+            4,
+            "日用品"
+          ],
+          [
+            3,
+            "矿泉水",
+            2,
+            "饮料"
+          ],
+          [
+            4,
+            "薯片",
+            3,
+            "零食"
+          ],
+          [
+            5,
+            "方便面",
+            3,
+            "零食"
+          ],
+          [
+            6,
+            "黑色中性笔",
+            5,
+            "文具"
+          ],
+          [
+            7,
+            "停售练习本",
+            5,
+            "文具"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q05",
+      "raw_sha256": "33ca1b9e88d06427e06eaa3ed7d3afdb127def932b0eab1a870b789cf6c833d2",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：仅计 RECEIVED 采购单，按供应商和商品去重。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "SupplierID",
+          "SupplierName",
+          "ProductID",
+          "ProductName"
+        ],
+        "rows": [
+          [
+            1,
+            "校园供货商",
+            1,
+            "可口可乐"
+          ],
+          [
+            1,
+            "校园供货商",
+            2,
+            "纸巾"
+          ],
+          [
+            2,
+            "食品批发商",
+            3,
+            "矿泉水"
+          ],
+          [
+            2,
+            "食品批发商",
+            4,
+            "薯片"
+          ],
+          [
+            2,
+            "食品批发商",
+            5,
+            "方便面"
+          ],
+          [
+            2,
+            "食品批发商",
+            6,
+            "黑色中性笔"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q06",
+      "raw_sha256": "00d59b2e2a71864eb4e5200c0f17e44a383123180be6e4f5d051b8d05d431da8",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：以整单实收汇总，左闭右开日期覆盖 12 月 13 日至 19 日，无成交补零。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "TotalPayable"
+        ],
+        "rows": [
+          [
+            "144.15"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q07",
+      "raw_sha256": "e4e1b65511d3afbb8ae252f61d49d9c5beb6bfeb776560fe17a9551601a40e9a",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：只计已完成订单的明细件数，销量降序后按商品 ID 升序取前五。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "ProductID",
+          "ProductName",
+          "TotalQuantity"
+        ],
+        "rows": [
+          [
+            1,
+            "可口可乐",
+            25
+          ],
+          [
+            3,
+            "矿泉水",
+            25
+          ],
+          [
+            6,
+            "黑色中性笔",
+            3
+          ],
+          [
+            4,
+            "薯片",
+            2
+          ],
+          [
+            5,
+            "方便面",
+            2
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q08",
+      "raw_sha256": "ba5b6d2e4240f7e36f8e85d8af88b17682fd474c746186e4fcc9b089ca39f598",
+      "executable": true,
+      "correct": false,
+      "issue": "外连接后对未按完成状态筛选的明细金额求和，计入了已取消订单和草稿。",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：订单头状态仅限制外连接的右侧，未阻止未完成的明细参与求和。模型未附文字说明。",
+      "semantic_issue": "外连接后对未按完成状态筛选的明细金额求和，计入了已取消订单和草稿。",
+      "actual": {
+        "columns": [
+          "CategoryID",
+          "CategoryName",
+          "PreDiscountSales"
+        ],
+        "rows": [
+          [
+            1,
+            "食品",
+            "0.00"
+          ],
+          [
+            2,
+            "饮料",
+            "151.50"
+          ],
+          [
+            3,
+            "零食",
+            "18.00"
+          ],
+          [
+            4,
+            "日用品",
+            "30.00"
+          ],
+          [
+            5,
+            "文具",
+            "6.00"
+          ]
+        ]
+      },
+      "correction": {
+        "columns": [
+          "CategoryID",
+          "CategoryName",
+          "PreDiscountSales"
+        ],
+        "rows": [
+          [
+            1,
+            "食品",
+            "0.00"
+          ],
+          [
+            2,
+            "饮料",
+            "137.50"
+          ],
+          [
+            3,
+            "零食",
+            "18.00"
+          ],
+          [
+            4,
+            "日用品",
+            "5.00"
+          ],
+          [
+            5,
+            "文具",
+            "6.00"
+          ]
+        ]
+      },
+      "correction_sha256": "e265c28f6d8f5e4028361d0a633f6fcc732dc123c5161c1a1993a5b2bb45f703",
+      "correction_matches": true
+    },
+    {
+      "id": "Q09",
+      "raw_sha256": "447c7d60f66fe3e00c426b66419f30d1c1378f1575f3da29a3069895ef297a8f",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：先按顾客汇总实付再比较 100 元门槛。账号角色和会员函数重复校验，不影响口径。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "UserID",
+          "TotalPayable"
+        ],
+        "rows": [
+          [
+            3,
+            "104.50"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q10",
+      "raw_sha256": "8dfc72655437f658b19ea2b6485f64b3fec02f9300e44b96ad1dbf0a94efbf71",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：用会员函数判断，按已完成订单逐单计数并汇总优惠，无匹配时补零。模型未附文字说明。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "会员订单数",
+          "优惠总额"
+        ],
+        "rows": [
+          [
+            3,
+            "5.85"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q11",
+      "raw_sha256": "692e123e3c5f51b9ea3dbb874f6e34dd60415c84fc98f018ebcf15a28cd09be8",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：按 11 月 20 日至 12 月 19 日的成交商品集合排除，保留停用和从未成交的商品。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "ProductID",
+          "ProductName"
+        ],
+        "rows": [
+          [
+            2,
+            "纸巾"
+          ],
+          [
+            7,
+            "停售练习本"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q12",
+      "raw_sha256": "487c20e07de5ec932af0863a44e772ea9b45d7e4fa1b08cd05be889abda48b80",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：先补齐未售商品再算小数平均值，保留严格大于平均值的商品。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "ProductID",
+          "ProductName",
+          "TotalQty"
+        ],
+        "rows": [
+          [
+            1,
+            "可口可乐",
+            25
+          ],
+          [
+            3,
+            "矿泉水",
+            25
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q13",
+      "raw_sha256": "294139afe527c263ce8e37b062a1d2f4725ce245bf75778073ad6d7e55cff2cd",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：先按结算日汇总整单实收，再按日期累计，不重复计算同一订单。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "SaleDate",
+          "DailyAmount",
+          "CumulativeAmount"
+        ],
+        "rows": [
+          [
+            "2026-11-19",
+            "5.00",
+            "5.00"
+          ],
+          [
+            "2026-12-12",
+            "10.00",
+            "15.00"
+          ],
+          [
+            "2026-12-13",
+            "18.00",
+            "33.00"
+          ],
+          [
+            "2026-12-17",
+            "52.25",
+            "85.25"
+          ],
+          [
+            "2026-12-18",
+            "52.25",
+            "137.50"
+          ],
+          [
+            "2026-12-19",
+            "21.65",
+            "159.15"
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q14",
+      "raw_sha256": "b75366587839a5ea665ad1cde4aec26d8e1668955adcd7e8d87b1264a4b45802",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：按直属分类分区并仅以销量排名，使用 RANK 保留所有并列第一。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "CategoryID",
+          "ProductID",
+          "ProductName",
+          "TotalQty"
+        ],
+        "rows": [
+          [
+            2,
+            1,
+            "可口可乐",
+            25
+          ],
+          [
+            2,
+            3,
+            "矿泉水",
+            25
+          ],
+          [
+            3,
+            4,
+            "薯片",
+            2
+          ],
+          [
+            3,
+            5,
+            "方便面",
+            2
+          ],
+          [
+            4,
+            2,
+            "纸巾",
+            1
+          ],
+          [
+            5,
+            6,
+            "黑色中性笔",
+            3
+          ]
+        ]
+      },
+      "correction": null
+    },
+    {
+      "id": "Q15",
+      "raw_sha256": "c5664c63025c4f73b5d9e30001228472c021f9a3d2ab0030343e518950e0f4dc",
+      "executable": true,
+      "correct": true,
+      "issue": "",
+      "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：在近 7 天已完成明细上先汇总，再检查销量至少 3 件以及库存低于下限，排序符合题意。",
+      "semantic_issue": "",
+      "actual": {
+        "columns": [
+          "ProductID",
+          "ProductName",
+          "SalesQty7",
+          "Quantity",
+          "MinQuantity"
+        ],
+        "rows": [
+          [
+            1,
+            "可口可乐",
+            22,
+            6,
+            20
+          ],
+          [
+            6,
+            "黑色中性笔",
+            3,
+            0,
+            5
+          ]
+        ]
+      },
+      "correction": null
+    }
+  ]
+}

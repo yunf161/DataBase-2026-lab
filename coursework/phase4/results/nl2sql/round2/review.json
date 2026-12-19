@@ -1,0 +1,122 @@
+[
+  {
+    "id": "Q01",
+    "sha256": "23fd719ac4d4df8bd79d850b1f1dfd486d1b2408d9ddbfca2b9c82f0dddc56b3",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：通过商品与分类的双启用条件筛选在售商品，未对库存设置下限。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q02",
+    "sha256": "9bcae18350888ef4fc9629d00fd9ffff04b503392bcf9a3ccb43c0ec9bae7f47",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：库存表按商品编号关联商品，以严格小于筛选，库存为零不会被排除。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q03",
+    "sha256": "a3519b27d74bcf1e2511f0074fe709f7dc0bb0d558d4c979e8541e184c7cffc2",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：只查已完成订单，实收采用订单头 PayableAmount。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q04",
+    "sha256": "9312340f20975ec0dfa64e0b314e2248d14ba5f429ddb625a74d4cf490f24c3e",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：使用左连接保留所有商品，直接关联所属分类，没有排除停用项。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q05",
+    "sha256": "33ca1b9e88d06427e06eaa3ed7d3afdb127def932b0eab1a870b789cf6c833d2",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：对已入库供应商、商品组合去重，草稿采购单不计入。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q06",
+    "sha256": "fafe275da0c026031373b467f2bf482a6bdc02a7243d254ad1d2de1b593f9784",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：从 12 月 13 日起至 20 日零点前，汇总已完成的整单实收，无成交补零。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q07",
+    "sha256": "6758d0d456ae3f545071009b7bfc44541a53a6f7efcc0569b59b0152c2c21c43",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：先聚合有效明细件数再取前五，并列时按商品编号升序。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q08",
+    "sha256": "f7334c3371e23adc2c8c84833f4944464835cc4b18a0e06bd39042012cc692f5",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：先在 CompletedLine 中过滤已完成订单，再按分类汇总并左连接全量分类，既排除无效金额又保留空分类。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q09",
+    "sha256": "77b3f605646d59463eda7f966baa74eebd11c43681f727f8c547f5bda1d63735",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：按顾客累计已完成订单的实付总额，金额门槛应用于汇总后，重复会员判定不改变结果。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q10",
+    "sha256": "30ed9ac26fb5bb93d31f049c3612a32e8335a9f3c33098c082dfcaf3376a668b",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：按已完成会员订单统计笔数和整单优惠，空集合时返回两个零，已补上说明。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q11",
+    "sha256": "16aebdbda3b75aeb062cc198ef5d7b6bceee4fd356200e33f8ed36eb897f1fef",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：以固定日期前 29 天为起点，用 NOT EXISTS 排除近 30 天有成交的商品。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q12",
+    "sha256": "ad18c4a36a71839b15009230d89808cec72e17ddaa67a27cbb165e92c851895f",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：对完整商品集合左连接销量并补零，以 decimal 计算平均值并严格比较。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q13",
+    "sha256": "294139afe527c263ce8e37b062a1d2f4725ce245bf75778073ad6d7e55cff2cd",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：按结算日汇总，再按日期升序做窗口累计，有多张订单的同一天仅列一条。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q14",
+    "sha256": "1fd99fd997ee55e6add9133d25b597a09487a20766b194518818d16bec6924b0",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：只在有效销售明细中按商品汇总，再按分类分区以 RANK 保留全部并列第一。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  },
+  {
+    "id": "Q15",
+    "sha256": "555a26f953fdfe3a00ab911fc1896be974b6e9e4459f8fb43e4a3833a68f2a2e",
+    "decision": "approve",
+    "note": "应用户委托由 Codex 复核，未记录组员人工核对。Codex 核对意见：统计固定近 7 天逐商品销量，筛选至少 3 件且低于库存下限的商品，同销量按商品编号升序。",
+    "semantic_issue": "",
+    "review_basis": "Codex 审阅 DeepSeek 原始 SQL、独立参考查询和固定测试样例，允许在仅限查询的测试副本中执行"
+  }
+]

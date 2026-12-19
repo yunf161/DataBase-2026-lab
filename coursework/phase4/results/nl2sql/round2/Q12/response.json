@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:58+00:00",
+  "request_sha256": "aa49dbea5c47fdec17ae0dd348b1a239c27179716cc96d21a42a63d5a53b64e6",
+  "model": "deepseek-flash",
+  "response_id": "a000c1cc-e44a-4c74-8694-b766e8aa018e",
+  "usage": {
+    "prompt_tokens": 1214,
+    "completion_tokens": 261,
+    "total_tokens": 1475,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 190
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH SalesQty AS (\n    SELECT si.ProductID, SUM(si.Quantity) AS TotalQty\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    WHERE so.Status = 'COMPLETED'\n    GROUP BY si.ProductID\n),\nAllProducts AS (\n    SELECT p.ProductID, p.ProductName, ISNULL(q.TotalQty, 0) AS TotalQty\n    FROM dbo.Product p\n    LEFT JOIN SalesQty q ON q.ProductID = p.ProductID\n),\nAvgQty AS (\n    SELECT AVG(CAST(TotalQty AS decimal(19,4))) AS AvgTotalQty\n    FROM AllProducts\n)\nSELECT a.ProductID, a.ProductName, a.TotalQty\nFROM AllProducts a\nCROSS JOIN AvgQty g\nWHERE a.TotalQty > g.AvgTotalQty\nORDER BY a.ProductID;\n```\n\n说明：先按已完成订单汇总各商品明细销量，再从全部商品（含未售和停用商品，未售按 0）出发左连接，计算全商品平均累计销量，最后返回累计销量严格高于该平均值的商品。",
+  "question_id": "Q12",
+  "explanation": "说明：先按已完成订单汇总各商品明细销量，再从全部商品（含未售和停用商品，未售按 0）出发左连接，计算全商品平均累计销量，最后返回累计销量严格高于该平均值的商品。",
+  "sql_sha256": "ad18c4a36a71839b15009230d89808cec72e17ddaa67a27cbb165e92c851895f"
+}

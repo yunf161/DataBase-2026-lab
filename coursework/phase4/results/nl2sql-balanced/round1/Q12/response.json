@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:42:37+00:00",
+  "request_sha256": "c864c18fe6c871bd14c47ee5eee597be6688c0c30a6eda414edad12c6da6b7e4",
+  "model": "deepseek-flash",
+  "response_id": "bbc1c768-0061-42b1-bdc0-99854aaaf1b9",
+  "usage": {
+    "prompt_tokens": 1076,
+    "completion_tokens": 407,
+    "total_tokens": 1483,
+    "prompt_tokens_details": {
+      "cached_tokens": 896
+    },
+    "prompt_cache_hit_tokens": 896,
+    "prompt_cache_miss_tokens": 180
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberSpend AS (\n    SELECT\n        u.UserID,\n        ISNULL(SUM(o.PayableAmount), 0) AS TotalPayable,\n        COUNT(DISTINCT i.ProductID) AS ProductKinds\n    FROM app.AppUser u\n    LEFT JOIN app.SaleOwner so ON so.UserID = u.UserID\n    LEFT JOIN dbo.SaleOrder o\n        ON o.SaleID = so.SaleID\n        AND o.Status = 'COMPLETED'\n        AND dbo.fn_IsMemberOrder(o.SaleID) = 1\n    LEFT JOIN dbo.SaleItem i ON i.SaleID = o.SaleID\n    GROUP BY u.UserID\n),\nAvgSpend AS (\n    SELECT AVG(CAST(TotalPayable AS decimal(19,6))) AS AvgPayable\n    FROM MemberSpend\n)\nSELECT\n    m.UserID,\n    m.ProductKinds AS 不同商品种数,\n    CAST(m.TotalPayable AS decimal(12,2)) AS 累计实付金额,\n    CASE WHEN m.TotalPayable > a.AvgPayable THEN 1 ELSE 0 END AS 是否高于平均\nFROM MemberSpend m\nCROSS JOIN AvgSpend a\nORDER BY m.UserID;\n```\n\n用到 app.AppUser（全体会员账号）、app.SaleOwner（订单归属）、dbo.SaleOrder、dbo.SaleItem，并通过 dbo.fn_IsMemberOrder 识别有效会员订单；以 UserID 左连接，仅保留 Status='COMPLETED' 且会员函数返回 1 的订单，把实付金额按每单去重后汇总（未成交为 0），用 COUNT(DISTINCT ProductID) 统计不同商品种数；再以未舍入的会员平均累计实付金额作整体比较，输出是否严格高于平均的标记，按用户 ID 升序。",
+  "question_id": "Q12",
+  "explanation": "用到 app.AppUser（全体会员账号）、app.SaleOwner（订单归属）、dbo.SaleOrder、dbo.SaleItem，并通过 dbo.fn_IsMemberOrder 识别有效会员订单；以 UserID 左连接，仅保留 Status='COMPLETED' 且会员函数返回 1 的订单，把实付金额按每单去重后汇总（未成交为 0），用 COUNT(DISTINCT ProductID) 统计不同商品种数；再以未舍入的会员平均累计实付金额作整体比较，输出是否严格高于平均的标记，按用户 ID 升序。",
+  "sql_sha256": "42e98ca04feba11bc59f71a223c01843e92f22dcbfd68585e9a489c7b0d0a1d5"
+}

@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:32:57+00:00",
+  "request_sha256": "4392604f2d1b5ed64fce41d2034a6e2459e3ac6d05f318947251ae5560c08cc8",
+  "model": "deepseek-flash",
+  "response_id": "0197432f-5de2-4e3d-b86a-46740e1389ab",
+  "usage": {
+    "prompt_tokens": 1057,
+    "completion_tokens": 516,
+    "total_tokens": 1573,
+    "prompt_tokens_details": {
+      "cached_tokens": 768
+    },
+    "prompt_cache_hit_tokens": 768,
+    "prompt_cache_miss_tokens": 289
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH MemberBuy AS (\n    SELECT DISTINCT ao.UserID, si.ProductID\n    FROM dbo.SaleOrder so\n    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID\n    JOIN app.SaleOwner ao ON ao.SaleID = so.SaleID\n    JOIN app.AppUser au ON au.UserID = ao.UserID\n    WHERE so.Status = 'COMPLETED'\n      AND au.RoleName = 'CUSTOMER'\n),\nOnSale AS (\n    SELECT p.ProductID\n    FROM dbo.Product p\n    JOIN dbo.Category c ON c.CategoryID = p.CategoryID\n    WHERE p.Status = 1 AND c.Status = 1\n),\nSimilar AS (\n    SELECT DISTINCT a.UserID AS MemberID, b.UserID AS SimilarID\n    FROM MemberBuy a\n    JOIN MemberBuy b ON b.ProductID = a.ProductID\n    WHERE a.UserID <> b.UserID\n),\nCandidate AS (\n    SELECT s.MemberID, mb.ProductID AS ProductID, COUNT(DISTINCT s.SimilarID) AS VoteCount\n    FROM Similar s\n    JOIN MemberBuy mb ON mb.UserID = s.SimilarID\n    JOIN OnSale o ON o.ProductID = mb.ProductID\n    WHERE NOT EXISTS (\n        SELECT 1 FROM MemberBuy x\n        WHERE x.UserID = s.MemberID AND x.ProductID = mb.ProductID\n    )\n    GROUP BY s.MemberID, mb.ProductID\n),\nRanked AS (\n    SELECT MemberID, ProductID, VoteCount,\n           RANK() OVER (PARTITION BY MemberID ORDER BY VoteCount DESC) AS rn\n    FROM Candidate\n)\nSELECT MemberID, ProductID, VoteCount\nFROM Ranked\nWHERE rn = 1\nORDER BY MemberID, ProductID;\n```\n\n用到 dbo.SaleOrder、dbo.SaleItem、app.SaleOwner、app.AppUser、dbo.Product、dbo.Category。先取已完成订单中由 CUSTOMER 账号创建的商品购买记录，去重后形成会员-商品集合；再用同一商品自连接得到相似会员关系（排除本人）；候选为相似会员买过、属于在售商品（商品及其分类均启用）但该会员从未买过的商品，按不同相似会员数计票；最后用 RANK 取每位会员票数最高的商品（并列全保留），按会员 ID、商品 ID 排序返回。",
+  "question_id": "Q10",
+  "explanation": "用到 dbo.SaleOrder、dbo.SaleItem、app.SaleOwner、app.AppUser、dbo.Product、dbo.Category。先取已完成订单中由 CUSTOMER 账号创建的商品购买记录，去重后形成会员-商品集合；再用同一商品自连接得到相似会员关系（排除本人）；候选为相似会员买过、属于在售商品（商品及其分类均启用）但该会员从未买过的商品，按不同相似会员数计票；最后用 RANK 取每位会员票数最高的商品（并列全保留），按会员 ID、商品 ID 排序返回。",
+  "sql_sha256": "d8fdb2e7715d68f6a8a096a4988aff883b9333a254477490594f2cb58ada67b2"
+}

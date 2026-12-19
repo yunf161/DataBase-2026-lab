@@ -1,0 +1,807 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>复杂 SQL 逐题对照</title><style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1250px;padding:24px;background:#f4f6f9;color:#142b42;
+ font:16px/1.65 "Microsoft YaHei",sans-serif}
+h1{font-size:26px;margin:5px 0}h2{font-size:19px}h3{margin:6px 0;font-size:16px}
+p{margin:8px 0 14px}small{color:#506579}
+details{background:white;border:1px solid #d7e0e6;border-radius:10px;margin:12px 0}
+summary{cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 18px;flex-wrap:wrap}
+summary:hover{background:#edf4fb}summary:before{content:"＋";font-weight:bold}
+details[open]>summary:before{content:"−"}summary strong{flex:1;min-width:160px}
+section{padding:0 18px 15px}section details{background:#f7f9fc}
+.ok,.bad{font-size:14px;border-radius:5px;padding:3px 9px}
+.ok{color:#116355;background:#def4ef}.bad{color:#9c341b;background:#ffe9e0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}
+td,th{border-bottom:1px solid #e3e9ef;text-align:left;padding:6px 10px}
+th{background:#244362;color:white}tr.diff{background:#ffeadb;color:#862d13}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 Consolas,monospace}
+@media(max-width:800px){.pair{grid-template-columns:minmax(0,1fr)}body{padding:12px}summary{gap:6px}}
+</style>
+    <small>校园小卖部　/　第 14 周补充实验　/　DeepSeek Flash</small>
+    <h1>复杂 SQL 逐题对照</h1>
+    <p>点击题目展开两套数据的实测结果。橙色行与另一侧有差异。要求排序的题目按位置比较，其余按行及重复次数比较，列别名不计分。Q03 另有一次截止日加测。</p>
+    <details><summary><strong>Q01　三日滚动实收</strong>
+        <span class="ok">原样例 ✓</span><span class="ok">扩展样例 ✓</span></summary><section><p>做一张 2026 年 12 月 13 日至 19 日的全店实收趋势表。每天一行，没有成交的日期实收记 0。每天的三日均值取当天及之前两个自然日的实收平均数，所以 13 日的均值还要计入 11、12 日。依次返回日期、当日实收、三日均值，金额四舍五入保留两位小数，按日期升序。</p>
+        <p><b>核对要点　</b>按日汇总后以日期序列左连接前三天的范围并固定除以 3。递归上限 100，实际仅七日。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>日期</th><th>当日实收</th><th>三日均值</th></tr></thead><tbody><tr><td>2026-12-13</td><td>18.00</td><td>9.33</td></tr><tr><td>2026-12-14</td><td>0.00</td><td>9.33</td></tr><tr><td>2026-12-15</td><td>0.00</td><td>6.00</td></tr><tr><td>2026-12-16</td><td>0.00</td><td>0.00</td></tr><tr><td>2026-12-17</td><td>52.25</td><td>17.42</td></tr><tr><td>2026-12-18</td><td>52.25</td><td>34.83</td></tr><tr><td>2026-12-19</td><td>21.65</td><td>42.05</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>SaleDate</th><th>DailyPaid</th><th>Mean3Days</th></tr></thead><tbody><tr><td>2026-12-13</td><td>18.00</td><td>9.33</td></tr><tr><td>2026-12-14</td><td>0.00</td><td>9.33</td></tr><tr><td>2026-12-15</td><td>0.00</td><td>6.00</td></tr><tr><td>2026-12-16</td><td>0.00</td><td>0.00</td></tr><tr><td>2026-12-17</td><td>52.25</td><td>17.42</td></tr><tr><td>2026-12-18</td><td>52.25</td><td>34.83</td></tr><tr><td>2026-12-19</td><td>21.65</td><td>42.05</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>日期</th><th>当日实收</th><th>三日均值</th></tr></thead><tbody><tr><td>2026-12-13</td><td>42.70</td><td>19.47</td></tr><tr><td>2026-12-14</td><td>3.32</td><td>20.57</td></tr><tr><td>2026-12-15</td><td>17.10</td><td>21.04</td></tr><tr><td>2026-12-16</td><td>18.50</td><td>12.97</td></tr><tr><td>2026-12-17</td><td>52.25</td><td>29.28</td></tr><tr><td>2026-12-18</td><td>61.75</td><td>44.17</td></tr><tr><td>2026-12-19</td><td>30.67</td><td>48.22</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>SaleDate</th><th>DailyPaid</th><th>Mean3Days</th></tr></thead><tbody><tr><td>2026-12-13</td><td>42.70</td><td>19.47</td></tr><tr><td>2026-12-14</td><td>3.32</td><td>20.57</td></tr><tr><td>2026-12-15</td><td>17.10</td><td>21.04</td></tr><tr><td>2026-12-16</td><td>18.50</td><td>12.97</td></tr><tr><td>2026-12-17</td><td>52.25</td><td>29.28</td></tr><tr><td>2026-12-18</td><td>61.75</td><td>44.17</td></tr><tr><td>2026-12-19</td><td>30.67</td><td>48.22</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH DailySales AS (
+    SELECT CAST(SaleTime AS date) AS SaleDate,
+           SUM(PayableAmount) AS DailyAmount
+    FROM dbo.SaleOrder
+    WHERE Status = &#x27;COMPLETED&#x27;
+      AND CAST(SaleTime AS date) BETWEEN &#x27;2026-12-11&#x27; AND &#x27;2026-12-19&#x27;
+    GROUP BY CAST(SaleTime AS date)
+),
+DateRange AS (
+    SELECT CAST(&#x27;2026-12-13&#x27; AS date) AS TheDate
+    UNION ALL
+    SELECT DATEADD(day, 1, TheDate)
+    FROM DateRange
+    WHERE TheDate &lt; CAST(&#x27;2026-12-19&#x27; AS date)
+),
+Filled AS (
+    SELECT d.TheDate,
+           ISNULL(SUM(CASE WHEN ds.SaleDate = d.TheDate THEN ds.DailyAmount END), 0) AS DailyAmount,
+           ISNULL(SUM(CASE WHEN ds.SaleDate BETWEEN DATEADD(day, -2, d.TheDate) AND d.TheDate THEN ds.DailyAmount END), 0) / 3.0 AS ThreeDayAvg
+    FROM DateRange d
+    LEFT JOIN DailySales ds ON ds.SaleDate BETWEEN DATEADD(day, -2, d.TheDate) AND d.TheDate
+    GROUP BY d.TheDate
+)
+SELECT TheDate AS 日期,
+       CAST(ROUND(DailyAmount, 2) AS decimal(12,2)) AS 当日实收,
+       CAST(ROUND(ThreeDayAvg, 2) AS decimal(12,2)) AS 三日均值
+FROM Filled
+ORDER BY TheDate
+OPTION (MAXRECURSION 100);
+</pre></div><div><b>参考 SQL</b><pre>WITH Calendar AS (
+    SELECT DATEADD(day, d.n, CONVERT(date, &#x27;20261211&#x27;)) AS SaleDate
+    FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8)) AS d(n)
+), Daily AS (
+    SELECT c.SaleDate, COALESCE(SUM(s.PayableAmount), 0) AS DailyPaid
+    FROM Calendar AS c
+    LEFT JOIN dbo.SaleOrder AS s
+        ON s.SaleTime &gt;= c.SaleDate AND s.SaleTime &lt; DATEADD(day, 1, c.SaleDate)
+       AND s.Status = &#x27;COMPLETED&#x27;
+    GROUP BY c.SaleDate
+), Rolling AS (
+    SELECT SaleDate, DailyPaid,
+           AVG(DailyPaid) OVER (ORDER BY SaleDate ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS MeanAmount
+    FROM Daily
+)
+SELECT SaleDate, DailyPaid, CAST(ROUND(MeanAmount, 2) AS decimal(38, 2)) AS Mean3Days
+FROM Rolling
+WHERE SaleDate &gt;= &#x27;20261213&#x27;
+ORDER BY SaleDate;
+</pre></div></div><p>使用 dbo.SaleOrder 表（Status、SaleTime、PayableAmount），仅筛选 Status=&#x27;COMPLETED&#x27; 的订单以取整单实收；先按 SaleTime 的自然日汇总 12 月 11 日至 19 日的每日实收，再通过递归 CTE 生成 12 月 13 日至 19 日的全部日期，左连接保证无成交日期显示为 0；三日均值按当天及前两个自然日的实收总额除以 3 计算，金额四舍五入保留两位小数，结果按日期升序输出。</p>
+        </section></details></section></details><details><summary><strong>Q02　连续成交天数</strong>
+        <span class="ok">原样例 ✓</span><span class="ok">扩展样例 ✓</span></summary><section><p>截至 2026 年 12 月 19 日结束，每种商品历史上连续多少个自然日每天都有成交？只列各商品最长的一段，同一天多笔成交只算一天，等长时取最早开始的一段。包括停用和从未成交的商品，未成交的起止日期留空、天数记 0。依次返回商品 ID、起始日期、结束日期、连续天数，按商品 ID 升序。</p>
+        <p><b>核对要点　</b>按商品和日期先去重，用日期减去连号划分连续段，最早长段优先。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>StreakDays</th></tr></thead><tbody><tr><td>1</td><td>2026-12-17</td><td>2026-12-19</td><td>3</td></tr><tr><td>2</td><td>2026-11-19</td><td>2026-11-19</td><td>1</td></tr><tr><td>3</td><td>2026-12-17</td><td>2026-12-18</td><td>2</td></tr><tr><td>4</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr><td>5</td><td>2026-12-19</td><td>2026-12-19</td><td>1</td></tr><tr><td>6</td><td>2026-12-19</td><td>2026-12-19</td><td>1</td></tr><tr><td>7</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysSold</th></tr></thead><tbody><tr><td>1</td><td>2026-12-17</td><td>2026-12-19</td><td>3</td></tr><tr><td>2</td><td>2026-11-19</td><td>2026-11-19</td><td>1</td></tr><tr><td>3</td><td>2026-12-17</td><td>2026-12-18</td><td>2</td></tr><tr><td>4</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr><td>5</td><td>2026-12-19</td><td>2026-12-19</td><td>1</td></tr><tr><td>6</td><td>2026-12-19</td><td>2026-12-19</td><td>1</td></tr><tr><td>7</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>StreakDays</th></tr></thead><tbody><tr><td>1</td><td>2026-12-12</td><td>2026-12-19</td><td>8</td></tr><tr><td>2</td><td>2026-11-19</td><td>2026-11-19</td><td>1</td></tr><tr><td>3</td><td>2026-12-17</td><td>2026-12-19</td><td>3</td></tr><tr><td>4</td><td>2026-12-12</td><td>2026-12-13</td><td>2</td></tr><tr><td>5</td><td>2026-12-18</td><td>2026-12-19</td><td>2</td></tr><tr><td>6</td><td>2026-12-19</td><td>2026-12-19</td><td>1</td></tr><tr><td>7</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysSold</th></tr></thead><tbody><tr><td>1</td><td>2026-12-12</td><td>2026-12-19</td><td>8</td></tr><tr><td>2</td><td>2026-11-19</td><td>2026-11-19</td><td>1</td></tr><tr><td>3</td><td>2026-12-17</td><td>2026-12-19</td><td>3</td></tr><tr><td>4</td><td>2026-12-12</td><td>2026-12-13</td><td>2</td></tr><tr><td>5</td><td>2026-12-18</td><td>2026-12-19</td><td>2</td></tr><tr><td>6</td><td>2026-12-19</td><td>2026-12-19</td><td>1</td></tr><tr><td>7</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH DailySales AS (
+    SELECT DISTINCT
+        si.ProductID,
+        CAST(so.SaleTime AS date) AS SaleDate
+    FROM dbo.SaleItem si
+    INNER JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+      AND so.SaleTime &lt; CAST(&#x27;2026-12-20&#x27; AS datetime2(0))
+),
+DateGroups AS (
+    SELECT
+        ProductID,
+        SaleDate,
+        DATEADD(day, -DENSE_RANK() OVER (PARTITION BY ProductID ORDER BY SaleDate), SaleDate) AS GroupKey
+    FROM DailySales
+),
+Streaks AS (
+    SELECT
+        ProductID,
+        GroupKey,
+        MIN(SaleDate) AS StartDate,
+        MAX(SaleDate) AS EndDate,
+        COUNT(*) AS StreakDays
+    FROM DateGroups
+    GROUP BY ProductID, GroupKey
+),
+Ranked AS (
+    SELECT
+        ProductID,
+        StartDate,
+        EndDate,
+        StreakDays,
+        ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY StreakDays DESC, StartDate ASC) AS rn
+    FROM Streaks
+)
+SELECT
+    p.ProductID,
+    r.StartDate,
+    r.EndDate,
+    ISNULL(r.StreakDays, 0) AS StreakDays
+FROM dbo.Product p
+LEFT JOIN Ranked r ON r.ProductID = p.ProductID AND r.rn = 1
+ORDER BY p.ProductID;
+</pre></div><div><b>参考 SQL</b><pre>WITH SoldDays AS (
+    SELECT DISTINCT i.ProductID, CAST(s.SaleTime AS date) AS SaleDate
+    FROM dbo.SaleItem AS i
+    JOIN dbo.SaleOrder AS s ON s.SaleID = i.SaleID
+    WHERE s.Status = &#x27;COMPLETED&#x27; AND s.SaleTime &lt; &#x27;20261220&#x27;
+), Islands AS (
+    SELECT ProductID, SaleDate,
+           DATEDIFF(day, CONVERT(date, &#x27;20000101&#x27;), SaleDate)
+           - ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY SaleDate) AS IslandID
+    FROM SoldDays
+), Runs AS (
+    SELECT ProductID, MIN(SaleDate) AS StartDate, MAX(SaleDate) AS EndDate, COUNT(*) AS DaysSold
+    FROM Islands
+    GROUP BY ProductID, IslandID
+), Ranked AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY DaysSold DESC, StartDate) AS rn
+    FROM Runs
+)
+SELECT p.ProductID, r.StartDate, r.EndDate, COALESCE(r.DaysSold, 0) AS DaysSold
+FROM dbo.Product AS p
+LEFT JOIN Ranked AS r ON r.ProductID = p.ProductID AND r.rn = 1
+ORDER BY p.ProductID;
+</pre></div></div><p>用到 `dbo.SaleItem`、`dbo.SaleOrder`、`dbo.Product` 表。连接 `SaleItem.SaleID = SaleOrder.SaleID`，筛选已完成订单且销售时间在 2026-12-20 之前，对同一天多笔成交去重后按商品分组，用日期减去序号得到连续区间的分组键，统计各区间起止日期和天数，取每组最长且最早的一段；再以 `Product` 为左表保留停用和从未成交的商品，未成交的起止日期为空、天数记 0，按商品 ID 升序输出。</p>
+        </section></details></section></details><details><summary><strong>Q03　七日复购</strong>
+        <span class="ok">原样例 ✓</span><span class="ok">扩展样例 ✓</span><span class="bad">截止日加测 有误</span></summary><section><p>截至 2026 年 12 月 19 日结束，所有顾客账号的首购和次购情况如何？每张成交订单算一次购买，按结算时间先后认定，同一时刻按销售单 ID 从小到大。次购在首购后 168 小时以内（含同一时刻和恰满 168 小时）算七日复购。依次返回账号 ID、首单 ID、首购时间、次单 ID、次购时间、七日复购标记（是为 1，否则为 0）。时间精确到秒，缺失的单号和时间留空，从未购买的顾客也要列出。按账号 ID 升序。</p>
+        <p><b>核对要点　</b>按秒判断并以销售单编号作第二排序键，但没有显式限定截止日期。另做跨日反例验证。</p><h3>单独加测 · 截止时间后增加一笔订单</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>账号ID</th><th>首单ID</th><th>首购时间</th><th>次单ID</th><th>次购时间</th><th>七日复购标记</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr class="diff"><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>10</td><td>2026-12-20T00:00:00</td><td>1</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr class="diff"><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>账号ID</th><th>首单ID</th><th>首购时间</th><th>次单ID</th><th>次购时间</th><th>七日复购标记</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>6</td><td>2026-12-18T11:15:00</td><td>1</td></tr><tr><td>4</td><td>7</td><td>2026-12-19T09:15:00</td><td>NULL</td><td>NULL</td><td>0</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>账号ID</th><th>首单ID</th><th>首购时间</th><th>次单ID</th><th>次购时间</th><th>七日复购标记</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>17</td><td>2026-12-18T09:00:00</td><td>1</td></tr><tr><td>4</td><td>14</td><td>2026-12-14T08:00:00</td><td>15</td><td>2026-12-15T08:00:00</td><td>1</td></tr><tr><td>5</td><td>NULL</td><td>NULL</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr><td>6</td><td>10</td><td>2026-12-12T08:00:00</td><td>18</td><td>2026-12-19T08:00:00</td><td>1</td></tr><tr><td>7</td><td>11</td><td>2026-12-12T10:00:00</td><td>19</td><td>2026-12-19T10:00:01</td><td>0</td></tr><tr><td>8</td><td>12</td><td>2026-12-13T08:00:00</td><td>13</td><td>2026-12-13T08:00:00</td><td>1</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>FirstSaleID</th><th>FirstTime</th><th>SecondSaleID</th><th>SecondTime</th><th>Repeat7Days</th></tr></thead><tbody><tr><td>3</td><td>5</td><td>2026-12-17T11:15:00</td><td>17</td><td>2026-12-18T09:00:00</td><td>1</td></tr><tr><td>4</td><td>14</td><td>2026-12-14T08:00:00</td><td>15</td><td>2026-12-15T08:00:00</td><td>1</td></tr><tr><td>5</td><td>NULL</td><td>NULL</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr><td>6</td><td>10</td><td>2026-12-12T08:00:00</td><td>18</td><td>2026-12-19T08:00:00</td><td>1</td></tr><tr><td>7</td><td>11</td><td>2026-12-12T10:00:00</td><td>19</td><td>2026-12-19T10:00:01</td><td>0</td></tr><tr><td>8</td><td>12</td><td>2026-12-13T08:00:00</td><td>13</td><td>2026-12-13T08:00:00</td><td>1</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH CustomerOrders AS (
+    SELECT
+        u.UserID,
+        so.SaleID,
+        so.SaleTime,
+        ROW_NUMBER() OVER (PARTITION BY u.UserID ORDER BY so.SaleTime, so.SaleID) AS rn
+    FROM app.AppUser u
+    JOIN app.SaleOwner so_owner ON u.UserID = so_owner.UserID
+    JOIN dbo.SaleOrder so ON so_owner.SaleID = so.SaleID
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+      AND so.Status = &#x27;COMPLETED&#x27;
+)
+SELECT
+    u.UserID AS 账号ID,
+    first_order.SaleID AS 首单ID,
+    first_order.SaleTime AS 首购时间,
+    second_order.SaleID AS 次单ID,
+    second_order.SaleTime AS 次购时间,
+    CASE
+        WHEN second_order.SaleID IS NOT NULL
+             AND DATEDIFF(SECOND, first_order.SaleTime, second_order.SaleTime) &lt;= 168 * 3600
+        THEN 1 ELSE 0
+    END AS 七日复购标记
+FROM app.AppUser u
+LEFT JOIN CustomerOrders first_order
+    ON u.UserID = first_order.UserID AND first_order.rn = 1
+LEFT JOIN CustomerOrders second_order
+    ON u.UserID = second_order.UserID AND second_order.rn = 2
+WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+ORDER BY u.UserID;
+</pre></div><div><b>参考 SQL</b><pre>WITH Ranked AS (
+    SELECT o.UserID, s.SaleID, s.SaleTime,
+           ROW_NUMBER() OVER (PARTITION BY o.UserID ORDER BY s.SaleTime, s.SaleID) AS rn
+    FROM app.SaleOwner AS o
+    JOIN dbo.SaleOrder AS s ON s.SaleID = o.SaleID
+    WHERE s.Status = &#x27;COMPLETED&#x27; AND s.SaleTime &lt; &#x27;20261220&#x27;
+)
+SELECT u.UserID, a.SaleID AS FirstSaleID, a.SaleTime AS FirstTime,
+       b.SaleID AS SecondSaleID, b.SaleTime AS SecondTime,
+       CASE WHEN b.SaleTime &lt;= DATEADD(hour, 168, a.SaleTime) THEN 1 ELSE 0 END AS Repeat7Days
+FROM app.AppUser AS u
+LEFT JOIN Ranked AS a ON a.UserID = u.UserID AND a.rn = 1
+LEFT JOIN Ranked AS b ON b.UserID = u.UserID AND b.rn = 2
+WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+ORDER BY u.UserID;
+</pre></div></div><p>查询通过 `app.AppUser` 筛选 `RoleName = &#x27;CUSTOMER&#x27;` 的顾客账号，经 `app.SaleOwner` 关联 `dbo.SaleOrder`，只计 `Status = &#x27;COMPLETED&#x27;` 的订单。用 `ROW_NUMBER()` 按 `SaleTime`、`SaleID` 升序为每个账号的成交订单编号，得到首单（rn=1）和次单（rn=2），再用两次 `LEFT JOIN` 让未购买及仅购买一次的顾客也能列出。通过 `DATEDIFF(SECOND, 首购时间, 次购时间) &lt;= 604800`（含同一时刻和恰好 168 小时）判断是否七日复购，无次单则标记为 0，最后按账号 ID 升序输出。固定日期 2026-12-19 为业务日，题中“截至该日结束”通过当前全部已完成订单体现（数据库快照内）。</p>
+        </section></details></section></details><details><summary><strong>Q04　连续零销量天数</strong>
+        <span class="bad">原样例 有误</span><span class="bad">扩展样例 有误</span></summary><section><p>在 2026 年 12 月 13 日至 19 日这七个自然日里，每种商品最长连续多少天没有销量？只统计这七天，首尾日期都要考虑。连续零销量区间等长时取开始最早的一段。包含停用商品，整周未售的列出完整七天，每天都有成交的起止日期留空、天数记 0。依次返回商品 ID、起始日期、结束日期、连续零销量天数，按商品 ID 升序。</p>
+        <p><b>核对要点　</b>ZeroGroup 在无销量日递增，相邻的零销量日被拆开，需对比完整 7 日反例。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>ZeroDays</th></tr></thead><tbody><tr class="diff"><td>1</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr class="diff"><td>2</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr class="diff"><td>3</td><td>2026-12-14</td><td>2026-12-14</td><td>1</td></tr><tr class="diff"><td>4</td><td>2026-12-14</td><td>2026-12-14</td><td>1</td></tr><tr class="diff"><td>5</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr class="diff"><td>6</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr class="diff"><td>7</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysWithoutSales</th></tr></thead><tbody><tr class="diff"><td>1</td><td>2026-12-13</td><td>2026-12-16</td><td>4</td></tr><tr class="diff"><td>2</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr><tr class="diff"><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr class="diff"><td>4</td><td>2026-12-14</td><td>2026-12-19</td><td>6</td></tr><tr class="diff"><td>5</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr class="diff"><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr class="diff"><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>ZeroDays</th></tr></thead><tbody><tr><td>1</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr class="diff"><td>2</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr class="diff"><td>3</td><td>2026-12-14</td><td>2026-12-14</td><td>1</td></tr><tr class="diff"><td>4</td><td>2026-12-14</td><td>2026-12-14</td><td>1</td></tr><tr class="diff"><td>5</td><td>2026-12-14</td><td>2026-12-14</td><td>1</td></tr><tr class="diff"><td>6</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr><tr class="diff"><td>7</td><td>2026-12-13</td><td>2026-12-13</td><td>1</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>StartDate</th><th>EndDate</th><th>DaysWithoutSales</th></tr></thead><tbody><tr><td>1</td><td>NULL</td><td>NULL</td><td>0</td></tr><tr class="diff"><td>2</td><td>2026-12-13</td><td>2026-12-14</td><td>2</td></tr><tr class="diff"><td>3</td><td>2026-12-14</td><td>2026-12-16</td><td>3</td></tr><tr class="diff"><td>4</td><td>2026-12-17</td><td>2026-12-18</td><td>2</td></tr><tr class="diff"><td>5</td><td>2026-12-16</td><td>2026-12-17</td><td>2</td></tr><tr class="diff"><td>6</td><td>2026-12-13</td><td>2026-12-18</td><td>6</td></tr><tr class="diff"><td>7</td><td>2026-12-13</td><td>2026-12-19</td><td>7</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH Dates AS (
+    SELECT CAST(&#x27;2026-12-13&#x27; AS date) AS SaleDate
+    UNION ALL
+    SELECT DATEADD(day, 1, SaleDate)
+    FROM Dates
+    WHERE SaleDate &lt; &#x27;2026-12-19&#x27;
+),
+Sold AS (
+    SELECT DISTINCT si.ProductID, CAST(so.SaleTime AS date) AS SaleDate
+    FROM dbo.SaleOrder so
+    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+      AND so.SaleTime &gt;= &#x27;2026-12-13&#x27;
+      AND so.SaleTime &lt; &#x27;2026-12-20&#x27;
+),
+Grid AS (
+    SELECT p.ProductID, d.SaleDate,
+           CASE WHEN s.ProductID IS NOT NULL THEN 1 ELSE 0 END AS HasSale
+    FROM dbo.Product p
+    CROSS JOIN Dates d
+    LEFT JOIN Sold s ON s.ProductID = p.ProductID AND s.SaleDate = d.SaleDate
+),
+Flagged AS (
+    SELECT ProductID, SaleDate, HasSale,
+           SUM(CASE WHEN HasSale = 0 THEN 1 ELSE 0 END)
+               OVER (PARTITION BY ProductID ORDER BY SaleDate
+                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ZeroGroup
+    FROM Grid
+),
+Runs AS (
+    SELECT ProductID, MIN(SaleDate) AS StartDate, MAX(SaleDate) AS EndDate,
+           DATEDIFF(day, MIN(SaleDate), MAX(SaleDate)) + 1 AS ZeroDays
+    FROM Flagged
+    WHERE HasSale = 0
+    GROUP BY ProductID, ZeroGroup
+),
+BestRun AS (
+    SELECT ProductID, StartDate, EndDate, ZeroDays,
+           ROW_NUMBER() OVER (PARTITION BY ProductID
+                              ORDER BY ZeroDays DESC, StartDate ASC) AS rn
+    FROM Runs
+)
+SELECT p.ProductID,
+       br.StartDate,
+       br.EndDate,
+       ISNULL(br.ZeroDays, 0) AS ZeroDays
+FROM dbo.Product p
+LEFT JOIN BestRun br ON br.ProductID = p.ProductID AND br.rn = 1
+ORDER BY p.ProductID;
+</pre></div><div><b>参考 SQL</b><pre>WITH Boundaries AS (
+    SELECT p.ProductID, CONVERT(date, &#x27;20261212&#x27;) AS MarkDate FROM dbo.Product AS p
+    UNION
+    SELECT i.ProductID, CAST(s.SaleTime AS date)
+    FROM dbo.SaleItem AS i
+    JOIN dbo.SaleOrder AS s ON s.SaleID = i.SaleID
+    WHERE s.Status = &#x27;COMPLETED&#x27; AND s.SaleTime &gt;= &#x27;20261213&#x27; AND s.SaleTime &lt; &#x27;20261220&#x27;
+    UNION
+    SELECT p.ProductID, CONVERT(date, &#x27;20261220&#x27;) FROM dbo.Product AS p
+), Neighbours AS (
+    SELECT ProductID, MarkDate,
+           LEAD(MarkDate) OVER (PARTITION BY ProductID ORDER BY MarkDate) AS NextDate
+    FROM Boundaries
+), Gaps AS (
+    SELECT ProductID, DATEADD(day, 1, MarkDate) AS StartDate, DATEADD(day, -1, NextDate) AS EndDate,
+           DATEDIFF(day, MarkDate, NextDate) - 1 AS DaysWithoutSales
+    FROM Neighbours
+    WHERE DATEDIFF(day, MarkDate, NextDate) &gt; 1
+), Ranked AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY ProductID ORDER BY DaysWithoutSales DESC, StartDate) AS rn
+    FROM Gaps
+)
+SELECT p.ProductID, r.StartDate, r.EndDate, COALESCE(r.DaysWithoutSales, 0) AS DaysWithoutSales
+FROM dbo.Product AS p
+LEFT JOIN Ranked AS r ON r.ProductID = p.ProductID AND r.rn = 1
+ORDER BY p.ProductID;
+</pre></div></div><p>用到了 Product、SaleOrder、SaleItem 三张表；用 CTE 生成 2026-12-13 至 2026-12-19 的七个自然日并与全部商品（含停用）交叉形成每日网格，再通过已完成订单（Status=&#x27;COMPLETED&#x27;）且 SaleTime 落在这七天内的销售明细左连接标记每天是否有销量。对无销量的连续区间用累计求和分组，统计每段起止日期和天数，按天数降序、起始日期升序对每个商品取第一段；整周无销量自然得到完整七天，每天都有销量的商品因无零销量区间而返回空的起止日期和天数 0，最终按商品 ID 升序输出。</p>
+        </section></details></section></details><details><summary><strong>Q05　进销存对账</strong>
+        <span class="ok">原样例 ✓</span><span class="ok">扩展样例 ✓</span></summary><section><p>盘点时想核对每种商品从开店至今的进销存。以期初库存为 0，依次列出商品 ID、累计实际入库的采购件数、累计已成交的销售件数、当前库存和差额。差额定义为当前库存减去理论结存，理论结存为采购入库件数减去销售件数。保留所有商品，含停用、无进货或无销售的商品，缺失数量记 0。每个商品一行，按商品 ID 升序。</p>
+        <p><b>核对要点　</b>入库与销售各自聚合到商品后再关联，未让明细互相相乘。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>CumulativePurchaseQty</th><th>CumulativeSaleQty</th><th>CurrentStock</th><th>Difference</th></tr></thead><tbody><tr><td>1</td><td>31</td><td>25</td><td>6</td><td>0</td></tr><tr><td>2</td><td>6</td><td>1</td><td>5</td><td>0</td></tr><tr><td>3</td><td>40</td><td>25</td><td>15</td><td>0</td></tr><tr><td>4</td><td>20</td><td>2</td><td>18</td><td>0</td></tr><tr><td>5</td><td>15</td><td>2</td><td>13</td><td>0</td></tr><tr><td>6</td><td>3</td><td>3</td><td>0</td><td>0</td></tr><tr><td>7</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>ReceivedQty</th><th>SoldQty</th><th>CurrentStock</th><th>StockDifference</th></tr></thead><tbody><tr><td>1</td><td>31</td><td>25</td><td>6</td><td>0</td></tr><tr><td>2</td><td>6</td><td>1</td><td>5</td><td>0</td></tr><tr><td>3</td><td>40</td><td>25</td><td>15</td><td>0</td></tr><tr><td>4</td><td>20</td><td>2</td><td>18</td><td>0</td></tr><tr><td>5</td><td>15</td><td>2</td><td>13</td><td>0</td></tr><tr><td>6</td><td>3</td><td>3</td><td>0</td><td>0</td></tr><tr><td>7</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>CumulativePurchaseQty</th><th>CumulativeSaleQty</th><th>CurrentStock</th><th>Difference</th></tr></thead><tbody><tr><td>1</td><td>54</td><td>34</td><td>20</td><td>0</td></tr><tr><td>2</td><td>6</td><td>3</td><td>3</td><td>0</td></tr><tr><td>3</td><td>40</td><td>30</td><td>10</td><td>0</td></tr><tr><td>4</td><td>20</td><td>8</td><td>12</td><td>0</td></tr><tr><td>5</td><td>15</td><td>5</td><td>10</td><td>0</td></tr><tr><td>6</td><td>3</td><td>3</td><td>0</td><td>0</td></tr><tr><td>7</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>ReceivedQty</th><th>SoldQty</th><th>CurrentStock</th><th>StockDifference</th></tr></thead><tbody><tr><td>1</td><td>54</td><td>34</td><td>20</td><td>0</td></tr><tr><td>2</td><td>6</td><td>3</td><td>3</td><td>0</td></tr><tr><td>3</td><td>40</td><td>30</td><td>10</td><td>0</td></tr><tr><td>4</td><td>20</td><td>8</td><td>12</td><td>0</td></tr><tr><td>5</td><td>15</td><td>5</td><td>10</td><td>0</td></tr><tr><td>6</td><td>3</td><td>3</td><td>0</td><td>0</td></tr><tr><td>7</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH PurchaseQty AS (
+    SELECT pi.ProductID, SUM(pi.Quantity) AS PurQty
+    FROM dbo.PurchaseItem AS pi
+    INNER JOIN dbo.PurchaseOrder AS po ON po.PurchaseID = pi.PurchaseID
+    WHERE po.Status = &#x27;RECEIVED&#x27;
+    GROUP BY pi.ProductID
+),
+SaleQty AS (
+    SELECT si.ProductID, SUM(si.Quantity) AS SaleQty
+    FROM dbo.SaleItem AS si
+    INNER JOIN dbo.SaleOrder AS so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+    GROUP BY si.ProductID
+)
+SELECT
+    p.ProductID,
+    ISNULL(pq.PurQty, 0) AS CumulativePurchaseQty,
+    ISNULL(sq.SaleQty, 0) AS CumulativeSaleQty,
+    ISNULL(i.Quantity, 0) AS CurrentStock,
+    ISNULL(i.Quantity, 0) - (ISNULL(pq.PurQty, 0) - ISNULL(sq.SaleQty, 0)) AS Difference
+FROM dbo.Product AS p
+LEFT JOIN dbo.Inventory AS i ON i.ProductID = p.ProductID
+LEFT JOIN PurchaseQty AS pq ON pq.ProductID = p.ProductID
+LEFT JOIN SaleQty AS sq ON sq.ProductID = p.ProductID
+ORDER BY p.ProductID ASC;
+</pre></div><div><b>参考 SQL</b><pre>WITH received AS (
+    SELECT i.ProductID, SUM(CAST(i.Quantity AS bigint)) AS Qty
+    FROM dbo.PurchaseItem AS i
+    JOIN dbo.PurchaseOrder AS o ON o.PurchaseID = i.PurchaseID
+    WHERE o.Status = &#x27;RECEIVED&#x27;
+    GROUP BY i.ProductID
+), sold AS (
+    SELECT i.ProductID, SUM(CAST(i.Quantity AS bigint)) AS Qty
+    FROM dbo.SaleItem AS i
+    JOIN dbo.SaleOrder AS o ON o.SaleID = i.SaleID
+    WHERE o.Status = &#x27;COMPLETED&#x27;
+    GROUP BY i.ProductID
+)
+SELECT p.ProductID, COALESCE(r.Qty, 0) AS ReceivedQty,
+       COALESCE(s.Qty, 0) AS SoldQty, COALESCE(v.Quantity, 0) AS CurrentStock,
+       COALESCE(v.Quantity, 0) - COALESCE(r.Qty, 0) + COALESCE(s.Qty, 0) AS StockDifference
+FROM dbo.Product AS p
+LEFT JOIN dbo.Inventory AS v ON v.ProductID = p.ProductID
+LEFT JOIN received AS r ON r.ProductID = p.ProductID
+LEFT JOIN sold AS s ON s.ProductID = p.ProductID
+ORDER BY p.ProductID;
+</pre></div></div><p>查询以 dbo.Product 为主表保留全部商品（含停用商品），通过 LEFT JOIN 关联 dbo.Inventory 取当前库存（无记录记 0）。两个 CTE 分别计算：dbo.PurchaseItem 与 dbo.PurchaseOrder 关联后筛选 Status=&#x27;RECEIVED&#x27; 汇总采购入库件数；dbo.SaleItem 与 dbo.SaleOrder 关联后筛选 Status=&#x27;COMPLETED&#x27; 汇总已成交销售件数。缺失数量用 ISNULL 记 0，差额按“当前库存 −（采购入库件数 − 销售件数）”计算，最终按 ProductID 升序输出。</p>
+        </section></details></section></details><details><summary><strong>Q06　分摊整单优惠</strong>
+        <span class="ok">原样例 ✓</span><span class="ok">扩展样例 ✓</span></summary><section><p>财务要统计所有商品的历史折后实收。每张已完成销售单的整单优惠按各行折前金额占该单折前总额的比例分摊，每行优惠先四舍五入到分。整单优惠与各行已舍入优惠之和的差额，加到折前行金额最大的一行，并列时选商品 ID 最小的一行。整单折前总额为 0 时各行分摊为 0。每个商品一行，依次返回商品 ID、累计分摊优惠、累计折后实收，两项金额均以元计，保留两位小数。未成交商品也要列出并记 0，按商品 ID 升序。</p>
+        <p><b>核对要点　</b>逐行舍入并向指定行分摊尾差。检查累计金额运算中的小数精度和账单总额。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>TotalAllocDiscount</th><th>TotalNetRevenue</th></tr></thead><tbody><tr><td>1</td><td>4.35</td><td>83.15</td></tr><tr><td>2</td><td>0.00</td><td>5.00</td></tr><tr><td>3</td><td>2.00</td><td>48.00</td></tr><tr><td>4</td><td>0.00</td><td>8.00</td></tr><tr><td>5</td><td>0.62</td><td>9.38</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>AllocatedDiscount</th><th>NetReceipts</th></tr></thead><tbody><tr><td>1</td><td>4.35</td><td>83.15</td></tr><tr><td>2</td><td>0.00</td><td>5.00</td></tr><tr><td>3</td><td>2.00</td><td>48.00</td></tr><tr><td>4</td><td>0.00</td><td>8.00</td></tr><tr><td>5</td><td>0.62</td><td>9.38</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>TotalAllocDiscount</th><th>TotalNetRevenue</th></tr></thead><tbody><tr><td>1</td><td>5.42</td><td>113.58</td></tr><tr><td>2</td><td>0.49</td><td>14.51</td></tr><tr><td>3</td><td>2.50</td><td>57.50</td></tr><tr><td>4</td><td>0.86</td><td>32.14</td></tr><tr><td>5</td><td>1.36</td><td>23.64</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>AllocatedDiscount</th><th>NetReceipts</th></tr></thead><tbody><tr><td>1</td><td>5.42</td><td>113.58</td></tr><tr><td>2</td><td>0.49</td><td>14.51</td></tr><tr><td>3</td><td>2.50</td><td>57.50</td></tr><tr><td>4</td><td>0.86</td><td>32.14</td></tr><tr><td>5</td><td>1.36</td><td>23.64</td></tr><tr><td>6</td><td>0.38</td><td>5.62</td></tr><tr><td>7</td><td>0.00</td><td>0.00</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH CompletedItems AS (
+    SELECT
+        si.SaleID,
+        si.ProductID,
+        si.LineAmount,
+        so.TotalAmount,
+        so.DiscountAmount
+    FROM dbo.SaleItem si
+    JOIN dbo.SaleOrder so ON so.SaleID = si.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+RawAlloc AS (
+    SELECT
+        SaleID,
+        ProductID,
+        LineAmount,
+        TotalAmount,
+        DiscountAmount,
+        CASE
+            WHEN TotalAmount = 0 THEN CAST(0 AS decimal(12,2))
+            ELSE CAST(ROUND(DiscountAmount * LineAmount / TotalAmount, 2) AS decimal(12,2))
+        END AS RoundedAlloc
+    FROM CompletedItems
+),
+SaleTotals AS (
+    SELECT
+        SaleID,
+        MAX(TotalAmount) AS TotalAmount,
+        MAX(DiscountAmount) AS DiscountAmount,
+        SUM(RoundedAlloc) AS SumRounded
+    FROM RawAlloc
+    GROUP BY SaleID
+),
+MaxLine AS (
+    SELECT
+        SaleID,
+        ProductID,
+        ROW_NUMBER() OVER (PARTITION BY SaleID ORDER BY LineAmount DESC, ProductID ASC) AS rn
+    FROM RawAlloc
+),
+FinalAlloc AS (
+    SELECT
+        r.SaleID,
+        r.ProductID,
+        r.LineAmount,
+        CASE
+            WHEN m.rn = 1
+                THEN CAST(r.RoundedAlloc + (s.DiscountAmount - s.SumRounded) AS decimal(12,2))
+            ELSE r.RoundedAlloc
+        END AS AllocDiscount
+    FROM RawAlloc r
+    JOIN SaleTotals s ON s.SaleID = r.SaleID
+    JOIN MaxLine m ON m.SaleID = r.SaleID AND m.ProductID = r.ProductID
+)
+SELECT
+    p.ProductID,
+    CAST(ISNULL(SUM(f.AllocDiscount), 0) AS decimal(12,2)) AS TotalAllocDiscount,
+    CAST(ISNULL(SUM(f.LineAmount - f.AllocDiscount), 0) AS decimal(12,2)) AS TotalNetRevenue
+FROM dbo.Product p
+LEFT JOIN FinalAlloc f ON f.ProductID = p.ProductID
+GROUP BY p.ProductID
+ORDER BY p.ProductID;
+</pre></div><div><b>参考 SQL</b><pre>WITH line_shares AS (
+    SELECT i.SaleID, i.ProductID, i.LineAmount, o.TotalAmount, o.DiscountAmount,
+           ROW_NUMBER() OVER (
+               PARTITION BY i.SaleID ORDER BY i.LineAmount DESC, i.ProductID
+           ) AS PriorityNo,
+           CAST(ROUND(i.LineAmount * o.DiscountAmount / NULLIF(o.TotalAmount, 0), 2)
+                AS decimal(19, 2)) AS RoundedShare
+    FROM dbo.SaleOrder AS o
+    JOIN dbo.SaleItem AS i ON i.SaleID = o.SaleID
+    WHERE o.Status = &#x27;COMPLETED&#x27;
+), allocated AS (
+    SELECT ProductID, LineAmount,
+           CASE WHEN TotalAmount = 0 THEN 0
+                WHEN PriorityNo = 1 THEN DiscountAmount -
+                    CAST(SUM(CASE WHEN PriorityNo &gt; 1 THEN RoundedShare ELSE 0 END)
+                         OVER (PARTITION BY SaleID) AS decimal(19, 2))
+                ELSE RoundedShare
+           END AS AllocatedAmount
+    FROM line_shares
+)
+SELECT p.ProductID,
+       COALESCE(SUM(a.AllocatedAmount), 0) AS AllocatedDiscount,
+       COALESCE(SUM(a.LineAmount - a.AllocatedAmount), 0) AS NetReceipts
+FROM dbo.Product AS p
+LEFT JOIN allocated AS a ON a.ProductID = p.ProductID
+GROUP BY p.ProductID
+ORDER BY p.ProductID;
+</pre></div></div><p>用到 `dbo.SaleItem` 与 `dbo.SaleOrder`（按 SaleID 连接，筛选 Status 为 COMPLETED）取已完成订单明细；在 `SaleTotals` 中按单汇总各行四舍五入后的分摊优惠，在 `MaxLine` 中按折前行金额降序、商品 ID 升序取每单第一行，把整单优惠与已舍入优惠之和的差额补到该行（整单折前总额为 0 时各行分摊为 0）；最后以 `dbo.Product` 左连接汇总结果，按商品 ID 分组累计分摊优惠与折后实收（行金额减分摊优惠），并列出所有商品，按商品 ID 升序排列。</p>
+        </section></details></section></details><details><summary><strong>Q07　并列最佳搭档</strong>
+        <span class="ok">原样例 ✓</span><span class="bad">扩展样例 有误</span></summary><section><p>为每种商品 A 推荐最常一起购买的另一种商品 B。以全部已完成销售单为准，每单无论买几件，同一种商品只计一次。一单含三种或更多商品时，任意两种都算搭配。对每个 A，保留与它共同成交订单数最多的所有 B，排除 A 自身，没有搭档的 A 不列出。依次返回 A 的商品 ID、B 的商品 ID、共同成交订单数、从 A 推荐 B 的置信度。置信度为共同成交订单数除以所有含 A 的成交订单数（含只买 A 的单），用 0 至 1 的小数表示，四舍五入到四位小数。按 A、B 的商品 ID 依次升序。</p>
+        <p><b>核对要点　</b>文字要求保留并列，ROW_NUMBER 只会保留一个搭档，需检查相同共同成交笔数的情形。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>A_ProductID</th><th>B_ProductID</th><th>共同成交订单数</th><th>置信度</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>2</td><td>0.5000</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.6667</td></tr><tr><td>4</td><td>3</td><td>1</td><td>1.0000</td></tr><tr><td>5</td><td>6</td><td>1</td><td>1.0000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductA</th><th>ProductB</th><th>JointOrders</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>2</td><td>0.5000</td></tr><tr><td>3</td><td>1</td><td>2</td><td>0.6667</td></tr><tr><td>4</td><td>3</td><td>1</td><td>1.0000</td></tr><tr><td>5</td><td>6</td><td>1</td><td>1.0000</td></tr><tr><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>A_ProductID</th><th>B_ProductID</th><th>共同成交订单数</th><th>置信度</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>4</td><td>0.4000</td></tr><tr><td>2</td><td>5</td><td>2</td><td>0.6667</td></tr><tr><td>3</td><td>1</td><td>4</td><td>0.6667</td></tr><tr><td>4</td><td>1</td><td>3</td><td>0.5000</td></tr><tr class="diff"><td>5</td><td>2</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductA</th><th>ProductB</th><th>JointOrders</th><th>Confidence</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>4</td><td>0.4000</td></tr><tr><td>2</td><td>5</td><td>2</td><td>0.6667</td></tr><tr><td>3</td><td>1</td><td>4</td><td>0.6667</td></tr><tr><td>4</td><td>1</td><td>3</td><td>0.5000</td></tr><tr class="diff"><td>5</td><td>1</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>5</td><td>2</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>5</td><td>4</td><td>2</td><td>0.5000</td></tr><tr class="diff"><td>6</td><td>5</td><td>1</td><td>1.0000</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH CompletedItems AS (
+    SELECT DISTINCT
+        so.SaleID,
+        si.ProductID
+    FROM dbo.SaleOrder so
+    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+),
+ProductSaleCounts AS (
+    SELECT
+        ProductID,
+        COUNT(DISTINCT SaleID) AS SaleCount
+    FROM CompletedItems
+    GROUP BY ProductID
+),
+PairCounts AS (
+    SELECT
+        a.ProductID AS ProductA,
+        b.ProductID AS ProductB,
+        COUNT(DISTINCT a.SaleID) AS CoCount
+    FROM CompletedItems a
+    JOIN CompletedItems b
+        ON a.SaleID = b.SaleID
+       AND a.ProductID &lt;&gt; b.ProductID
+    GROUP BY a.ProductID, b.ProductID
+),
+RankedPairs AS (
+    SELECT
+        pc.ProductA,
+        pc.ProductB,
+        pc.CoCount,
+        ROW_NUMBER() OVER (PARTITION BY pc.ProductA ORDER BY pc.CoCount DESC) AS rn
+    FROM PairCounts pc
+)
+SELECT
+    rp.ProductA AS A_ProductID,
+    rp.ProductB AS B_ProductID,
+    rp.CoCount AS 共同成交订单数,
+    CAST(ROUND(CAST(rp.CoCount AS decimal(18, 10)) / psc.SaleCount, 4) AS decimal(5, 4)) AS 置信度
+FROM RankedPairs rp
+JOIN ProductSaleCounts psc ON psc.ProductID = rp.ProductA
+WHERE rp.rn = 1
+ORDER BY rp.ProductA, rp.ProductB;
+</pre></div><div><b>参考 SQL</b><pre>WITH baskets AS (
+    SELECT DISTINCT i.SaleID, i.ProductID
+    FROM dbo.SaleOrder AS o
+    JOIN dbo.SaleItem AS i ON i.SaleID = o.SaleID
+    WHERE o.Status = &#x27;COMPLETED&#x27;
+), frequencies AS (
+    SELECT ProductID, COUNT_BIG(*) AS OrdersWithProduct
+    FROM baskets
+    GROUP BY ProductID
+), pairs AS (
+    SELECT a.ProductID AS ProductA, b.ProductID AS ProductB,
+           COUNT_BIG(*) AS JointOrders
+    FROM baskets AS a
+    JOIN baskets AS b ON b.SaleID = a.SaleID AND b.ProductID &lt;&gt; a.ProductID
+    GROUP BY a.ProductID, b.ProductID
+), scored AS (
+    SELECT ProductA, ProductB, JointOrders,
+           MAX(JointOrders) OVER (PARTITION BY ProductA) AS BestCount
+    FROM pairs
+)
+SELECT s.ProductA, s.ProductB, s.JointOrders,
+       CAST(CAST(s.JointOrders AS decimal(19, 0)) / f.OrdersWithProduct
+            AS decimal(5, 4)) AS Confidence
+FROM scored AS s
+JOIN frequencies AS f ON f.ProductID = s.ProductA
+WHERE s.JointOrders = s.BestCount
+ORDER BY s.ProductA, s.ProductB;
+</pre></div></div><p>用到的表：dbo.SaleOrder、dbo.SaleItem。连接条件为 SaleItem.SaleID = SaleOrder.SaleID，筛选 Status = &#x27;COMPLETED&#x27; 的已完成订单；通过自连接同一订单内不同商品（排除 A 自身）统计共同成交订单数，并在 CTE 内先对每个商品去重到“订单-商品”粒度，因此同一单内同一商品只计一次、三种及以上商品两两均计搭配。用 ROW_NUMBER 按共同成交订单数降序对每个 A 排名，保留排名第一的所有 B（并列全部保留），无搭档的 A 不出现；置信度为共同成交订单数除以含 A 的全部已完成订单数（含仅买 A 的单），四舍五入到四位小数，最后按 A、B 商品 ID 升序返回。</p>
+        </section></details></section></details><details open><summary><strong>Q08　会员累计实付</strong>
+        <span class="bad">原样例 有误</span><span class="bad">扩展样例 有误</span></summary><section><p>想找出累计消费高于会员平均水平的顾客，同时保留其他会员作对照。全体顾客账号都是会员，从未成交的也参与平均，消费额按 0 计。按全部历史已完成订单统计，每位会员一行，依次返回用户 ID、买过的不同商品种数、累计实付金额（元，保留两位小数）、是否严格高于全体会员平均累计实付金额（是为 1，否则为 0）。用未舍入的平均值比较，无消费的商品种数记 0。按用户 ID 升序。</p>
+        <p><b>核对要点　</b>缺失顾客角色筛选，且按销售明细连接后重复累加了订单头实付。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>UserID</th><th>不同商品种数</th><th>累计实付金额</th><th>是否高于平均</th></tr></thead><tbody><tr class="diff"><td>1</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>2</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>3</td><td>2</td><td>209.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>1</td><td>6.65</td><td>0</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProducts</th><th>PaidTotal</th><th>AboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>2</td><td>104.50</td><td>1</td></tr><tr class="diff"><td>4</td><td>1</td><td>6.65</td><td>0</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>UserID</th><th>不同商品种数</th><th>累计实付金额</th><th>是否高于平均</th></tr></thead><tbody><tr class="diff"><td>1</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>2</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>3</td><td>4</td><td>228.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>4</td><td>78.37</td><td>1</td></tr><tr class="diff"><td>5</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>6</td><td>1</td><td>7.60</td><td>0</td></tr><tr class="diff"><td>7</td><td>2</td><td>12.34</td><td>0</td></tr><tr class="diff"><td>8</td><td>4</td><td>61.75</td><td>1</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>DistinctProducts</th><th>PaidTotal</th><th>AboveAverage</th></tr></thead><tbody><tr class="diff"><td>3</td><td>4</td><td>114.00</td><td>1</td></tr><tr class="diff"><td>4</td><td>4</td><td>27.07</td><td>0</td></tr><tr class="diff"><td>5</td><td>0</td><td>0.00</td><td>0</td></tr><tr class="diff"><td>6</td><td>1</td><td>7.60</td><td>0</td></tr><tr class="diff"><td>7</td><td>2</td><td>7.12</td><td>0</td></tr><tr class="diff"><td>8</td><td>4</td><td>24.70</td><td>0</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH MemberSpending AS (
+    SELECT u.UserID,
+           ISNULL(SUM(o.PayableAmount), 0) AS TotalPaid,
+           COUNT(DISTINCT i.ProductID) AS ProductKinds
+    FROM app.AppUser u
+    LEFT JOIN app.SaleOwner so ON so.UserID = u.UserID
+    LEFT JOIN dbo.SaleOrder o ON o.SaleID = so.SaleID AND o.Status = &#x27;COMPLETED&#x27;
+    LEFT JOIN dbo.SaleItem i ON i.SaleID = o.SaleID
+    GROUP BY u.UserID
+),
+AvgSpending AS (
+    SELECT CAST(AVG(TotalPaid) AS decimal(18,6)) AS AvgPaid
+    FROM MemberSpending
+)
+SELECT m.UserID,
+       m.ProductKinds AS 不同商品种数,
+       CAST(m.TotalPaid AS decimal(12,2)) AS 累计实付金额,
+       CASE WHEN m.TotalPaid &gt; a.AvgPaid THEN 1 ELSE 0 END AS 是否高于平均
+FROM MemberSpending m
+CROSS JOIN AvgSpending a
+ORDER BY m.UserID ASC;
+</pre></div><div><b>参考 SQL</b><pre>WITH member_orders AS (
+    SELECT u.UserID, o.SaleID, o.PayableAmount
+    FROM app.AppUser AS u
+    JOIN app.SaleOwner AS own ON own.UserID = u.UserID
+    JOIN dbo.SaleOrder AS o ON o.SaleID = own.SaleID
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27; AND o.Status = &#x27;COMPLETED&#x27;
+), spending AS (
+    SELECT UserID, SUM(PayableAmount) AS PaidTotal
+    FROM member_orders
+    GROUP BY UserID
+), variety AS (
+    SELECT m.UserID, COUNT(DISTINCT i.ProductID) AS DistinctProducts
+    FROM member_orders AS m
+    JOIN dbo.SaleItem AS i ON i.SaleID = m.SaleID
+    GROUP BY m.UserID
+), members AS (
+    SELECT u.UserID, COALESCE(v.DistinctProducts, 0) AS DistinctProducts,
+           COALESCE(s.PaidTotal, 0) AS PaidTotal
+    FROM app.AppUser AS u
+    LEFT JOIN spending AS s ON s.UserID = u.UserID
+    LEFT JOIN variety AS v ON v.UserID = u.UserID
+    WHERE u.RoleName = &#x27;CUSTOMER&#x27;
+)
+SELECT UserID, DistinctProducts, PaidTotal,
+       CASE WHEN PaidTotal * COUNT_BIG(*) OVER () &gt; SUM(PaidTotal) OVER ()
+            THEN 1 ELSE 0 END AS AboveAverage
+FROM members
+ORDER BY UserID;
+</pre></div></div><p>查询从 app.AppUser 取全部会员账号，经 app.SaleOwner（UserID 关联）与 dbo.SaleOrder（SaleID 关联，筛选 Status=&#x27;COMPLETED&#x27;）及 dbo.SaleItem（SaleID 关联）做左连接，统计每位会员的累计 PayableAmount（无成交记 0，保留两位小数）和不同商品种数（无消费记 0）；再用 CTE 计算全体会员未舍入的平均累计实付金额，比较得出是否严格高于平均的 0/1 标志，最后按 UserID 升序输出。</p>
+        </section></details></section></details><details><summary><strong>Q09　覆盖八成销量的商品</strong>
+        <span class="bad">原样例 有误</span><span class="bad">扩展样例 有误</span></summary><section><p>哪些商品合计贡献了全店历史销量的前 80%？将有成交的商品按累计件数从高到低分档，同销量算一档，整档加入，第一次达到或超过总销量 80% 时结束。逐商品依次返回商品 ID、该商品累计件数、加入该档后全店已选商品的累计件数（同档相同）。按商品销量降序、商品 ID 升序排列。</p>
+        <p><b>核对要点　</b>先按销量档汇总又回连到商品行，把同一档累计多次，筛选条件也没有在门槛处停止。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>CumulativeQty</th><th>CumulativeTotalQty</th></tr></thead><tbody><tr class="diff"><td>1</td><td>25</td><td>100</td></tr><tr class="diff"><td>3</td><td>25</td><td>100</td></tr><tr class="diff"><td>6</td><td>3</td><td>103</td></tr><tr class="diff"><td>4</td><td>2</td><td>111</td></tr><tr class="diff"><td>5</td><td>2</td><td>111</td></tr><tr class="diff"><td>2</td><td>1</td><td>112</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>Units</th><th>CumulativeUnits</th></tr></thead><tbody><tr class="diff"><td>1</td><td>25</td><td>50</td></tr><tr class="diff"><td>3</td><td>25</td><td>50</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>CumulativeQty</th><th>CumulativeTotalQty</th></tr></thead><tbody><tr><td>1</td><td>34</td><td>34</td></tr><tr><td>3</td><td>30</td><td>64</td></tr><tr><td>4</td><td>8</td><td>72</td></tr><tr class="diff"><td>5</td><td>5</td><td>77</td></tr><tr class="diff"><td>2</td><td>3</td><td>89</td></tr><tr class="diff"><td>6</td><td>3</td><td>89</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>ProductID</th><th>Units</th><th>CumulativeUnits</th></tr></thead><tbody><tr><td>1</td><td>34</td><td>34</td></tr><tr><td>3</td><td>30</td><td>64</td></tr><tr><td>4</td><td>8</td><td>72</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH ProductSales AS (
+    SELECT si.ProductID,
+           SUM(si.Quantity) AS TotalQty
+    FROM dbo.SaleOrder so
+    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+    GROUP BY si.ProductID
+),
+Ranked AS (
+    SELECT ProductID,
+           TotalQty,
+           TotalQty AS TierQty,
+           SUM(TotalQty) OVER (PARTITION BY TotalQty) AS TierTotal,
+           SUM(TotalQty) OVER (ORDER BY TotalQty DESC) AS RunningTotal
+    FROM ProductSales
+),
+Grand AS (
+    SELECT SUM(TotalQty) AS GrandTotal
+    FROM ProductSales
+),
+Cumulative AS (
+    SELECT r.ProductID,
+           r.TotalQty,
+           SUM(r.TierTotal) OVER (ORDER BY r.TotalQty DESC) AS CumulativeSelected
+    FROM (SELECT DISTINCT TotalQty, TierTotal FROM Ranked) d
+    JOIN Ranked r ON r.TotalQty = d.TotalQty
+)
+SELECT c.ProductID,
+       c.TotalQty AS CumulativeQty,
+       c.CumulativeSelected AS CumulativeTotalQty
+FROM Cumulative c
+CROSS JOIN Grand g
+WHERE c.CumulativeSelected - (SELECT MIN(CumulativeSelected)
+                              FROM Cumulative c2
+                              WHERE c2.TotalQty = c.TotalQty) &lt; g.GrandTotal * 0.8
+   OR c.TotalQty &gt;= (SELECT MIN(TotalQty)
+                     FROM Cumulative c3
+                     WHERE c3.CumulativeSelected &gt;= g.GrandTotal * 0.8)
+ORDER BY c.TotalQty DESC, c.ProductID ASC;
+</pre></div><div><b>参考 SQL</b><pre>WITH units AS (
+    SELECT i.ProductID, SUM(CONVERT(bigint,i.Quantity)) AS Sold
+    FROM dbo.SaleItem i JOIN dbo.SaleOrder s ON i.SaleID=s.SaleID
+    WHERE s.Status=&#x27;COMPLETED&#x27; GROUP BY i.ProductID
+), levels AS (
+    SELECT Sold, SUM(Sold) AS LevelUnits FROM units GROUP BY Sold
+), cumulative AS (
+    SELECT Sold, LevelUnits, SUM(LevelUnits) OVER (ORDER BY Sold DESC) AS Running,
+           SUM(LevelUnits) OVER () AS AllUnits
+    FROM levels
+)
+SELECT u.ProductID, u.Sold AS Units, c.Running AS CumulativeUnits
+FROM units u JOIN cumulative c ON c.Sold=u.Sold
+WHERE (c.Running-c.LevelUnits)*5 &lt; c.AllUnits*4
+ORDER BY u.Sold DESC, u.ProductID;
+</pre></div></div><p>说明：查询基于已完成订单（SaleOrder.Status=&#x27;COMPLETED&#x27;），按 SaleItem 明细汇总每个商品的累计销售件数（SUM(Quantity)），未成交商品不参与。通过窗口函数按销量降序累计整档（同销量为同一档）的合计件数，并比较全店历史总销量的 80% 阈值；筛选出截止首次达到或超过阈值那一档为止的所有商品，即“整档加入”规则。最终返回商品 ID、该商品累计件数、加入该档后全店已选商品累计件数（同档相同），并按销量降序、商品 ID 升序排列。</p>
+        </section></details></section></details><details><summary><strong>Q10　相似顾客推荐</strong>
+        <span class="ok">原样例 ✓</span><span class="ok">扩展样例 ✓</span></summary><section><p>为每位有消费的会员推荐他从未买过的在售商品。候选来自至少与该会员买过一种相同商品的其他会员。按买过该候选的不同相似会员人数选人数最多的商品，并列全保留。相似度只按已成交的共同商品判断，共同商品不必在售。同一人多次买或有多件共同商品都只算一票。没有候选时不输出该会员。依次返回会员 ID、推荐商品 ID、推荐票数。</p>
+        <p><b>核对要点　</b>先去重会员与商品，再按共同商品找相似会员，按不同会员计票，保留同票候选。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>MemberID</th><th>ProductID</th><th>VoteCount</th></tr></thead><tbody><tr><td>4</td><td>3</td><td>1</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>ProductID</th><th>Votes</th></tr></thead><tbody><tr><td>4</td><td>3</td><td>1</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>MemberID</th><th>ProductID</th><th>VoteCount</th></tr></thead><tbody><tr><td>3</td><td>4</td><td>2</td></tr><tr><td>4</td><td>3</td><td>3</td></tr><tr><td>6</td><td>1</td><td>2</td></tr><tr><td>6</td><td>5</td><td>2</td></tr><tr><td>7</td><td>5</td><td>3</td></tr><tr><td>8</td><td>2</td><td>2</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>ProductID</th><th>Votes</th></tr></thead><tbody><tr><td>3</td><td>4</td><td>2</td></tr><tr><td>4</td><td>3</td><td>3</td></tr><tr><td>6</td><td>1</td><td>2</td></tr><tr><td>6</td><td>5</td><td>2</td></tr><tr><td>7</td><td>5</td><td>3</td></tr><tr><td>8</td><td>2</td><td>2</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH MemberBuy AS (
+    SELECT DISTINCT ao.UserID, si.ProductID
+    FROM dbo.SaleOrder so
+    JOIN dbo.SaleItem si ON si.SaleID = so.SaleID
+    JOIN app.SaleOwner ao ON ao.SaleID = so.SaleID
+    JOIN app.AppUser au ON au.UserID = ao.UserID
+    WHERE so.Status = &#x27;COMPLETED&#x27;
+      AND au.RoleName = &#x27;CUSTOMER&#x27;
+),
+OnSale AS (
+    SELECT p.ProductID
+    FROM dbo.Product p
+    JOIN dbo.Category c ON c.CategoryID = p.CategoryID
+    WHERE p.Status = 1 AND c.Status = 1
+),
+Similar AS (
+    SELECT DISTINCT a.UserID AS MemberID, b.UserID AS SimilarID
+    FROM MemberBuy a
+    JOIN MemberBuy b ON b.ProductID = a.ProductID
+    WHERE a.UserID &lt;&gt; b.UserID
+),
+Candidate AS (
+    SELECT s.MemberID, mb.ProductID AS ProductID, COUNT(DISTINCT s.SimilarID) AS VoteCount
+    FROM Similar s
+    JOIN MemberBuy mb ON mb.UserID = s.SimilarID
+    JOIN OnSale o ON o.ProductID = mb.ProductID
+    WHERE NOT EXISTS (
+        SELECT 1 FROM MemberBuy x
+        WHERE x.UserID = s.MemberID AND x.ProductID = mb.ProductID
+    )
+    GROUP BY s.MemberID, mb.ProductID
+),
+Ranked AS (
+    SELECT MemberID, ProductID, VoteCount,
+           RANK() OVER (PARTITION BY MemberID ORDER BY VoteCount DESC) AS rn
+    FROM Candidate
+)
+SELECT MemberID, ProductID, VoteCount
+FROM Ranked
+WHERE rn = 1
+ORDER BY MemberID, ProductID;
+</pre></div><div><b>参考 SQL</b><pre>WITH purchases AS (
+    SELECT DISTINCT o.UserID, i.ProductID
+    FROM app.SaleOwner o JOIN dbo.SaleOrder s ON s.SaleID=o.SaleID
+    JOIN dbo.SaleItem i ON i.SaleID=s.SaleID
+    WHERE s.Status=&#x27;COMPLETED&#x27; AND dbo.fn_IsMemberOrder(s.SaleID)=1
+), peers AS (
+    SELECT DISTINCT a.UserID, b.UserID AS PeerID
+    FROM purchases a JOIN purchases b ON b.ProductID=a.ProductID AND b.UserID&lt;&gt;a.UserID
+), votes AS (
+    SELECT h.UserID,p.ProductID,COUNT(*) AS Votes
+    FROM peers h JOIN purchases p ON p.UserID=h.PeerID
+    JOIN dbo.Product g ON g.ProductID=p.ProductID AND g.Status=1
+    JOIN dbo.Category c ON c.CategoryID=g.CategoryID AND c.Status=1
+    WHERE NOT EXISTS (SELECT 1 FROM purchases t WHERE t.UserID=h.UserID AND t.ProductID=p.ProductID)
+    GROUP BY h.UserID,p.ProductID
+)
+SELECT a.UserID,a.ProductID,a.Votes FROM votes a
+WHERE NOT EXISTS (SELECT 1 FROM votes b WHERE b.UserID=a.UserID AND b.Votes&gt;a.Votes)
+ORDER BY a.UserID,a.ProductID;
+</pre></div></div><p>用到 dbo.SaleOrder、dbo.SaleItem、app.SaleOwner、app.AppUser、dbo.Product、dbo.Category。先取已完成订单中由 CUSTOMER 账号创建的商品购买记录，去重后形成会员-商品集合；再用同一商品自连接得到相似会员关系（排除本人）；候选为相似会员买过、属于在售商品（商品及其分类均启用）但该会员从未买过的商品，按不同相似会员数计票；最后用 RANK 取每位会员票数最高的商品（并列全保留），按会员 ID、商品 ID 排序返回。</p>
+        </section></details></section></details><details><summary><strong>Q11　最高 24 小时实付</strong>
+        <span class="ok">原样例 ✓</span><span class="ok">扩展样例 ✓</span></summary><section><p>为每位有消费的会员找出实付总额最高的连续 24 小时。每个结束时刻必须是该会员某笔已完成订单的结算时间，统计结束时刻往前 24 小时内的订单，恰好早 24 小时的订单不计，结束时刻的所有订单都计入。总额并列取结束最早的一次。每人只列一行，依次返回会员 ID、窗口结束时刻、窗口内订单笔数、实付总额。</p>
+        <p><b>核对要点　</b>同会员同刻先去重得到窗口终点，按左开右闭统计每笔订单。按总额和时间取最佳窗口。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>MemberID</th><th>WindowEnd</th><th>OrderCount</th><th>TotalPayable</th></tr></thead><tbody><tr><td>3</td><td>2026-12-17T11:15:00</td><td>1</td><td>52.25</td></tr><tr><td>4</td><td>2026-12-19T09:15:00</td><td>1</td><td>6.65</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>EndTime</th><th>OrderCount</th><th>PaidTotal</th></tr></thead><tbody><tr><td>3</td><td>2026-12-17T11:15:00</td><td>1</td><td>52.25</td></tr><tr><td>4</td><td>2026-12-19T09:15:00</td><td>1</td><td>6.65</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>MemberID</th><th>WindowEnd</th><th>OrderCount</th><th>TotalPayable</th></tr></thead><tbody><tr><td>3</td><td>2026-12-18T09:00:00</td><td>2</td><td>61.75</td></tr><tr><td>4</td><td>2026-12-15T08:00:00</td><td>1</td><td>17.10</td></tr><tr><td>6</td><td>2026-12-12T08:00:00</td><td>1</td><td>3.80</td></tr><tr><td>7</td><td>2026-12-19T10:00:01</td><td>1</td><td>5.22</td></tr><tr><td>8</td><td>2026-12-13T08:00:00</td><td>2</td><td>24.70</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>UserID</th><th>EndTime</th><th>OrderCount</th><th>PaidTotal</th></tr></thead><tbody><tr><td>3</td><td>2026-12-18T09:00:00</td><td>2</td><td>61.75</td></tr><tr><td>4</td><td>2026-12-15T08:00:00</td><td>1</td><td>17.10</td></tr><tr><td>6</td><td>2026-12-12T08:00:00</td><td>1</td><td>3.80</td></tr><tr><td>7</td><td>2026-12-19T10:00:01</td><td>1</td><td>5.22</td></tr><tr><td>8</td><td>2026-12-13T08:00:00</td><td>2</td><td>24.70</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH MemberOrders AS (
+    SELECT o.SaleID,
+           o.SaleTime,
+           o.PayableAmount,
+           u.UserID AS MemberID
+    FROM dbo.SaleOrder AS o
+    INNER JOIN app.SaleOwner AS so ON so.SaleID = o.SaleID
+    INNER JOIN app.AppUser AS u ON u.UserID = so.UserID
+    WHERE o.Status = &#x27;COMPLETED&#x27;
+      AND u.RoleName = &#x27;CUSTOMER&#x27;
+),
+WindowStats AS (
+    SELECT m.MemberID,
+           e.SaleTime AS WindowEnd,
+           COUNT(DISTINCT o.SaleID) AS OrderCount,
+           SUM(o.PayableAmount) AS TotalPayable
+    FROM (SELECT DISTINCT MemberID, SaleTime FROM MemberOrders) AS e
+    INNER JOIN MemberOrders AS m
+        ON m.MemberID = e.MemberID
+       AND m.SaleTime &gt; DATEADD(HOUR, -24, e.SaleTime)
+       AND m.SaleTime &lt;= e.SaleTime
+    INNER JOIN dbo.SaleOrder AS o ON o.SaleID = m.SaleID
+    GROUP BY m.MemberID, e.SaleTime
+),
+Ranked AS (
+    SELECT MemberID,
+           WindowEnd,
+           OrderCount,
+           TotalPayable,
+           ROW_NUMBER() OVER (PARTITION BY MemberID
+                              ORDER BY TotalPayable DESC, WindowEnd ASC) AS rn
+    FROM WindowStats
+)
+SELECT MemberID,
+       WindowEnd,
+       OrderCount,
+       TotalPayable
+FROM Ranked
+WHERE rn = 1
+ORDER BY MemberID;
+</pre></div><div><b>参考 SQL</b><pre>WITH sales AS (
+    SELECT o.UserID,s.SaleTime,s.PayableAmount
+    FROM app.SaleOwner o JOIN dbo.SaleOrder s ON s.SaleID=o.SaleID
+    WHERE s.Status=&#x27;COMPLETED&#x27; AND dbo.fn_IsMemberOrder(s.SaleID)=1
+), totals AS (
+    SELECT a.UserID, a.SaleTime AS EndTime, COUNT(*) AS OrderCount, SUM(b.PayableAmount) AS PaidTotal
+    FROM (SELECT DISTINCT UserID,SaleTime FROM sales) a
+    JOIN sales b ON b.UserID=a.UserID AND b.SaleTime&gt;DATEADD(hour,-24,a.SaleTime)
+                AND b.SaleTime&lt;=a.SaleTime
+    GROUP BY a.UserID,a.SaleTime
+), places AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY UserID ORDER BY PaidTotal DESC,EndTime) AS pos FROM totals
+)
+SELECT UserID,EndTime,OrderCount,PaidTotal FROM places WHERE pos=1 ORDER BY UserID;
+</pre></div></div><p>用到 `dbo.SaleOrder`、`app.SaleOwner`、`app.AppUser`：先按 `SaleID` 关联订单与归属，再按 `UserID` 关联账号，筛选已完成订单且账号角色为 CUSTOMER 的会员订单。以每笔会员已完成订单的结算时间 `SaleTime` 为窗口结束时刻，通过自连接统计同一会员满足 `SaleTime` 严格晚于结束时刻减 24 小时且不晚于结束时刻的订单，计算去重订单笔数与折后实收 `PayableAmount` 合计（同一结束时刻多笔订单一并计入）。最后按会员分组，用 `ROW_NUMBER` 以实付总额降序、结束时刻升序排序，去重后每人返回一行。</p>
+        </section></details></section></details><details><summary><strong>Q12　前一成交日中位数</strong>
+        <span class="bad">原样例 有误</span><span class="bad">扩展样例 有误</span></summary><section><p>按日期升序列出有成交的每一天，依次返回结算日期（只含年月日）、当日每单实付金额的中位数、前一个有成交日的中位数、当日实付严格高于前一成交日中位数的笔数。中位数按订单笔数计算，偶数笔时取中间两笔金额的平均，重复金额保留。中位数保留三位小数，首日前值为空且高于前值的笔数为 0。</p>
+        <p><b>核对要点　</b>上一成交日的中位数在每日单笔数据上取前一行，同日多单时前一行可能仍为当天。</p><h3>原样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPayable</th><th>PrevMedianPayable</th><th>CntAbovePrevMedian</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>10.000</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>18.000</td><td>10.000</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.000</td><td>1</td></tr><tr><td>2026-12-18</td><td>52.250</td><td>52.250</td><td>0</td></tr><tr class="diff"><td>2026-12-19</td><td>10.825</td><td>52.250</td><td>1</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPaid</th><th>PreviousMedian</th><th>AbovePrevious</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>10.000</td><td>5.000</td><td>1</td></tr><tr><td>2026-12-13</td><td>18.000</td><td>10.000</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.000</td><td>1</td></tr><tr><td>2026-12-18</td><td>52.250</td><td>52.250</td><td>0</td></tr><tr class="diff"><td>2026-12-19</td><td>10.825</td><td>52.250</td><td>0</td></tr></tbody></table></div></div></div><h3>扩展样例</h3><div class="pair"><div>模型结果<div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPayable</th><th>PrevMedianPayable</th><th>CntAbovePrevMedian</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>3.800</td><td>5.000</td><td>1</td></tr><tr class="diff"><td>2026-12-13</td><td>12.350</td><td>3.800</td><td>1</td></tr><tr><td>2026-12-14</td><td>3.320</td><td>12.350</td><td>0</td></tr><tr><td>2026-12-15</td><td>17.100</td><td>3.320</td><td>1</td></tr><tr><td>2026-12-16</td><td>18.500</td><td>17.100</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.500</td><td>1</td></tr><tr class="diff"><td>2026-12-18</td><td>30.875</td><td>52.250</td><td>1</td></tr><tr class="diff"><td>2026-12-19</td><td>5.935</td><td>30.875</td><td>2</td></tr></tbody></table></div></div><div>参考结果<div class="scroll"><table><thead><tr><th>SaleDate</th><th>MedianPaid</th><th>PreviousMedian</th><th>AbovePrevious</th></tr></thead><tbody><tr><td>2026-11-19</td><td>5.000</td><td>NULL</td><td>0</td></tr><tr><td>2026-12-12</td><td>3.800</td><td>5.000</td><td>1</td></tr><tr class="diff"><td>2026-12-13</td><td>12.350</td><td>3.800</td><td>3</td></tr><tr><td>2026-12-14</td><td>3.320</td><td>12.350</td><td>0</td></tr><tr><td>2026-12-15</td><td>17.100</td><td>3.320</td><td>1</td></tr><tr><td>2026-12-16</td><td>18.500</td><td>17.100</td><td>1</td></tr><tr><td>2026-12-17</td><td>52.250</td><td>18.500</td><td>1</td></tr><tr class="diff"><td>2026-12-18</td><td>30.875</td><td>52.250</td><td>0</td></tr><tr class="diff"><td>2026-12-19</td><td>5.935</td><td>30.875</td><td>0</td></tr></tbody></table></div></div></div>
+        <details><summary>查看两份 SQL 及模型说明</summary><section>
+        <div class="pair"><div><b>模型 SQL</b><pre>WITH DailyPay AS (
+    SELECT CAST(SaleTime AS date) AS SaleDate,
+           PayableAmount
+    FROM dbo.SaleOrder
+    WHERE Status = &#x27;COMPLETED&#x27;
+),
+Medians AS (
+    SELECT SaleDate,
+           1 AS SortKey,
+           CAST(
+               CASE
+                   WHEN UpCnt % 2 = 1 THEN MAX(CASE WHEN UpRank = (UpCnt + 1) / 2 THEN PayableAmount END)
+                   ELSE (MAX(CASE WHEN UpRank = UpCnt / 2 THEN PayableAmount END)
+                         + MAX(CASE WHEN UpRank = UpCnt / 2 + 1 THEN PayableAmount END)) / 2.0
+               END AS decimal(12,3)
+           ) AS MedianPayable
+    FROM (
+        SELECT SaleDate, PayableAmount,
+               ROW_NUMBER() OVER (PARTITION BY SaleDate ORDER BY PayableAmount) AS UpRank,
+               COUNT(*) OVER (PARTITION BY SaleDate) AS UpCnt
+        FROM DailyPay
+    ) t
+    GROUP BY SaleDate, UpCnt
+    UNION ALL
+    SELECT SaleDate, 2, NULL
+    FROM (SELECT DISTINCT SaleDate FROM DailyPay) d
+)
+SELECT SaleDate,
+       MedianPayable,
+       LAG(MedianPayable) OVER (ORDER BY SaleDate) AS PrevMedianPayable,
+       CntAbovePrevMedian
+FROM (
+    SELECT SaleDate,
+           MAX(MedianPayable) AS MedianPayable,
+           CASE
+               WHEN LAG(MedianPayable) OVER (ORDER BY SaleDate) IS NULL THEN 0
+               ELSE SUM(CASE WHEN PayableAmount &gt; PrevMedian THEN 1 ELSE 0 END)
+           END AS CntAbovePrevMedian
+    FROM (
+        SELECT m.SaleDate,
+               m.MedianPayable,
+               dp.PayableAmount,
+               LAG(m.MedianPayable) OVER (ORDER BY m.SaleDate) AS PrevMedian
+        FROM Medians m
+        JOIN DailyPay dp ON dp.SaleDate = m.SaleDate
+        WHERE m.SortKey = 1
+    ) x
+    GROUP BY SaleDate, MedianPayable
+) y
+ORDER BY SaleDate;
+</pre></div><div><b>参考 SQL</b><pre>WITH amounts AS (
+    SELECT CONVERT(date,SaleTime) AS SaleDate,PayableAmount,
+           ROW_NUMBER() OVER(PARTITION BY CONVERT(date,SaleTime) ORDER BY PayableAmount,SaleID) AS rn,
+           COUNT(*) OVER(PARTITION BY CONVERT(date,SaleTime)) AS n
+    FROM dbo.SaleOrder WHERE Status=&#x27;COMPLETED&#x27;
+), medians AS (
+    SELECT SaleDate,CONVERT(decimal(16,3),AVG(PayableAmount)) AS MedianPaid
+    FROM amounts WHERE rn IN ((n+1)/2,(n+2)/2) GROUP BY SaleDate
+), daily AS (
+    SELECT *, LAG(MedianPaid) OVER(ORDER BY SaleDate) AS PreviousMedian FROM medians
+)
+SELECT d.SaleDate,d.MedianPaid,d.PreviousMedian,
+       SUM(CASE WHEN a.PayableAmount&gt;d.PreviousMedian THEN 1 ELSE 0 END) AS AbovePrevious
+FROM daily d JOIN amounts a ON d.SaleDate=a.SaleDate
+GROUP BY d.SaleDate,d.MedianPaid,d.PreviousMedian ORDER BY d.SaleDate;
+</pre></div></div><p>查询以dbo.SaleOrder的已完成订单为数据源，按CAST(SaleTime AS date)归属自然日；用ROW_NUMBER和COUNT计算每天实付金额的排序位置，进而取中位数（偶数笔取中间两笔均值）。再用LAG按日期升序取前一成交日的中位数，通过JOIN每日订单明细统计实付金额严格高于前一成交日中位数的订单笔数；首日无前值返回NULL且笔数为0。最终按日期升序输出结算日期、中位数、前一成交日中位数和高于前一中位数的笔数。</p>
+        </section></details></section></details><small>本页只展示已存数据，离线可用。查询由 Codex 复核后在 SQL Server 临时库中执行。</small></html>

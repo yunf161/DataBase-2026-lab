@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:50+00:00",
+  "request_sha256": "b2d56ae733a8eb1dffcfb8e98bb1e6378f3b3112b1e0cc1c63f08211d69665ad",
+  "model": "deepseek-flash",
+  "response_id": "cec13fc8-d070-4dc3-90c5-854d60572389",
+  "usage": {
+    "prompt_tokens": 1198,
+    "completion_tokens": 108,
+    "total_tokens": 1306,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 174
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nSELECT p.ProductID, p.ProductName, p.CategoryID, c.CategoryName\nFROM dbo.Product AS p\nLEFT JOIN dbo.Category AS c ON c.CategoryID = p.CategoryID\nORDER BY p.ProductID;\n```\n\n说明：以 `dbo.Product` 为主表左连接 `dbo.Category`，按 `CategoryID` 取每种商品的直属分类；不筛选商品或分类状态，因此停用商品也全部返回，并按商品 ID 升序排列。",
+  "question_id": "Q04",
+  "explanation": "说明：以 `dbo.Product` 为主表左连接 `dbo.Category`，按 `CategoryID` 取每种商品的直属分类；不筛选商品或分类状态，因此停用商品也全部返回，并按商品 ID 升序排列。",
+  "sql_sha256": "9312340f20975ec0dfa64e0b314e2248d14ba5f429ddb625a74d4cf490f24c3e"
+}

@@ -1,3 +1,12 @@
 # Preserve the archived submissions and the SQL files used for migration tests.
 submissions/**/*.zip binary
 database/migrations/baseline_v0.1/*.sql -text
+# The week 14 manifest records byte hashes of the exact prompt and SQL files.
+analytics/nl2sql/** text eol=lf
+coursework/phase4/results/nl2sql/** -text
+coursework/phase4/results/nl2sql-advanced/** -text
+coursework/phase4/results/nl2sql-balanced/** -text
+coursework/phase4/results/nl2sql-selected/** -text
+# Windows exports preserve the line endings recorded by the experiment.
+coursework/phase4/results/**/*.html whitespace=cr-at-eol
+coursework/phase4/results/**/report.md whitespace=cr-at-eol

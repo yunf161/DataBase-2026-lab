@@ -1,0 +1,107 @@
+[
+  {
+    "id": "Q01",
+    "question": "顾客目前能在商品目录中看到哪些在售商品？缺货商品仍可展示。依次返回商品 ID、商品名称和当前售价。",
+    "expected": "对照顾客目录，商品和直属分类都应处于启用状态。逐项核对商品标识、名称和目录价，不能因库存为零而遗漏商品。",
+    "columns": ["ProductID", "ProductName", "SalePrice"],
+    "ordered": false
+  },
+  {
+    "id": "Q02",
+    "question": "查出库存量严格低于预警下限的所有商品，包含库存为零且低于下限的商品。依次返回商品 ID、库存量和预警下限。",
+    "expected": "逐行比较库存表中的现存量和预警下限。两者相等时不报警，缺货且下限大于零时报警。",
+    "columns": ["ProductID", "Quantity", "MinQuantity"],
+    "ordered": false
+  },
+  {
+    "id": "Q03",
+    "question": "列出所有已完成的销售订单，每单一行，依次返回销售单号、结算时间和实收金额。",
+    "expected": "以已完成销售单的单号清单核对行数和唯一性。每单实收为该单原价总额减优惠金额，结算时间保留到秒。",
+    "columns": ["SaleNo", "SaleTime", "PayableAmount"],
+    "ordered": false
+  },
+  {
+    "id": "Q04",
+    "question": "每种商品的直属分类是什么？包括停用商品，依次返回商品 ID、商品名称、直属分类 ID 和分类名称。",
+    "expected": "商品表中每个商品只出现一次，核对其分类外键及对应名称。上级分类不能替代直属分类。",
+    "columns": ["ProductID", "ProductName", "CategoryID", "CategoryName"],
+    "ordered": false
+  },
+  {
+    "id": "Q05",
+    "question": "各供应商曾有哪些商品实际入库？同一供应商多次交付相同商品只列一次，依次返回供应商 ID、供应商名称、商品 ID 和商品名称。",
+    "expected": "从已收货的采购单逐单核对明细，按供应商 ID 和商品 ID 去重。草稿和取消的采购单不能证明商品已交付。",
+    "columns": ["SupplierID", "SupplierName", "ProductID", "ProductName"],
+    "ordered": false
+  },
+  {
+    "id": "Q06",
+    "question": "截至 2026 年 12 月 19 日，含当天在内的最近 7 个自然日，全店一共实收了多少钱？只返回一个金额，没有销售时返回 0。",
+    "expected": "核对 12 月 13 日零点至 12 月 20 日零点之前的已完成订单。每单实收只累计一次，不能因订单含多种商品而重复计入。",
+    "columns": ["NetSales"],
+    "ordered": false
+  },
+  {
+    "id": "Q07",
+    "question": "历史销量最高的五种商品是什么？只考虑有销量的商品，依次返回商品 ID、商品名称和累计销量。按销量从高到低排列，销量相同时商品 ID 小的优先，最多五行。",
+    "expected": "按商品加总所有已完成销售明细的件数，不能用明细行数代替。复核前五名和第五名处的并列顺序。",
+    "columns": ["ProductID", "ProductName", "SoldQuantity"],
+    "ordered": true
+  },
+  {
+    "id": "Q08",
+    "question": "各商品分类的历史折前销售额是多少？只统计直接归属该分类的商品，不向上级汇总。所有分类均要列出，没有销售的记 0。依次返回分类 ID、分类名称和折前销售额。",
+    "expected": "核对已完成订单中的成交单价乘件数，按商品直属分类加总。分类数应等于分类表行数，各分类合计应等于全店已完成销售单的原价总额。",
+    "columns": ["CategoryID", "CategoryName", "GrossSales"],
+    "ordered": false
+  },
+  {
+    "id": "Q09",
+    "question": "哪些会员的历史累计实付金额严格超过 100 元？每位会员只列一行，依次返回用户 ID 和累计实付金额。",
+    "expected": "按网上顾客的订单归属逐单累计已完成订单的实收金额。排除店员开出的散客单，不能对单笔订单设置 100 元门槛，累计恰好 100 元也不入选。",
+    "columns": ["UserID", "PaidTotal"],
+    "ordered": false
+  },
+  {
+    "id": "Q10",
+    "question": "全店历史上完成了多少笔会员订单？这些订单的全部优惠合计多少元，包括叠加的满额优惠？依次返回订单数和优惠总额，没有符合条件的订单时两项均为 0。",
+    "expected": "核对会员身份和销售单状态，每个合格单号只计一次。用这些订单的原价总额减去实收总额复核优惠总额。散客有优惠也不计入。",
+    "columns": ["OrderCount", "DiscountTotal"],
+    "ordered": false
+  },
+  {
+    "id": "Q11",
+    "question": "截至 2026 年 12 月 19 日，含当天在内的最近 30 个自然日里，哪些商品一件也没卖出？包括从未卖出过的商品和停用商品，依次返回商品 ID 和商品名称。",
+    "expected": "从所有商品中排除 11 月 20 日零点至 12 月 20 日零点之前出现在已完成销售单中的商品。只在更早日期售出或仅出现在取消单、草稿里的商品仍应保留。",
+    "columns": ["ProductID", "ProductName"],
+    "ordered": false
+  },
+  {
+    "id": "Q12",
+    "question": "哪些商品的历史累计销量严格高于所有商品的平均累计销量？计算平均值时，未售商品按 0 计入，停用商品也参与。依次返回商品 ID、商品名称和累计销量。",
+    "expected": "用已完成销售明细的总件数除以全部商品数得到平均值，保留小数再比较。不要按订单明细求平均，也不要排除零销量商品。",
+    "columns": ["ProductID", "ProductName", "SoldQuantity"],
+    "ordered": false
+  },
+  {
+    "id": "Q13",
+    "question": "按日期从早到晚列出全店有成交的每一天。依次返回结算日期（不含时分秒）、当日实收金额和截至当天的历史累计实收金额。",
+    "expected": "按结算日期合并同日的已完成销售单，逐日核对累计值。相邻两行的累计差应等于后一天的实收，最后一行的累计值应等于全部已完成订单的实收总额。",
+    "columns": ["SaleDate", "DailyNetSales", "CumulativeNetSales"],
+    "ordered": true
+  },
+  {
+    "id": "Q14",
+    "question": "每个有销售的分类中，历史累计销量最高的商品有哪些？按商品直属分类比较，不向上级汇总，并列第一的商品全部保留。依次返回分类 ID、商品 ID、商品名称和累计销量。",
+    "expected": "先按商品加总已完成销售明细的件数，再逐个直属分类核对最大销量。返回所有达到该最大值的商品，不能只留一个并列冠军，也不能给零销量分类选出冠军。",
+    "columns": ["CategoryID", "ProductID", "ProductName", "SoldQuantity"],
+    "ordered": false
+  },
+  {
+    "id": "Q15",
+    "question": "截至 2026 年 12 月 19 日，含当天在内的最近 7 个自然日里，哪些商品卖出了至少 3 件，而且当前库存严格低于预警下限？依次返回商品 ID、商品名称、这 7 天的销量、当前库存和预警下限。按销量降序排列，同销量按商品 ID 升序排列。",
+    "expected": "将 12 月 13 日至 19 日已完成销售单按商品统计的件数与库存预警清单取交集。销量恰为 3 件时合格，库存恰好等于下限时不合格。库存是当前快照，不能跨明细重复加总。",
+    "columns": ["ProductID", "ProductName", "SoldQuantity", "Quantity", "MinQuantity"],
+    "ordered": true
+  }
+]

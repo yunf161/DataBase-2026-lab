@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:24:59+00:00",
+  "request_sha256": "05b429e04bbba8153077e651a4da2a0f906c9a1baa27c73794c09b094b69d3b4",
+  "model": "deepseek-flash",
+  "response_id": "b26505c9-cebc-4011-9f32-af7d4aae5f19",
+  "usage": {
+    "prompt_tokens": 1207,
+    "completion_tokens": 183,
+    "total_tokens": 1390,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
+    },
+    "prompt_cache_hit_tokens": 1024,
+    "prompt_cache_miss_tokens": 183
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH DailySales AS (\n    SELECT\n        CAST(SaleTime AS date) AS SaleDate,\n        SUM(PayableAmount) AS DailyAmount\n    FROM dbo.SaleOrder\n    WHERE Status = 'COMPLETED'\n    GROUP BY CAST(SaleTime AS date)\n)\nSELECT\n    SaleDate,\n    DailyAmount,\n    SUM(DailyAmount) OVER (ORDER BY SaleDate ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS CumulativeAmount\nFROM DailySales\nORDER BY SaleDate;\n```\n\n说明：从 dbo.SaleOrder 中筛选已完成（COMPLETED）订单，按 SaleTime 的日期分组求整单实收 PayableAmount 的日合计（每条订单只计一次），再用窗口函数按日期累计得到截至当天的历史累计实收；未完成或已取消订单不参与。",
+  "question_id": "Q13",
+  "explanation": "说明：从 dbo.SaleOrder 中筛选已完成（COMPLETED）订单，按 SaleTime 的日期分组求整单实收 PayableAmount 的日合计（每条订单只计一次），再用窗口函数按日期累计得到截至当天的历史累计实收；未完成或已取消订单不参与。",
+  "sql_sha256": "294139afe527c263ce8e37b062a1d2f4725ce245bf75778073ad6d7e55cff2cd"
+}

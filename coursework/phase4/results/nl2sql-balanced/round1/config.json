@@ -1,0 +1,15 @@
+{
+  "round": 1,
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "model": "deepseek-flash",
+  "thinking": {
+    "type": "disabled"
+  },
+  "max_tokens": 2048,
+  "server_version": "17.0.1000.7",
+  "as_of": "2026-12-19",
+  "dataset_sha256": "f2f390969b2288baa54c9990b31e619acd7d1431a9e953474af0e0cb82bcb6e3",
+  "questions_sha256": "6945483a6048aea21ff118f9539a4d090e332a048f9c0e94592d1206c3499f7b",
+  "schema_sha256": "fe915577022ba4f23ca13f0e8d6ca9ed3f3535405a7e6fb0ad3c1151dd88a446",
+  "prompt_sha256": "5ee41a41b9a562319f5b404c8ebfdc80fd9d450ad1ff198c478462b0ed7a0924"
+}

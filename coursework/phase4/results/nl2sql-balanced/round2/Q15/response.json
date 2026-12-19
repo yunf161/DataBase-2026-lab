@@ -1,0 +1,21 @@
+{
+  "received_at": "2026-12-19T05:44:35+00:00",
+  "request_sha256": "dad67e31d36f0ea5811c64a4f3560b3cbb1be1e7726227c61cc59801beb67388",
+  "model": "deepseek-flash",
+  "response_id": "33cb7ae4-56fa-4f13-aaf3-a9b5dc173fad",
+  "usage": {
+    "prompt_tokens": 1303,
+    "completion_tokens": 663,
+    "total_tokens": 1966,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    },
+    "prompt_cache_hit_tokens": 1152,
+    "prompt_cache_miss_tokens": 151
+  },
+  "finish_reason": "stop",
+  "content": "```sql\nWITH q AS (\n    SELECT s.SaleID,\n           CAST(s.SaleTime AS date) AS SaleDate,\n           s.PayableAmount\n    FROM dbo.SaleOrder s\n    WHERE s.Status = 'COMPLETED'\n),\nr AS (\n    SELECT q.SaleID, q.SaleDate, q.PayableAmount,\n           ROW_NUMBER() OVER (PARTITION BY q.SaleDate ORDER BY q.PayableAmount, q.SaleID) AS rn,\n           COUNT(*) OVER (PARTITION BY q.SaleDate) AS cnt\n    FROM q\n),\nd AS (\n    SELECT DISTINCT SaleDate, cnt\n    FROM r\n),\nm AS (\n    SELECT r.SaleDate,\n           CAST(AVG(CAST(r.PayableAmount AS decimal(14,6))) OVER (PARTITION BY r.SaleDate) AS decimal(14,6)) AS med\n    FROM r\n    WHERE r.cnt % 2 = 1\n      AND r.rn = (r.cnt + 1) / 2\n    UNION ALL\n    SELECT r.SaleDate,\n           CAST(AVG(CAST(r.PayableAmount AS decimal(14,6))) OVER (PARTITION BY r.SaleDate) AS decimal(14,6)) AS med\n    FROM r\n    WHERE r.cnt % 2 = 0\n      AND r.rn IN (r.cnt / 2, r.cnt / 2 + 1)\n),\nmed AS (\n    SELECT SaleDate, CAST(AVG(med) AS decimal(14,6)) AS median_amount\n    FROM m\n    GROUP BY SaleDate\n),\np AS (\n    SELECT med.SaleDate,\n           med.median_amount,\n           LAG(med.median_amount) OVER (ORDER BY med.SaleDate) AS prev_median\n    FROM med\n)\nSELECT p.SaleDate AS 结算日期,\n       CAST(ROUND(p.median_amount, 3) AS decimal(14,3)) AS 当日中位数,\n       CAST(ROUND(p.prev_median, 3) AS decimal(14,3)) AS 前一成交日中位数,\n       CASE WHEN p.prev_median IS NULL THEN 0\n            ELSE (SELECT COUNT(*)\n                  FROM q\n                  WHERE q.SaleDate = p.SaleDate\n                    AND q.PayableAmount > p.prev_median)\n       END AS 高于前一中位数笔数\nFROM p\nORDER BY p.SaleDate;\n```\n\n用到 dbo.SaleOrder 表，筛选 Status = 'COMPLETED'，按 SaleTime 的自然日（CAST 为 date）分组。先用 ROW_NUMBER 和 COUNT 在每个成交日内对订单的 PayableAmount 排序，奇数笔取中间一笔、偶数笔取中间两笔再求平均得到当日中位数。再用 LAG 按日期升序取前一个有成交日的中位数，首日为空时笔数记为 0；高于前值的笔数对当日已完成订单逐笔比较 PayableAmount 严格大于前一中位数计数。中位数与结果金额按要求保留三位小数。",
+  "question_id": "Q15",
+  "explanation": "用到 dbo.SaleOrder 表，筛选 Status = 'COMPLETED'，按 SaleTime 的自然日（CAST 为 date）分组。先用 ROW_NUMBER 和 COUNT 在每个成交日内对订单的 PayableAmount 排序，奇数笔取中间一笔、偶数笔取中间两笔再求平均得到当日中位数。再用 LAG 按日期升序取前一个有成交日的中位数，首日为空时笔数记为 0；高于前值的笔数对当日已完成订单逐笔比较 PayableAmount 严格大于前一中位数计数。中位数与结果金额按要求保留三位小数。",
+  "sql_sha256": "873254381693e687c8ae3dea8a111c4f85a05d75b46754af2590765707df6404"
+}

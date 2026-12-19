@@ -10,7 +10,7 @@
 | [v1.0 · 第 5–9 周](phase2/README.md) | ER、规范化、迁移与 Web 应用 | [第二阶段](phase2/report/第二阶段实验报告.docx) | [分工](phase2/report/小组分工.md) | [迁移和应用](phase2/results/) |
 | [v2.0 · 第 10–13 周](phase3/README.md) | 函数、过程、触发器、查询、事务和并发 | [第三阶段](phase3/report/第三阶段实验报告.docx) | [分工](phase3/report/小组分工.md) | [验收记录](phase3/results/README.md) |
 
-第四阶段正在开发。[第 14 周实验说明](phase4/README.md)列出自然语言转 SQL 的问题、审核步骤和结果位置。
+第四阶段正在开发。[阶段索引](phase4/README.md)收录[第 14 周自然语言转 SQL](phase4/report/week14-selection.md)与[第 15 周商品日销量数据集](phase4/report/week15.md)。
 
 ## AI 使用记录
 

@@ -1,6 +1,6 @@
 # 校园小卖部进销存系统
 
-数据库系统实验课程 · v2.0 · 第 1–13 周
+数据库系统实验课程 · v2.0 应用及第 14–15 周数据分析实验
 
 ## 1. 项目范围
 
@@ -36,6 +36,7 @@
 | --- | --- |
 | [app/](app/) | 页面、路由、业务逻辑、数据访问与异常处理 |
 | [database/](database/README.md) | 表结构、历史迁移、视图、角色、函数、过程、触发器与事务 |
+| [analytics/](analytics/) | 自然语言转 SQL 实验、合成历史订单、按日销量与时间切分 |
 | [tools/](tools/) · [tests/](tests/) | 部署与打包工具、应用测试、数据库验证、双会话实验 |
 | [docs/](docs/) | 系统文档及 [ER 图](docs/er/final-er.png)（[可编辑源文件](docs/er/final-er.drawio)） |
 | [coursework/](coursework/README.md) | 各阶段的设计、报告、分工、AI 记录和验收证据 |
@@ -61,6 +62,16 @@ python -m venv .venv
 ```
 
 打开 [本机应用](http://127.0.0.1:5070)。演示账号 `admin`、`staff`、`customer`、`customer2` 的本地实验密码均为 `Campus2026!`。先用 `customer` 加购并提交，再用 `staff` 对同一张待受理订单结算。最后用 `admin` 检查库存和流水，创建采购草稿并确认入库。
+
+### 第四阶段实验
+
+第 14 周可直接打开[两轮 SQL 对照页](coursework/phase4/results/nl2sql-selected/comparison.html)，[阶段索引](coursework/phase4/README.md)列出原始答卷和复现方法。第 15 周使用独立 SQL Server 副本生成小卖部 90 天的[销量数据集](coursework/phase4/report/week15.md)，不修改 Web 应用配置。
+
+```powershell
+.\.venv\Scripts\python.exe -m analytics.sales.build --server ".\SQLEXPRESS"
+```
+
+默认导出到 `output/week15/` 并清理副本。首次需要留库供后续预测使用时追加 `--keep-database`，生成 `CampusStoreDB_W7_Week15`，同名库已存在时不会覆盖。
 
 ### 验证和打包
 

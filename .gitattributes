@@ -10,3 +10,6 @@ coursework/phase4/results/nl2sql-selected/** -text
 # Windows exports preserve the line endings recorded by the experiment.
 coursework/phase4/results/**/*.html whitespace=cr-at-eol
 coursework/phase4/results/**/report.md whitespace=cr-at-eol
+# Keep week 15 CSV checksums reproducible across Git clients.
+analytics/sales/** text eol=lf
+coursework/phase4/results/week15/** -text

@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "version": "campus-20261219-v1",
+  "seed": 20261219,
+  "first_day": "2026-09-21",
+  "train_end": "2026-12-01",
+  "last_day": "2026-12-19",
+  "days": 90,
+  "products": 6,
+  "rows": {
+    "orders": 1442,
+    "order_items": 2228,
+    "receipts": 78,
+    "products": 6,
+    "calendar": 91,
+    "dataset": 540,
+    "train": 432,
+    "test": 108
+  },
+  "orders": {
+    "COMPLETED": 1403,
+    "DRAFT": 21,
+    "CANCELLED": 18
+  },
+  "excluded_units": {
+    "DRAFT": 46,
+    "CANCELLED": 34
+  },
+  "sold_units": 2757,
+  "zero_sales_rows": 41,
+  "units_by_sku": {
+    "P0001": 645,
+    "P0002": 236,
+    "P0003": 767,
+    "P0004": 501,
+    "P0005": 395,
+    "P0006": 213
+  },
+  "daily_store_sales": {
+    "workday": {
+      "days": 60,
+      "units": 2262,
+      "units_per_day": 37.7
+    },
+    "weekend": {
+      "days": 20,
+      "units": 394,
+      "units_per_day": 19.7
+    },
+    "holiday": {
+      "days": 10,
+      "units": 101,
+      "units_per_day": 10.1
+    }
+  },
+  "checks": [
+    "unique_complete_grid",
+    "no_null_features",
+    "ordered_split",
+    "calendar_plus_one_day",
+    "completed_item_recount",
+    "fn_SalesSummary",
+    "inventory_balance",
+    "day_type_means"
+  ],
+  "sha256": {
+    "orders.csv": "1c2802062fff30893755a31bfc9e15bb1c43a0f44b5b65c3902a4f0c68e3b904",
+    "order_items.csv": "e9a6888a88b50391dd57492f3b824ae5dfca87a749c1eb26cd43e5903271555e",
+    "receipts.csv": "287fb7fcbec518a12e1b553a640e2d5546db75c596b24c8ecb5136ee0517d3c7",
+    "products.csv": "cf1cd432ce59abe07fa8dbd81539491e4ecc62e75ab8b1ed5d7e33855e30a6a9",
+    "calendar.csv": "3eac6ec605b5ae071993dadc5fcc581d824569e136d157d88f221f8e6d094ee3",
+    "dataset.csv": "567050b501f00fe810324bccfd02db1b9cca2b45c6c1176a29e98d4b7fe0a6b3",
+    "train.csv": "902e8105260d1df4afcd0491a8059e579076e57edf93ad6154f45d331fb25322",
+    "test.csv": "da55dbcaae33ee751c1872f6407faedbc0795fbf69400b82fe65434cb4984056"
+  }
+}

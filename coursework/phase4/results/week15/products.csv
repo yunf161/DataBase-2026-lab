@@ -1,0 +1,7 @@
+﻿ProductID,SKU,ProductName,Unit,OpeningStock,ReceivedQty,ClosingStock,MinQuantity
+1,P0001,可口可乐,瓶,27,631,13,20
+2,P0002,纸巾,包,6,248,18,10
+3,P0003,矿泉水,瓶,35,760,28,15
+4,P0004,薯片,袋,18,492,9,8
+5,P0005,方便面,桶,13,386,4,5
+6,P0006,黑色中性笔,支,0,214,1,5

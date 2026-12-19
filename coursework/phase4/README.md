@@ -1,4 +1,12 @@
-# 第四阶段 · 第 14 周自然语言转 SQL
+# 第四阶段 · 数据库数据调用与分析
+
+## 第 15 周 · 校园小卖部销量数据集
+
+[数据说明与复现步骤](report/week15.md) · [完整数据](results/week15/dataset.csv) · [训练集](results/week15/train.csv) · [测试集](results/week15/test.csv) · [质量记录](results/week15/quality.json) · [AI 使用记录](ai_log/week15.md)
+
+6 种商品连续 90 天，每天每种商品一行，无成交补 0。使用[生成程序](../../analytics/sales/build.py)和[日销量 SQL](../../analytics/sales/feature_dataset.sql)从合成订单汇总，按前 72 天、后 18 天划分。第 16 周可直接读取独立实验库的 `analytics.DailySales`。
+
+## 第 14 周 · 自然语言转 SQL
 
 [选题与错误分析](report/week14-selection.md) · [15 题逐题对照](results/nl2sql-selected/comparison.html) · [全部 27 题](results/nl2sql-selected/pool.md) · [AI 使用记录](ai_log/week14.md) · [课程索引](../README.md)
 

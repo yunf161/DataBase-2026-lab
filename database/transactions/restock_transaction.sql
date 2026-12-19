@@ -1,7 +1,8 @@
 /* 第十二周：模拟补货入库事务。可重复执行。
    补货单沿用 v1.0 的采购单结构：PurchaseOrder 是补货单头（DRAFT=待入库，RECEIVED=已入库，ReceivedTime=入库时间），
    PurchaseItem 是补货明细（补货单编号—商品—数量的对应关系）。补货单可以人工填写（采购页），
-   也可以由 dbo.usp_CreateRestockOrder 按库存预警生成；第四阶段只需把明细数量换成预测结果，入库事务不变。
+   也可以由 dbo.usp_CreateRestockOrder 按库存预警生成。第 17 周由 forecast_restock.sql
+   选出最新有效的完整预测批次，建单后在同一事务内传入 @ForecastRunID 进行逐行校验。
    事务边界：dbo.usp_ReceiveRestock 负责整个入库——检查单据、商品和数量，增加库存，写采购入库流水，
             更新补货单状态、金额和入库时间，全部成功才提交。已入库的单据再次执行会被拒绝（51741），库存不会重复增加。
    @FailAfterStock=1 仅供测试：库存已增加、流水已写入后、单据完成前主动 THROW。 */
@@ -14,7 +15,8 @@ IF OBJECT_ID(N'dbo.tr_Inventory_Audit',N'TR') IS NULL
     THROW 51700,N'请先部署 sql/week11/trigger.sql',1;
 GO
 CREATE OR ALTER PROCEDURE dbo.usp_ReceiveRestock
-    @PurchaseID bigint, @EmployeeID bigint=NULL, @FailAfterStock bit=0, @Quiet bit=0
+    @PurchaseID bigint, @EmployeeID bigint=NULL, @FailAfterStock bit=0, @Quiet bit=0,
+    @ForecastRunID bigint=NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -51,6 +53,18 @@ BEGIN
         FROM dbo.PurchaseItem WITH (UPDLOCK,HOLDLOCK) WHERE PurchaseID=@PurchaseID GROUP BY ProductID;
         SET @lines=@@ROWCOUNT;
         IF @lines=0 THROW 51201,N'补货单没有明细',1;
+        -- 预测入口不接受调用方替换数量。普通采购单不依赖预测数据。
+        IF @ForecastRunID IS NOT NULL
+        BEGIN
+            IF @entryTranCount=0 OR OBJECT_ID('analytics.prediction_result','U') IS NULL
+                THROW 51970,N'预测单必须在预测补货事务内处理',1;
+            IF EXISTS (
+                SELECT 1 FROM @demand d
+                FULL JOIN (SELECT ProductID,SuggestedQty FROM analytics.prediction_result WITH (HOLDLOCK)
+                           WHERE RunID=@ForecastRunID AND SuggestedQty>0) f ON d.ProductID=f.ProductID
+                WHERE d.ProductID IS NULL OR f.ProductID IS NULL OR d.Quantity<>f.SuggestedQty
+            ) THROW 51971,N'采购明细与该批预测的正建议量不一致',1;
+        END;
         IF EXISTS (SELECT 1 FROM @demand WHERE Quantity<=0) THROW 51743,N'补货数量必须大于零',1;
         IF EXISTS (SELECT 1 FROM @demand WHERE Quantity>1000000)
             THROW 51745,N'入库后单品库存不能超过一百万件',1;

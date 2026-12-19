@@ -9,8 +9,9 @@
 | [v0.1 · 第 1–4 周](phase1/README.md) | 业务边界、关系模式、建库、CRUD、视图与权限 | [第一阶段](phase1/report/第一阶段实验报告.docx) | [分工](phase1/report/小组分工.md) | [截图](phase1/results/) |
 | [v1.0 · 第 5–9 周](phase2/README.md) | ER、规范化、迁移与 Web 应用 | [第二阶段](phase2/report/第二阶段实验报告.docx) | [分工](phase2/report/小组分工.md) | [迁移和应用](phase2/results/) |
 | [v2.0 · 第 10–13 周](phase3/README.md) | 函数、过程、触发器、查询、事务和并发 | [第三阶段](phase3/report/第三阶段实验报告.docx) | [分工](phase3/report/小组分工.md) | [验收记录](phase3/results/README.md) |
+| [v3.0 · 第 14–17 周](phase4/README.md) | 自然语言查询、销量数据集、一元回归与预测补货 | [第四阶段](phase4/report/week17.md) · [学期总结](phase4/report/学期项目总结.md) | [分工](phase4/report/小组分工.md) | [演示](phase4/results/week17/demo.html) · [入库反馈](phase4/results/week17/feedback.csv) |
 
-第四阶段正在开发。[阶段索引](phase4/README.md)收录[第 14 周自然语言转 SQL](phase4/report/week14-selection.md)、[第 15 周商品日销量数据集](phase4/report/week15.md)、[第 16 周预测与补货建议](phase4/report/week16.md)和[任务分工](phase4/report/小组分工.md)。
+第四阶段 AI 记录见[第 14 周](phase4/ai_log/week14.md)、[第 15 周](phase4/ai_log/week15.md)、[第 16 周](phase4/ai_log/week16.md)及[第 17 周](phase4/ai_log/week17.md)。[个人总结模板](phase4/report/个人课程总结模板.md)由每位同学独立填写。
 
 ## AI 使用记录
 

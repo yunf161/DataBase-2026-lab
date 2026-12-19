@@ -1,5 +1,5 @@
 -- 第 16 周。应用仅在第 15 周生成的独立实验库或本次验证的临时库安装这些对象。
-IF (DB_NAME()<>N'CampusStoreDB_W7_Week15' AND DB_NAME() NOT LIKE N'CampusStoreDB[_]W7[_]Test[_]%')
+IF (DB_NAME() NOT IN (N'CampusStoreDB_W7_Week15',N'CampusStoreDB_W7_Week17') AND DB_NAME() NOT LIKE N'CampusStoreDB[_]W7[_]Test[_]%')
    OR OBJECT_ID('analytics.DailySales','U') IS NULL
     THROW 51960,N'请先生成第 15 周的独立实验库',1;
 

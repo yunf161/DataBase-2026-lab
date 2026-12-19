@@ -33,3 +33,7 @@
 - [第 10–13 周程序对象、事务与并发](../coursework/phase3/README.md)
 - [双会话操作手册](../tests/concurrency/README.md)
 - [最终模型](../docs/er/final-er.svg) · [字段说明](../docs/data-dictionary.md)
+
+## 第四阶段独立实验库
+
+按[第四阶段步骤](../coursework/phase4/README.md)在独立副本中安装[销量特征](../analytics/sales/feature_dataset.sql)、[预测表](../analytics/forecast/prediction.sql)和[预测补货入口](transactions/forecast_restock.sql)。`dbo.usp_ReceiveRestock` 兼容普通采购，预测入口则传入运行编号核验明细。第 17 周使用 `analytics.usp_ApplyForecastRestock` 统一选批、创建单据、调用入库并写反馈，完成后执行[只读核对](../analytics/restock/check_restock.sql)。这些分析对象无需部署到 Web 应用库。

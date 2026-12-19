@@ -1,0 +1,95 @@
+{
+  "database": "temporary",
+  "date": "2026-12-20",
+  "failed_cases": {
+    "date": {
+      "code": 51974,
+      "reason": "业务日期与历史数据的下一日不符，拒绝过期或错日预测",
+      "run": null,
+      "failed_rows": 0,
+      "unchanged": true
+    },
+    "supplier": {
+      "code": 51976,
+      "reason": "采购人员或供应商无效",
+      "run": null,
+      "failed_rows": 0,
+      "unchanged": true
+    },
+    "version": {
+      "code": 51977,
+      "reason": "未找到匹配本次日期和版本且商品完整的成功预测",
+      "run": null,
+      "failed_rows": 0,
+      "unchanged": true
+    },
+    "stale": {
+      "code": 51979,
+      "reason": "当前库存或安全库存已变化，请重新预测后再入库",
+      "run": 2,
+      "failed_rows": 6,
+      "unchanged": true
+    },
+    "after_stock": {
+      "code": 51799,
+      "reason": "测试用：库存已增加、流水已写入，在补货单完成前主动失败",
+      "run": 2,
+      "failed_rows": 6,
+      "unchanged": true
+    }
+  },
+  "before": {
+    "stock": {
+      "1": 13,
+      "2": 18,
+      "3": 28,
+      "4": 9,
+      "5": 4,
+      "6": 1
+    },
+    "counts": {
+      "PurchaseOrder": 16,
+      "PurchaseItem": 84,
+      "InventoryLog": 2250,
+      "InventoryAudit": 2239
+    }
+  },
+  "after": {
+    "stock": {
+      "1": 26,
+      "2": 18,
+      "3": 28,
+      "4": 13,
+      "5": 9,
+      "6": 7
+    },
+    "counts": {
+      "PurchaseOrder": 17,
+      "PurchaseItem": 88,
+      "InventoryLog": 2254,
+      "InventoryAudit": 2243
+    }
+  },
+  "delta": {
+    "PurchaseOrder": 1,
+    "PurchaseItem": 4,
+    "InventoryLog": 4,
+    "InventoryAudit": 4
+  },
+  "newer_incomplete_run": 3,
+  "newer_failed_run": 4,
+  "used_run": 2,
+  "concurrent_requests": [
+    {
+      "attempt": 6,
+      "replayed": false
+    },
+    {
+      "attempt": 6,
+      "replayed": true
+    }
+  ],
+  "subsequent_run": 5,
+  "same_day_replayed": true,
+  "received_units": 28
+}

@@ -2,11 +2,61 @@
 
 [学生任务分工](report/小组分工.md) · [课程索引](../README.md)
 
+## 第 17 周 · 预测驱动补货与阶段交付
+
+[第四阶段报告](report/week17.md) · [离线演示](results/week17/demo.html) · [学期项目总结](report/学期项目总结.md) · [个人总结模板](report/个人课程总结模板.md) · [AI 使用记录](ai_log/week17.md)
+
+实验库中，2026 年 12 月 20 日的[预测批次](results/week17/prediction_run.csv)关联[六种商品反馈](results/week17/feedback.csv)和[四条入库流水](results/week17/receipts.csv)。合计入库 28 件，采购金额 64.09 元。[独立故障和并发验证](results/week17/verification.json)另在随机库完成。
+
+### 课堂演示顺序
+
+1. 用浏览器打开[离线演示页](results/week17/demo.html)，展开 Q07 和 Q14 的前后两版 SQL，说明多算 39 元、丢失窗口起点的原因。[完整对照](results/nl2sql-selected/comparison.html)保留全部展示题。
+2. 查看 90 天的训练和测试划分，将模型误差与训练均值法比较。选择可口可乐，从 5.2368 瓶预测解释为什么入库 13 瓶，再切换到纸巾解释为什么跳过。
+3. 在 SSMS 选择 `CampusStoreDB_W7_Week17` 执行[只读查询](../../analytics/restock/check_restock.sql)。查看第 2 批、采购单 `W17-20261220` 和每行库存差额。重复运行下面的日期命令，确认只复用原单。
+
+### 数据集、训练和补货的程序结构
+
+```text
+analytics.sales.build
+  └─ history.py → 采购、销售、库存和流水 → feature_dataset.sql
+       └─ DailySales + DatasetInfo + SalesCalendar → export.py → dataset / train / test / quality
+analytics.forecast.train_predict
+  └─ 读取日销量和日历 → model.py → 72 天训练、18 天测试 → 90 天重新拟合
+       └─ prediction.sql 定义的 prediction_run / prediction_test / prediction_result
+            └─ report.py → 测试误差、次日预测、库存快照与建议
+analytics.restock.run
+  └─ forecast_restock.sql 选批建单 → restock_transaction.sql 逐项入库
+       ├─ PurchaseOrder / PurchaseItem → Inventory / InventoryLog / InventoryAudit
+       └─ restock_attempt / restock_feedback → v_RestockFeedback → 按批次导出
+```
+
+按[项目首页](../../README.md)安装 SQL Server、ODBC Driver 18 和 CPython 3.14，使用可在本机建库的 Windows 账号。以下命令在仓库根目录的 PowerShell 运行。可以直接查看归档，或从新库重放。
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements-forecast.txt
+& $py -m analytics.sales.build --server ".\SQLEXPRESS" --keep-database
+& $py -m analytics.forecast.train_predict --server ".\SQLEXPRESS"
+& $py -m analytics.forecast.train_predict --server ".\SQLEXPRESS"
+& $py -m analytics.restock.run --server ".\SQLEXPRESS" --prepare
+& $py -m analytics.restock.run --server ".\SQLEXPRESS" --date 2026-12-20
+& $py -m tests.analytics.verify_restock --server ".\SQLEXPRESS"
+```
+
+- 第 15 周创建 `CampusStoreDB_W7_Week15`。两次训练各追加一批，便于验证选批。结果分别位于 `output/week15` 和 `output/week16/run-编号`。
+- 第 17 周可单独从 `--prepare` 开始。它在新库复用上述生成和训练代码，重放 90 天及两次预测，保留 `CampusStoreDB_W7_Week17`。这两个专用库互相隔离，都不修改 Web 配置。已存在同名库时略过对应建库命令。
+- `--date` 执行预测入库。导出位于 `output/week17`，包含所用预测运行、反馈及非空采购流水。业务日期相同的重复请求复用首次成功结果。新一轮输出与现有文件不同时用 `--output` 指定新目录。随机库验收写入 `output/week17/checks/verification.json`，结束后清理该临时库。
+- `& $py -m pytest tests/analytics -q` 从仓库归档核对跨周数据，无需连接数据库。`& $py -m analytics.restock.demo` 从已保存的证据重建演示页。SQL 原始程序与并发脚本见[程序对象清单](../phase3/design/README.md)及[双会话手册](../../tests/concurrency/README.md)。
+
+### 提交前
+
+按[分工表](report/小组分工.md)核实各成员职责，完成第 14 周人工复核，各自撰写心得与课程建议。Git 检出目录中把确认后的文件加入暂存区，执行 `& $py -m tools.package_v3` 生成 `output/v3.0-week17.zip`。已有不同版本时请指定新文件名，例如 `--output output/v3.0-group.zip`。校验命令 `& $py -m tools.package_v3 --verify output/v3.0-week17.zip` 可在解压目录独立使用，参数指向待验压缩包。按讲解提交完整项目，过大时按课程指定的助教邮箱提交。
+
 ## 第 16 周 · 次日销量预测与补货建议
 
 [模型说明与复现](report/week16.md) · [测试集实际值与预测](results/week16/test_predictions.csv) · [误差指标](results/week16/metrics.csv) · [次日结果](results/week16/prediction_result.csv) · [运行记录](results/week16/run_history.csv) · [AI 使用记录](ai_log/week16.md)
 
-[训练程序](../../analytics/forecast/train_predict.py)读取第 15 周独立库，分别对 6 个商品训练一元线性回归。测试集共 108 个商品日，平均绝对误差为 1.9531 件。2026 年 12 月 20 日建议补货 4 种商品共 28 件。批次与建议已写回，未执行补货。[查询脚本](../../analytics/forecast/check_prediction.sql)可核对结果和库存计算。
+[训练程序](../../analytics/forecast/train_predict.py)读取第 15 周独立库，分别对 6 个商品训练一元线性回归。测试集共 108 个商品日，平均绝对误差为 1.9531 件。2026 年 12 月 20 日建议补货 4 种商品共 28 件。第 16 周库只保存批次与建议，第 17 周在单独副本入库。[查询脚本](../../analytics/forecast/check_prediction.sql)可核对结果和库存计算。
 
 ## 第 15 周 · 校园小卖部销量数据集
 
@@ -44,7 +94,7 @@
 
 **组员人工复核仍待完成。** 已保存的 `review.json` 记录 Codex 受托检查的意见。课程要求组员逐条核对并归纳问题。请在审核页检查表名、字段、关联、筛选、聚合及边界，在备注中记录判断依据。确认执行只表示可以在测试库运行。发现业务逻辑错误可在相应栏中说明。页面只记录决定，不会执行 SQL。每轮审核完下载自己的 `review.json`，另存至新目录，勿覆盖原始记录。
 
-## 在不调用模型的情况下复现
+## 在不调用模型的情况下复现独立组卷
 
 按[项目首页](../../README.md)准备 Python 依赖和 SQL Server 环境。在项目根目录打开 PowerShell。先复制原始答卷到新目录，保留原有审查和评分文件。
 
@@ -77,7 +127,7 @@ foreach ($n in 1, 2) {
 & $py -m analytics.nl2sql.balanced_view --run-dir $run --screenshots
 ```
 
-## 从头进行新的两轮实验
+## 从头进行独立组卷的两轮实验
 
 正式组卷使用 `deepseek-flash`，关闭思考模式，每题最多输出 2048 tokens，固定业务日为 2026-12-19。重新调用两轮共 30 次，可能产生费用。脚本依次查找 `NL2SQL_API_KEY`、`DEEPSEEK_API_KEY` 或本机 `instance/nl2sql-key.txt`。密钥不要随作业提交。下列命令只初始化并预览首轮请求。
 
